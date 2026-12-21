@@ -1,6 +1,6 @@
 # Focused A100 Inference Experiments
 
-**Status:** protocol only. No measurements have been run. Do not insert illustrative numbers into the results section as though observed.
+**Status:** controlled architecture protocol only. The separate first Ollama/Gradio hosting trial succeeded according to Russell, but no controlled memory/throughput/context measurements have been run. Do not insert illustrative numbers into the results section as though observed.
 ## Who We Are
 
 We are Russell and the AI agents he works with. **Russell directs the learning and makes project decisions**: he sets the goals, asks and evaluates questions, chooses the experiments, and reviews the results. **AI agents assist with research, technical explanations, planning, coding, troubleshooting, and much of the writing.**
@@ -10,6 +10,10 @@ Our work develops through discussion and revision. We use **“we”** for share
 Personal experiences and reflections belong to Russell: we use **“I”** only for words he has provided or reviewed and adopted as his own. AI-drafted documentation and experimental claims should be transparent and supported by actual work, not presented as firsthand AI experience.
 
 
+
+## First hosting is not a benchmark
+
+Russell's [first Ollama + Gradio A100 trial](FIRST_HOSTING_MILESTONE.md) demonstrated working interactive chat and provides hardware-check output, but not repeated timing, memory-placement measurements or a pinned `llama.cpp` build. Treat it as a separate qualitative milestone, **not Study 1 baseline A**. The following controls and procedures remain future work.
 
 ## Shared controls
 
