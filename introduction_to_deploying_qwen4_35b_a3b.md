@@ -1,68 +1,53 @@
-# Introduction to Deploying Qwen4-35B-A3B: Downloads, Cloud vs. Local, and Core Concepts
+# Introduction: Qwen4-35B-A3B on Google Colab A100
 
-This introductory guide covers where to download **Qwen4-35B-A3B** and its supporting files, how cloud deployment (Google Colab) differs from running on local hardware, and the core concepts you should know before launching your first inference server.
+> Current learning guide, revised December 20, 2026. Replaces the earlier L4 deployment introduction. See [README](README.md), [project plan](docs/PROJECT_PLAN.md), and the original [L4 plans](qwen4_35b_a3b_on_colab_l4_deployment_github_plan_v2.md).
 
----
+## Why we are doing this
 
-## 1. Where to Download the Model and Related Files
+This project is a follow-up to [Stanford CS336 Llama Adaptation](https://github.com/xqzr2000/Stanford-CS336-Llama-Adaptation), especially [Track 3 Chat](https://github.com/xqzr2000/Stanford-CS336-Llama-Adaptation/blob/main/notebooks/Track3_Chat.ipynb). Track 3 already trained a 1.38B-parameter Llama-style model, applied SFT and DPO, released models to Hugging Face, and demonstrated loading and local generation in Colab. Repeating a download-and-chat notebook with Qwen 4 would not add much learning.
 
-Open-weight models are hosted primarily on **Hugging Face**. Because Qwen4-35B-A3B is distributed in multiple formats depending on your hardware and inference engine, you will pull from specific repositories:
+The new question is how a modern sparse MoE model is organized and how its architectural choices appear in an inference system. An A100 is a laboratory rather than the target of a hardware-fitting contest.
 
-### A. Model Weight Repositories
+## Model and files
 
-| Repository | Format | Best For | Notes |
-| :--- | :--- | :--- | :--- |
-| **`Qwen/Qwen4-35B-A3B`** | BF16 Safetensors (~114 GB across 33 shards) | Multi-GPU servers (vLLM, SGLang, TokenSpeed) | Official full-precision weights under Apache 2.0. Too large for a single L4. |
-| **`Qwen/Qwen4-35B-A3B-FP8`** | FP8 Safetensors | High-VRAM data-center GPUs (Hopper/Blackwell) | Official 8-bit floating-point release. |
-| **`ggml-org/Qwen4-35B-A3B-GGUF`** | Quantized GGUF (`Q4_K_M`, `Q6_K`, etc.) | **Colab L4 & local `llama.cpp` / Ollama** | Primary source for your Colab L4 project; closest quality to unquantized among GGUF builds. |
+| Source | Purpose |
+| --- | --- |
+| [Official Qwen model](https://huggingface.co/Qwen/Qwen4-35B-A3B) | Architecture, model card, tokenizer/processor, upstream weights |
+| [ggml-org GGUF](https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF) | A single Q4_K_M quantization for Colab experiments |
+| [llama.cpp](https://github.com/ggml-org/llama.cpp) | CUDA inference, local HTTP service, memory/offload controls |
+| [Hugging Face architecture walkthrough](https://huggingface.co/blog/qwen4) | Explanation of hybrid attention, MoE, PLE and residual streams |
 
-### B. Related Files You Need to Know About
+As of December 20, 2026, the GGUF listing describes Q4_K_M as about **32.9 GB on disk**. This number is **not** the model's GPU VRAM requirement. The GGUF contains mixed quantization and a very large PLE table which the reference llama.cpp configuration can access lazily from disk. We will record actual weights, runtime caches, CPU RSS, file-cache behavior, and VRAM separately. Do not hardcode earlier estimates.
 
-When deploying Qwen4-35B-A3B, you are not just downloading one monolithic file. The full model includes several specialized components:
+## What is architecturally new?
 
-* **Main Quantized GGUF:** Contains the 35B Mixture-of-Experts (MoE) weights and the embedded chat template.
-* **N-gram / PLE Embedding Table (~20B parameters):** A massive lookup table (10,000,000 bigrams/trigrams at layer 2). In `llama.cpp`, this table stays in system memory (or lazy-loads from disk) so it does not consume GPU VRAM.
-* **MTP (Multi-Token Prediction) Layer (~2B parameters):** A lightweight speculative decoding head (e.g., ~0.49 GB at `Q4_K`) that is only loaded when you enable speculative decoding for a speed boost.
-* **Vision Encoder (`mmproj`):** Qwen4-35B-A3B natively includes a vision encoder for image-text-to-text tasks. In `llama.cpp`, multimodal support requires the matching projector file alongside the main GGUF.
-* **Inference Engine (`llama.cpp`):** Available from `github.com/ggml-org/llama.cpp` or via the one-line Linux/macOS installer (`curl -LsSf https://llama.app/install.sh | sh`). Once installed, `llama serve -hf ggml-org/Qwen4-35B-A3B-GGUF:Q4_K_M` can pull the GGUF directly from Hugging Face.
+- **Sparse MoE:** 256 routed experts are available in each relevant block; a token selects eight routed experts plus a shared expert. Active compute and stored parameter count are different quantities.
+- **Hybrid attention:** 40 decoder layers are organized into ten groups of three Gated DeltaNet layers followed by one Qwen Sparse Attention layer. This differs from the dense full-attention CS336 Llama implementation.
+- **PLE:** A roughly 20.5B-parameter per-layer n-gram embedding table, accessed sparsely near the second decoder layer. Its storage and caching behavior is an explicit inference study.
+- **Gated residuals:** Four streams with learned mixing and update gates, beyond the single residual stream used in the CS336 baseline.
+- **Optional MTP and vision:** Important parts of the model family, but not prerequisites for the three core learning experiments.
 
----
+The official model card uses approximately 35B main model parameters, approximately 3B active in the core model (Hugging Face discusses approximately 3.8B active with a different accounting), plus roughly 20.5B PLE parameters and an optional roughly 2B MTP head. Record the counting convention instead of claiming a single universal parameter total.
 
-## 2. Cloud (Google Colab) vs. Local Hardware Deployment
+## Colab A100 versus L4
 
-Running a 35B model on a cloud notebook like Google Colab feels very different from hosting it on your own PC or Mac.
+Colab GPU type, VRAM, system RAM, disk space, and compute-unit rate vary. The notebook must detect the actual allocation; it must not assume 40 GB, 80 GB, high RAM, a fixed disk quota, or a fixed CU/hour rate. If an A100 is unavailable, stop before downloading large files; do not silently substitute an L4 or H100.
 
-| Dimension | Cloud Deployment (Google Colab L4) | Local Hardware (PC GPU / Mac Unified Memory) |
-| :--- | :--- | :--- |
-| **Storage Persistence** | **Ephemeral.** Files in `/content` disappear when the runtime disconnects. You must re-download or back up to Google Drive. | **Persistent.** Download the 36 GB GGUF once and keep it on your local NVMe SSD indefinitely. |
-| **Download Speed** | **Very fast** (datacenter bandwidth pulls 36 GB in a few minutes). | **Limited by home ISP** (can take 15–60+ minutes depending on your connection). |
-| **Memory Architecture** | **Split:** 24 GB discrete GPU VRAM (~22.5 GB usable) + ~53 GB system RAM. Exceeding VRAM forces slower PCIe offloading. | **Split (PC GPU)** or **Unified (Apple Silicon).** Unified memory lets GPU and CPU share one large pool without PCIe bottlenecks. |
-| **Session & Cost** | **Metered & temporary.** Uses Compute Units per hour and disconnects on idle timeouts. Great for learning and demos. | **Always-on.** Zero recurring compute cost after upfront hardware purchase; ideal for 24/7 private APIs. |
-| **Network Access** | **Isolated.** `localhost:8000` is only reachable inside the Colab VM unless you add a tunnel. | **Direct.** Accessible across your home network (LAN/SSH) for other apps and devices. |
-| **Reproducibility** | **High.** Anyone can click "Open in Colab" and run the exact same Linux + CUDA environment. | **Variable.** Depends on each user's OS, GPU drivers, CUDA/Metal versions, and RAM. |
+An A100 may allow most compute-intensive tensors to stay on GPU and shifts the project away from multi-tier recovery. We will still examine **one** selected CPU MoE offload setting to see how placement changes memory and speed. A model-loading success alone is not the learning objective.
 
----
+## Operational boundaries
 
-## 3. Other Basics You Should Know
+- All inference is private to the Colab VM on 127.0.0.1; this is **not** an always-on service.
+- Use the official GGUF Q4_K_M only; do not sweep quantizations or train weights.
+- Pin a working llama.cpp revision and GGUF revision **after the first successful compatibility test**. Exact flags require confirmation against that build's help output.
+- Log the executed command, hardware, context, memory, latency, and failures.
+- Keep architectural claims grounded in upstream sources or code; distinguish observed behavior from inference or speculation.
 
-### Total vs. Active Parameters (Mixture-of-Experts)
-Qwen4-35B-A3B has **35B MoE parameters** (plus 20B n-gram embeddings and 2B MTP), but it only activates **3B parameters per token** (8 routed experts + 1 shared expert out of 256 total experts).
+## Reading order
 
-* **Memory** scales with **total parameters** (you must hold the full model in VRAM/RAM/disk).
-* **Speed** scales with **active parameters** (it generates tokens as fast as a much smaller 3B–4B dense model once loaded).
+1. [README](README.md) — rationale, project status, and learning outcomes.
+2. [Architecture study](docs/ARCHITECTURE_STUDY.md) — source-guided conceptual comparisons with Track 3.
+3. [Experiment protocol](docs/EXPERIMENTS.md) — predictions, measured quantities, and stop/go gates.
+4. [Project plan](docs/PROJECT_PLAN.md) — milestones and completion criteria.
 
-### Quantization Trade-offs
-Quantization compresses 16-bit weights (`BF16`) into smaller formats like 4-bit (`Q4_K_M`) so the model fits on consumer or single-cloud GPUs. Every quantized build has a small quality gap compared to the unquantized original, so `Q4_K_M` is the standard sweet spot for balancing VRAM limits and reasoning accuracy.
-
-### Inference Engines: `llama.cpp` vs. `vLLM` / `SGLang`
-* **`llama.cpp` (and wrappers like Ollama / LM Studio):** Best for single-GPU setups, Colab L4, and local machines. It supports hybrid GPU/CPU offloading and disk/RAM lookup tables out of the box.
-* **`vLLM` / `SGLang` / `TokenSpeed`:** Built for high-throughput production servers handling many concurrent users on multi-GPU or high-VRAM datacenter hardware.
-
-### Hybrid Attention & Context Length
-Qwen4-35B-A3B supports up to **1,048,576 tokens (1M context)** natively because 3 out of every 4 layers use linear attention (**Gated DeltaNet**) and only 1 in 4 uses **Qwen Sparse Attention**, which dramatically reduces KV cache growth. Even so, on a 24 GB Colab L4, you should start with a conservative context window (4K–8K) so you do not run out of VRAM.
-
-### Thinking Mode & Sampling Defaults
-Qwen4 ships with built-in reasoning control via `reasoning_effort` (`xhigh`, `high`, `low`, `off`) and defaults to **`high`**. Official recommended sampling settings differ by mode:
-
-* **Thinking Mode:** `temperature=1.0`, `top_p=0.95`, `top_k=20`, `presence_penalty=0.0`
-* **Non-Thinking Mode (`off`):** `temperature=0.7`, `top_p=0.80`, `top_k=20`, `presence_penalty=1.5`
+Sources reviewed December 20, 2026: [Qwen model card](https://huggingface.co/Qwen/Qwen4-35B-A3B), [Hugging Face explanation](https://huggingface.co/blog/qwen4), [GGUF readme](https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF), [Colab FAQ](https://research.google.com/colaboratory/faq.html).

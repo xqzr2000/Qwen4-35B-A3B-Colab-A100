@@ -1,3 +1,7 @@
+> **Superseded historical plan (December 6, 2026).** This document describes the original L4 objective and is retained to show how the project evolved. It is not the current build specification. Since completing [CS336 Track 3](https://github.com/xqzr2000/Stanford-CS336-Llama-Adaptation), the owner has selected an **A100 architecture-learning lab** instead of an L4 memory-fitting challenge. Read [README](README.md), [Why the plan changed](why-and-what.md), and [A100 v3 plan](docs/PROJECT_PLAN.md) first. The flags, resource assumptions, and estimated checkpoints below may be outdated; revalidate against current upstream sources before use.
+
+---
+
 # Qwen4-35B-A3B on Google Colab L4: Deployment & GitHub Portfolio Plan
 
 **Goal:** Build a foolproof, reproducible, L4-only deployment pipeline for **Qwen4-35B-A3B** (56B+ total parameters with Per-Layer Embeddings) inside Google Colab—served privately within the notebook—and package it as a clean, recruiter-ready GitHub repository that anyone can fork and run with their own Colab credits.

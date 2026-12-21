@@ -1,0 +1,27 @@
+# Do not commit model weights, runtime caches, credentials or large logs
+*.gguf
+*.safetensors
+*.pt
+*.pth
+*.bin
+*.onnx
+*.ckpt
+*.npz
+*.npy
+*.parquet
+*.arrow
+.env
+.env.*
+!.env.example
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+models/
+hf_cache/
+huggingface_cache/
+results/raw/
+results/logs/
+*.log
+*.part
+*.tmp
