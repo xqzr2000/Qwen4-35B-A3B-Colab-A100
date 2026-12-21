@@ -79,6 +79,7 @@ An optional fourth study may examine **MTP speculative decoding**, but only afte
 | [Experiment protocol](docs/EXPERIMENTS.md) | Hypotheses, controlled variables, measurements and failure-handling |
 | [Learning progress](docs/LEARNING_PROGRESS.md) | Dated decision and first-hosting notes; controlled results still outstanding |
 | [First A100 hosting milestone](docs/FIRST_HOSTING_MILESTONE.md) | Actual hardware evidence, user-reported successful chat, two transcripts, limitations and next steps |
+| [Colab notebooks and working chat demo](notebooks/README.md) | Notebook guide, first self-hosted A100 progress, and Russell's London weather / Charles Dickens conversations |
 | [Original Ollama + Gradio Colab](notebooks/00_Qwen4_Ollama_Gradio_Original.ipynb) | Unmodified seven-cell first-run record, including observed output and shutdown |
 | [Reproducible Ollama + Gradio Colab](notebooks/01_Qwen4_Ollama_Gradio_Reproducible.ipynb) | Cleaned notebook with safer sharing defaults and a live completion check; **not yet rerun** |
 | [Archived L4 plan v1](docs/archive/qwen4_35b_a3b_on_colab_l4_deployment_github_plan.md) / [v2](docs/archive/qwen4_35b_a3b_on_colab_l4_deployment_github_plan_v2.md) | Superseded December 6 plans, retained in `docs/archive/` as project history |
