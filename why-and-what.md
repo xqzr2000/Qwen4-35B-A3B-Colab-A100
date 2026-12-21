@@ -31,6 +31,10 @@ We also decided to target whichever A100 Colab makes available rather than the 2
 
 Qwen4 is useful for this because its decoder combines 256-expert top-8 MoE routing, three Gated DeltaNet layers per sparse-attention layer, a large n-gram embedding table (PLE), and gated multi-stream residual connections. We can study these concepts from the official configuration and code, then use A100 experiments to observe practical effects.
 
+## What has happened since the plan revision
+
+Russell has now run a **first self-hosted chat** with Ollama and Gradio on Colab A100-40GB. He confirmed two successful conversations and characterized the speed as fast and smooth. We preserved his [first notebook](notebooks/00_Qwen4_Ollama_Gradio_Original.ipynb), added an [untested reproducible edition](notebooks/01_Qwen4_Ollama_Gradio_Reproducible.ipynb), and documented the examples in [our hosting report](docs/FIRST_HOSTING_MILESTONE.md). This establishes the initial interface/serving workflow, **not** MoE routing, memory-placement or hybrid-attention findings.
+
 ## What we will do
 
 1. CPU-only architectural walkthrough, including a toy top-k MoE router and a comparison with the CS336 dense Transformer.
@@ -46,6 +50,6 @@ No fine-tuning, no agent integration, no multiquant benchmark sweep, no broad co
 
 Track 3 documents how we **built, trained, post-trained, evaluated, and released** a dense language model. This repository is our next learning step: we will **read, reason about, and experimentally investigate** the design of a much larger modern MoE model. It is a continuation of the learning journey, not another downloaded-model demo.
 
-**Status:** Revised plan only. No A100 measurements or deployment notebook have been completed or verified in this repository.
+**Status:** First A100 Ollama/Gradio chat documented; no controlled `llama.cpp` memory/context measurements or architecture experiments completed yet.
 
 Next: [README](README.md) | [Detailed plan](docs/PROJECT_PLAN.md) | [Experiments](docs/EXPERIMENTS.md)
