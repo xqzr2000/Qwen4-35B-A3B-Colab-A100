@@ -2,7 +2,7 @@
 
 **Understanding a modern Mixture-of-Experts LLM through architecture study and focused inference experiments.**
 
-**Status: planning / not yet executed on A100** · Revised December 20, 2026
+**Status: first Ollama + Gradio self-hosted conversation completed on A100 (Russell-confirmed); controlled architecture experiments still planned** · Updated December 20, 2026
 ## Who We Are
 
 We are Russell and the AI agents he works with. **Russell directs the learning and makes project decisions**: he sets the goals, asks and evaluates questions, chooses the experiments, and reviews the results. **AI agents assist with research, technical explanations, planning, coding, troubleshooting, and much of the writing.**
@@ -12,6 +12,14 @@ Our work develops through discussion and revision. We use **“we”** for share
 Personal experiences and reflections belong to Russell: we use **“I”** only for words he has provided or reviewed and adopted as his own. AI-drafted documentation and experimental claims should be transparent and supported by actual work, not presented as firsthand AI experience.
 
 
+
+## First hands-on milestone — December 20, 2026
+
+Russell ran [our original Colab notebook](notebooks/00_Qwen4_Ollama_Gradio_Original.ipynb) on an **NVIDIA A100-SXM4-40GB** with **Ollama**, the model tag `qwen4:35b-a3b`, a localhost **OpenAI-compatible chat API**, and a **Gradio streaming chat interface**. The notebook preserves the environment check and Gradio launch/closure outputs. Russell subsequently confirmed that the model answered questions successfully and supplied two example conversations: one about London weather and one about Charles Dickens. He described the responses as **fast and smooth**.
+
+This is our **first qualitative self-hosting milestone**, not a speed benchmark or a completed MoE study. The weather example lacked live data because the application has **no weather tool or tool-calling integration**; we did not establish whether the underlying model supports tool calling. We have **no measured tokens/s, peak VRAM, CPU-offload figures or context-length comparison** from this attempt.
+
+We preserved the original notebook and added a [reproducible edition](notebooks/01_Qwen4_Ollama_Gradio_Reproducible.ipynb) with safer localhost/share defaults, setup checks and a completion smoke test. **The revised notebook has not been rerun yet.** See the [first hosting milestone report, including Russell's two conversation transcripts](docs/FIRST_HOSTING_MILESTONE.md).
 
 ## Why this project exists
 
@@ -37,7 +45,10 @@ The GPU is the laboratory, not the achievement. We want to understand the archit
 
 The official [Qwen4 model card](https://huggingface.co/Qwen/Qwen4-35B-A3B) and [Hugging Face architecture explanation](https://huggingface.co/blog/qwen4) describe 40 decoder layers (10 repeats of 3 Gated DeltaNet + 1 Qwen Sparse Attention), 256 routed experts, top-8 routing plus a shared expert, four gated residual streams, and the PLE table. Parameter figures depend on which components are counted: roughly 35B core-model parameters plus the PLE and optional MTP components.
 
-## Three focused studies
+## Three focused architecture studies (still planned)
+
+The Ollama/Gradio hosting milestone is deliberately separate from these proposed controlled experiments. We have **not** completed the CPU architecture walkthrough or the `llama.cpp` offload/context tests below.
+
 
 | Study | Platform | Evidence we plan to produce |
 | --- | --- | --- |
@@ -47,7 +58,10 @@ The official [Qwen4 model card](https://huggingface.co/Qwen/Qwen4-35B-A3B) and [
 
 An optional fourth study may examine **MTP speculative decoding**, but only after the core studies. We are **not** training Qwen, creating an agent backend, building a production service, or conducting a large optimization sweep.
 
-## Hardware and method
+## Hardware and method — planned architecture experiments
+
+**Note:** The first successful hosting run used **Ollama**, not `llama.cpp`. The hardware/method below remains our protocol for future controlled studies.
+
 
 - **GPU:** whichever A100 configuration Colab actually allocates; detect VRAM, host RAM, disk, and current CU/hour rather than assuming capacity.
 - **One model quantization:** [ggml-org Q4_K_M GGUF](https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF), listed at approximately **32.9 GB on disk** as of December 20, 2026. Disk bytes do not equal live GPU VRAM; the large PLE table can be read lazily.
@@ -63,12 +77,18 @@ An optional fourth study may examine **MTP speculative decoding**, but only afte
 | [Detailed A100 project plan](docs/PROJECT_PLAN.md) | Objectives, scope, milestones, exit criteria and proposed file structure |
 | [Architecture study](docs/ARCHITECTURE_STUDY.md) | Questions and source-reading plan, with an explicit CS336 comparison |
 | [Experiment protocol](docs/EXPERIMENTS.md) | Hypotheses, controlled variables, measurements and failure-handling |
-| [Learning progress](docs/LEARNING_PROGRESS.md) | Placeholders for future hands-on findings; no fabricated results |
+| [Learning progress](docs/LEARNING_PROGRESS.md) | Dated decision and first-hosting notes; controlled results still outstanding |
+| [First A100 hosting milestone](docs/FIRST_HOSTING_MILESTONE.md) | Actual hardware evidence, user-reported successful chat, two transcripts, limitations and next steps |
+| [Original Ollama + Gradio Colab](notebooks/00_Qwen4_Ollama_Gradio_Original.ipynb) | Unmodified seven-cell first-run record, including observed output and shutdown |
+| [Reproducible Ollama + Gradio Colab](notebooks/01_Qwen4_Ollama_Gradio_Reproducible.ipynb) | Cleaned notebook with safer sharing defaults and a live completion check; **not yet rerun** |
 | [Original L4 v1](qwen4_35b_a3b_on_colab_l4_deployment_github_plan.md) / [v2](qwen4_35b_a3b_on_colab_l4_deployment_github_plan_v2.md) | Superseded planning history; retained rather than erased |
 
-**Not yet present:** completed runnable Colab notebooks, benchmark figures, A100 logs, and verified inference results. Those will only be added after the actual experiments.
+**Evidence available:** an archived executed Colab notebook and two user-supplied successful chat transcripts. **Not yet present:** controlled architecture measurements, benchmark figures, pinned `llama.cpp` A100 results, or verified runs of the cleaned notebook. We will only add those after executing the specific studies.
 
-## Definition of done
+## Definition of done for the architecture research
+
+The first self-hosted chat is complete, but the following **research deliverables remain open**:
+
 
 1. Explain top-k MoE routing and active-vs-stored parameters by comparing Qwen4 with our CS336 Llama.
 2. Explain Qwen4's Gated DeltaNet, sparse attention, four residual streams, and PLE with traceable sources.
