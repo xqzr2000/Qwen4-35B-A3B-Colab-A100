@@ -3,8 +3,15 @@
 **Date:** December 20, 2026  
 **Repository:** xqzr2000/Qwen4-35B-A3B-Colab-A100  
 **Status:** proposed experiments; no GPU results yet.
+## Who We Are
 
-> **Writing convention:** When referring to the project author in third person, use **Russell**, not “the owner.” In personal reflections, use first-person “I” where natural. Apply this convention to future README, planning, and learning-log updates.
+We are Russell and the AI agents he works with. **Russell directs the learning and makes project decisions**: he sets the goals, asks and evaluates questions, chooses the experiments, and reviews the results. **AI agents assist with research, technical explanations, planning, coding, troubleshooting, and much of the writing.**
+
+Our work develops through discussion and revision. We use **“we”** for shared planning, investigation, and project work, without implying that every contributor performed every action. When the distinction matters, we identify who ran an experiment, verified a result, made a decision, or drafted a particular artifact. We name individual AI agents when their contribution is relevant.
+
+Personal experiences and reflections belong to Russell: we use **“I”** only for words he has provided or reviewed and adopted as his own. AI-drafted documentation and experimental claims should be transparent and supported by actual work, not presented as firsthand AI experience.
+
+
 
 ## Decision summary
 

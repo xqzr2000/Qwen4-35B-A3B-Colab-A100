@@ -3,18 +3,27 @@
 **Understanding a modern Mixture-of-Experts LLM through architecture study and focused inference experiments.**
 
 **Status: planning / not yet executed on A100** · Revised December 20, 2026
+## Who We Are
+
+We are Russell and the AI agents he works with. **Russell directs the learning and makes project decisions**: he sets the goals, asks and evaluates questions, chooses the experiments, and reviews the results. **AI agents assist with research, technical explanations, planning, coding, troubleshooting, and much of the writing.**
+
+Our work develops through discussion and revision. We use **“we”** for shared planning, investigation, and project work, without implying that every contributor performed every action. When the distinction matters, we identify who ran an experiment, verified a result, made a decision, or drafted a particular artifact. We name individual AI agents when their contribution is relevant.
+
+Personal experiences and reflections belong to Russell: we use **“I”** only for words he has provided or reviewed and adopted as his own. AI-drafted documentation and experimental claims should be transparent and supported by actual work, not presented as firsthand AI experience.
+
+
 
 ## Why this project exists
 
-I recently finished [Track 3 of my Stanford CS336 Llama Adaptation project](https://github.com/xqzr2000/Stanford-CS336-Llama-Adaptation): I trained a **1.38B-parameter** model from scratch to a GPT-2 XL-level CORE milestone, then applied **supervised fine-tuning (SFT)** and **direct preference optimization (DPO)**, released both chat-model weights on Hugging Face, and demonstrated them on a Colab T4 in [Track3_Chat.ipynb](https://github.com/xqzr2000/Stanford-CS336-Llama-Adaptation/blob/main/notebooks/Track3_Chat.ipynb).
+In [Track 3 of our Stanford CS336 Llama Adaptation project](https://github.com/xqzr2000/Stanford-CS336-Llama-Adaptation), we trained a **1.38B-parameter** model from scratch to a GPT-2 XL-level CORE milestone, then applied **supervised fine-tuning (SFT)** and **direct preference optimization (DPO)**, released both chat-model weights on Hugging Face, and demonstrated them on a Colab T4 in [Track3_Chat.ipynb](https://github.com/xqzr2000/Stanford-CS336-Llama-Adaptation/blob/main/notebooks/Track3_Chat.ipynb).
 
-My initial plan for this repository, written December 6, was to fit Qwen4-35B-A3B on a **24 GB L4** by quantizing weights, lazily loading the n-gram table, and offloading MoE experts to CPU. But Track 3 now covers much of the basic download/load/chat workflow that the L4 notebook would have repeated. It did **not** teach MoE execution, hybrid attention, or CPU/GPU memory placement, so there is still something important to learn—but the learning objective needs to change.
+Our initial plan for this repository, written December 6, was to fit Qwen4-35B-A3B on a **24 GB L4** by quantizing weights, lazily loading the n-gram table, and offloading MoE experts to CPU. But Track 3 now covers much of the basic download/load/chat workflow that the L4 notebook would have repeated. It did **not** teach MoE execution, hybrid attention, or CPU/GPU memory placement, so there is still something important to learn—but the learning objective needs to change.
 
-I have therefore renamed the repository for **Colab A100**, and changed the question from **'Can I make a big model fit on a small GPU?'** to:
+After our discussion, Russell renamed the repository for **Colab A100**, and we changed the question from **'Can we make a big model fit on a small GPU?'** to:
 
-> **How does Qwen4's sparse MoE and hybrid attention architecture work, and what can I learn by running it on one A100?**
+> **How does Qwen4's sparse MoE and hybrid attention architecture work, and what can we learn by running it on one A100?**
 
-The GPU is the laboratory, not the achievement. I want to understand the architectural decisions well enough to explain them against a dense Llama baseline, make specific predictions, and test those predictions with a handful of measurements. [Full rationale](why-and-what.md).
+The GPU is the laboratory, not the achievement. We want to understand the architectural decisions well enough to explain them against a dense Llama baseline, make specific predictions, and test those predictions with a handful of measurements. [Full rationale](why-and-what.md).
 
 ## What makes Qwen4 worth studying
 
@@ -23,7 +32,7 @@ The GPU is the laboratory, not the achievement. I want to understand the archite
 | **Sparse Mixture-of-Experts** | Why do all experts need storage when only eight routed experts plus one shared expert work on each token? |
 | **Hybrid attention** | What changes when three Gated DeltaNet layers alternate with one sparse attention layer, instead of conventional full attention? |
 | **Per-Layer N-gram Embeddings (PLE)** | How can a ~20.5B-parameter lookup table be used without keeping the whole table in GPU VRAM? |
-| **Four gated residual streams** | How does information mixing differ from the residual path I implemented in CS336? |
+| **Four gated residual streams** | How does information mixing differ from the residual path in our CS336 Llama model? |
 | **Quantized inference** | Where are weights and runtime caches located, and what happens when selected expert weights move to CPU? |
 
 The official [Qwen4 model card](https://huggingface.co/Qwen/Qwen4-35B-A3B) and [Hugging Face architecture explanation](https://huggingface.co/blog/qwen4) describe 40 decoder layers (10 repeats of 3 Gated DeltaNet + 1 Qwen Sparse Attention), 256 routed experts, top-8 routing plus a shared expert, four gated residual streams, and the PLE table. Parameter figures depend on which components are counted: roughly 35B core-model parameters plus the PLE and optional MTP components.
@@ -61,7 +70,7 @@ An optional fourth study may examine **MTP speculative decoding**, but only afte
 
 ## Definition of done
 
-1. Explain top-k MoE routing and active-vs-stored parameters by comparing Qwen4 with my CS336 Llama.
+1. Explain top-k MoE routing and active-vs-stored parameters by comparing Qwen4 with our CS336 Llama.
 2. Explain Qwen4's Gated DeltaNet, sparse attention, four residual streams, and PLE with traceable sources.
 3. Run Q4_K_M on a detected A100, verify a real local inference request, and account separately for disk, RAM, VRAM and caches.
 4. Record one controlled offloading comparison and one context-length comparison, including failures or negative results.
@@ -72,6 +81,6 @@ An optional fourth study may examine **MTP speculative decoding**, but only afte
 - [Qwen4-35B-A3B official model card](https://huggingface.co/Qwen/Qwen4-35B-A3B) and [Hugging Face release / architecture explanation](https://huggingface.co/blog/qwen4).
 - [ggml-org Qwen4 GGUF](https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF) and [llama.cpp](https://github.com/ggml-org/llama.cpp).
 - [Google Colab FAQ](https://research.google.com/colaboratory/faq.html) for variable hardware and resource limits.
-- [My CS336 Track 3 repository](https://github.com/xqzr2000/Stanford-CS336-Llama-Adaptation) and [T4 chat notebook](https://github.com/xqzr2000/Stanford-CS336-Llama-Adaptation/blob/main/notebooks/Track3_Chat.ipynb).
+- [Our CS336 Track 3 repository](https://github.com/xqzr2000/Stanford-CS336-Llama-Adaptation) and [T4 chat notebook](https://github.com/xqzr2000/Stanford-CS336-Llama-Adaptation/blob/main/notebooks/Track3_Chat.ipynb).
 
 Independent educational study; no affiliation with or endorsement from Qwen, Hugging Face, Stanford, or Google.

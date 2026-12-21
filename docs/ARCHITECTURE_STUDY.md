@@ -1,10 +1,19 @@
 # Architecture Study: From CS336 Dense Llama to Qwen4 MoE
 
 **Status:** research and notebook outline; no claim that any experiments below have been run.
+## Who We Are
+
+We are Russell and the AI agents he works with. **Russell directs the learning and makes project decisions**: he sets the goals, asks and evaluates questions, chooses the experiments, and reviews the results. **AI agents assist with research, technical explanations, planning, coding, troubleshooting, and much of the writing.**
+
+Our work develops through discussion and revision. We use **“we”** for shared planning, investigation, and project work, without implying that every contributor performed every action. When the distinction matters, we identify who ran an experiment, verified a result, made a decision, or drafted a particular artifact. We name individual AI agents when their contribution is relevant.
+
+Personal experiences and reflections belong to Russell: we use **“I”** only for words he has provided or reviewed and adopted as his own. AI-drafted documentation and experimental claims should be transparent and supported by actual work, not presented as firsthand AI experience.
+
+
 
 ## The comparison baseline
 
-Start with the actual model, tokenizer, attention and feed-forward implementations in [CS336 Llama Adaptation](https://github.com/xqzr2000/Stanford-CS336-Llama-Adaptation), especially the completed Track 3 code and [walkthrough](https://github.com/xqzr2000/Stanford-CS336-Llama-Adaptation/blob/main/notebooks/Track3_Walkthrough.ipynb). We are not comparing two similarly trained models, nor inferring an architecture's quality from the difference in their chat results.
+We will start with the actual model, tokenizer, attention and feed-forward implementations in [CS336 Llama Adaptation](https://github.com/xqzr2000/Stanford-CS336-Llama-Adaptation), especially the completed Track 3 code and [walkthrough](https://github.com/xqzr2000/Stanford-CS336-Llama-Adaptation/blob/main/notebooks/Track3_Walkthrough.ipynb). We are not comparing two similarly trained models, nor inferring an architecture's quality from the difference in their chat results.
 
 | Dimension | CS336 Track 3 | Qwen4-35B-A3B |
 | --- | --- | --- |

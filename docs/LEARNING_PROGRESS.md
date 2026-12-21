@@ -1,6 +1,15 @@
 # Learning Progress — Qwen4 A100 Inference Lab
 
 **Status: not started.** This is a research journal template, not evidence of a successful deployment.
+## Who We Are
+
+We are Russell and the AI agents he works with. **Russell directs the learning and makes project decisions**: he sets the goals, asks and evaluates questions, chooses the experiments, and reviews the results. **AI agents assist with research, technical explanations, planning, coding, troubleshooting, and much of the writing.**
+
+Our work develops through discussion and revision. We use **“we”** for shared planning, investigation, and project work, without implying that every contributor performed every action. When the distinction matters, we identify who ran an experiment, verified a result, made a decision, or drafted a particular artifact. We name individual AI agents when their contribution is relevant.
+
+Personal experiences and reflections belong to Russell: we use **“I”** only for words he has provided or reviewed and adopted as his own. AI-drafted documentation and experimental claims should be transparent and supported by actual work, not presented as firsthand AI experience.
+
+
 
 ## December 20, 2026 — Decision to revise the project
 
@@ -21,8 +30,9 @@
 - Exact configuration and controls:
 - Observations with units:
 - Errors / limitations:
-- What I learned:
-- What I would test next, if anything:
+- What we learned from the evidence:
+- What we would test next, if anything:
+- Russell's personal reflection (first person only if supplied or approved by Russell):
 
 ## Open questions
 
