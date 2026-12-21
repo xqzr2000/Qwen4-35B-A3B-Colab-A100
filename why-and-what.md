@@ -14,7 +14,7 @@ The [CS336 Track 3](https://github.com/xqzr2000/Stanford-CS336-Llama-Adaptation)
 
 This covers much of the **original L4 project's basic hosting/interaction workflow**: obtaining weights, loading them onto available GPU hardware, and generating responses from a released model. It does **not** cover GPU/CPU MoE placement, production-style model serving, or Qwen's hybrid architecture. Those are still distinct subjects; we should not overclaim overlap.
 
-Separately, the owner chose to target whatever A100 Colab makes available, not the 24 GB L4. With more VRAM, making Q4_K_M fit becomes a less distinctive core challenge. The model architecture itself becomes the better learning target.
+Separately, Russell chose to target whatever A100 Colab makes available, not the 24 GB L4. With more VRAM, making Q4_K_M fit becomes a less distinctive core challenge. The model architecture itself becomes the better learning target.
 
 ## Current research question
 

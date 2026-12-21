@@ -4,6 +4,8 @@
 **Repository:** xqzr2000/Qwen4-35B-A3B-Colab-A100  
 **Status:** proposed experiments; no GPU results yet.
 
+> **Writing convention:** When referring to the project author in third person, use **Russell**, not “the owner.” In personal reflections, use first-person “I” where natural. Apply this convention to future README, planning, and learning-log updates.
+
 ## Decision summary
 
 - **Primary goal:** understand MoE and Qwen4 architecture, not compete for maximum token throughput.
