@@ -2,7 +2,7 @@
 
 **Date:** December 20, 2026  
 **Repository:** xqzr2000/Qwen4-35B-A3B-Colab-A100  
-**Status:** proposed experiments; no GPU results yet.
+**Status:** one successful Ollama/Gradio hosting session on A100 (confirmed by Russell); the controlled architecture studies and measurement milestones below remain proposed.
 ## Who We Are
 
 We are Russell and the AI agents he works with. **Russell directs the learning and makes project decisions**: he sets the goals, asks and evaluates questions, chooses the experiments, and reviews the results. **AI agents assist with research, technical explanations, planning, coding, troubleshooting, and much of the writing.**
@@ -43,12 +43,16 @@ Track 3 pretrained and post-trained a dense 1.38B model, published SFT and DPO w
 
 **Out:** training/fine-tuning, alternate quantization sweeps, broad model-quality benchmarks, production deployment, load-balancing engineering, public tunnels, agent integration and vision evaluation.
 
+## Preliminary completed milestone — first hosted chat
+
+On December 20 Russell tested Qwen4 through **Ollama + Gradio** on Colab A100-40GB and confirmed successful interactive responses. This is a separate, simpler application-hosting step, not evidence that `llama.cpp` setup, GGUF memory placement or MoE/context experiments have passed their gates. See [the first hosting milestone](FIRST_HOSTING_MILESTONE.md), [the archived notebook](../notebooks/00_Qwen4_Ollama_Gradio_Original.ipynb), and [the cleaned untested edition](../notebooks/01_Qwen4_Ollama_Gradio_Reproducible.ipynb).
+
 ## Proposed milestone gates
 
 | Milestone | Work | Gate / durable artifact |
 | --- | --- | --- |
 | **M0: Architecture map** | Read official card / model config and relevant source; compare Track 3; build small CPU top-k router | A no-paid-GPU notebook plus explanation of MoE, GDN, QSA, PLE and residual streams |
-| **M1: Hardware + model bring-up** | Detect Colab allocation; install supported CUDA llama.cpp build; fetch one revision-pinned GGUF; run server on localhost | Confirm health endpoint **and a live generation**; retain logs + memory accounting |
+| **M1: Hardware + model bring-up via pinned `llama.cpp` (not yet done)** | Detect Colab allocation; install supported CUDA llama.cpp build; fetch one revision-pinned GGUF; run server on localhost | Confirm health endpoint **and a live generation**; retain logs + memory accounting |
 | **M2: Placement** | Fixed 4K, same prompt and sampling; baseline vs one partial CPU MoE expert offload choice | Repeatable memory and speed table, including any OOM, I/O or unsupported-flag failure |
 | **M3: Context** | Fixed weights/offload setting; exercise 4K, 8K and, if viable, 16K context with near-limit prompts | Chart of memory, prompt processing and decoding; explain limitations of causal conclusions |
 | **M4: Synthesis** | Compare predictions and observations; document tradeoffs; verify fresh runtime | Honest README results, learning log and reproducible instructions; tag a release only when verified |
@@ -75,19 +79,22 @@ Pin the known-good llama.cpp commit and Hugging Face snapshot revision **during 
     introduction_to_deploying_qwen4_35b_a3b.md
     why-and-what.md
     docs/
+      FIRST_HOSTING_MILESTONE.md        # completed hosting milestone
       PROJECT_PLAN.md
       ARCHITECTURE_STUDY.md
       EXPERIMENTS.md
       LEARNING_PROGRESS.md
     notebooks/
-      00_Architecture_Walkthrough.ipynb    # planned, CPU
-      01_Qwen4_A100_Inference.ipynb         # planned, GPU
+      00_Qwen4_Ollama_Gradio_Original.ipynb       # first run, archived
+      01_Qwen4_Ollama_Gradio_Reproducible.ipynb   # cleaned, not rerun
+      00_Architecture_Walkthrough.ipynb           # planned, CPU
+      01_Qwen4_A100_Inference.ipynb                # planned, GPU
     scripts/
       inspect_hardware.py                   # planned
       run_experiments.py                   # planned
     results/                               # created only for real results
 
-The planned notebooks and scripts do not yet exist; avoid placeholder output that could be mistaken for verified experiments.
+The two Ollama notebooks and hosting report now exist; the separate architecture notebooks and research scripts above remain proposed. Avoid presenting the cleaned notebook as independently verified or the archived first-run evidence as a controlled measurement.
 
 ## Five questions that define success
 
