@@ -1,6 +1,6 @@
 # Introduction: Qwen4-35B-A3B on Google Colab A100
 
-> Current learning guide, revised December 20, 2026. Replaces the earlier L4 deployment introduction. See [README](README.md), [project plan](docs/PROJECT_PLAN.md), and the original [L4 plans](qwen4_35b_a3b_on_colab_l4_deployment_github_plan_v2.md).
+> Current learning guide, revised December 20, 2026. Replaces the earlier L4 deployment introduction. See [README](README.md), [project plan](docs/PROJECT_PLAN.md), and the original [L4 plans](docs/archive/qwen4_35b_a3b_on_colab_l4_deployment_github_plan_v2.md).
 ## Who We Are
 
 We are Russell and the AI agents he works with. **Russell directs the learning and makes project decisions**: he sets the goals, asks and evaluates questions, chooses the experiments, and reviews the results. **AI agents assist with research, technical explanations, planning, coding, troubleshooting, and much of the writing.**

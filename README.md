@@ -81,7 +81,7 @@ An optional fourth study may examine **MTP speculative decoding**, but only afte
 | [First A100 hosting milestone](docs/FIRST_HOSTING_MILESTONE.md) | Actual hardware evidence, user-reported successful chat, two transcripts, limitations and next steps |
 | [Original Ollama + Gradio Colab](notebooks/00_Qwen4_Ollama_Gradio_Original.ipynb) | Unmodified seven-cell first-run record, including observed output and shutdown |
 | [Reproducible Ollama + Gradio Colab](notebooks/01_Qwen4_Ollama_Gradio_Reproducible.ipynb) | Cleaned notebook with safer sharing defaults and a live completion check; **not yet rerun** |
-| [Original L4 v1](qwen4_35b_a3b_on_colab_l4_deployment_github_plan.md) / [v2](qwen4_35b_a3b_on_colab_l4_deployment_github_plan_v2.md) | Superseded planning history; retained rather than erased |
+| [Archived L4 plan v1](docs/archive/qwen4_35b_a3b_on_colab_l4_deployment_github_plan.md) / [v2](docs/archive/qwen4_35b_a3b_on_colab_l4_deployment_github_plan_v2.md) | Superseded December 6 plans, retained in `docs/archive/` as project history |
 
 **Evidence available:** an archived executed Colab notebook and two user-supplied successful chat transcripts. **Not yet present:** controlled architecture measurements, benchmark figures, pinned `llama.cpp` A100 results, or verified runs of the cleaned notebook. We will only add those after executing the specific studies.
 
