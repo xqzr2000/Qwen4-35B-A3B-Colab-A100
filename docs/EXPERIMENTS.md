@@ -1,6 +1,6 @@
 # Focused A100 Inference Experiments
 
-**Study 0 complete on CPU.** M1 verified one live A100 completion. M2 and M3 require separate plans and repeated measurements.
+**Study 0 complete on CPU.** M1 verified one live A100 completion. [M2 now has a fixed, unexecuted A/B plan](M2_EXPERIMENT_PLAN.md); M3 still requires a separate plan and repeated measurements.
 
 [Who We Are](../agent-handoff/README.md#who-we-are)
 
@@ -32,11 +32,13 @@ The [M1 run](../results/m1_20261222T062337Z/README.md) used `llama.cpp` v1.2.0, 
 
 **Question:** What moves when we offload a subset of MoE experts to CPU, and what is the speed/memory cost?
 
+**M2 execution contract:** [Read the detailed, not-yet-run M2 plan](M2_EXPERIMENT_PLAN.md) before preparing Colab. It fixes A as `--n-cpu-moe 0`, B as `--n-cpu-moe 8` (first eight of 40 layers), no optional GPU MoE cache (`--moe-cache-mib 0`), `--no-cache-prompt`, one warmup and 3+ measured requests per profile, and a 180-second per-call stop. These additions supersede any less-specific suggestions in this Study 1 outline. No configuration result has been observed.
+
 **Prediction:** GPU-first has higher VRAM use; CPU-expert offload reduces GPU usage and may lower throughput, depending on caching, bus traffic and available resources.
 
-**Baseline A:** one GPU-first configuration with the PLE table remaining in its supported lazy storage path; context 4096.
+**Baseline A:** a fresh GPU-first configuration using `--n-cpu-moe 0`, with the PLE table remaining in its supported lazy storage path; context 4096. Do not reuse the single M1 request as the baseline.
 
-**Comparison B:** identical model/context/prompt/generation parameters, but move a selected subset of routed experts to CPU. The [saved CLI help](../results/m1_20261222T062337Z/llama_help.txt) lists `--n-cpu-moe N` for the first N layers. Choose N in the M2 plan and verify actual placement during setup. Do not blindly paste 2026-12-06 flags.
+**Comparison B:** the same model/context/prompt/generation parameters, but request the **first eight layers'** MoE weights on CPU using `--n-cpu-moe 8`. The [saved CLI help](../results/m1_20261222T062337Z/llama_help.txt) supports the flag. Preserve proof of the actual settings and compare tensor allocation logs; requested placement is **not** proof that the CPU executed all expert arithmetic. Do not blindly paste December 6 flags.
 
 **Record for both:**
 

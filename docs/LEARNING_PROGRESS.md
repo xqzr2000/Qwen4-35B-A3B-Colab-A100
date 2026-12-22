@@ -1,6 +1,6 @@
 # Learning Progress — Qwen4 A100 Inference Lab
 
-**M0 and M1 complete.** The next discussion concerns M2, a controlled comparison of expert placement.
+**M0 and M1 complete.** [The M2 controlled expert-placement plan](M2_EXPERIMENT_PLAN.md) is drafted for review and handoff. **No M2 execution or result exists yet.**
 
 [Who We Are](../agent-handoff/README.md#who-we-are)
 
@@ -47,6 +47,14 @@
 **Review.** Codex checked the [six original artifacts](../results/m1_20261222T062337Z/README.md), matched the upstream pins and resolved stale port metadata against the launch output and server log. Russell accepted this combined evidence for M1. The revised [notebook 03 (CPU)](../notebooks/03_Qwen4_Inference_CPU.ipynb) passed CPU checks. Its live path still needs an independent A100 repeat.
 
 **What we learned.** The 30.64 GiB GGUF served successfully with 20.21 GiB of device memory in use at readiness. The answer correctly identified dynamic routing but overstated residency requirements. One configuration cannot identify which tensors occupied that memory. M2 should test a specific placement change against a fresh baseline.
+
+## December 22, 2026 (UTC) — M2 experiment design (not executed)
+
+**Question.** How do VRAM, host-memory residency and generation timings change if `llama.cpp` keeps MoE expert weights from the first **eight of 40 decoder layers** on CPU, compared with a new GPU-first baseline?
+
+**Prediction, not observation.** CPU expert placement may save VRAM and slow decoding; any effect depends on actual tensor placement, host work/transfers and caches. [M2's exact protocol](M2_EXPERIMENT_PLAN.md) selects A = `--n-cpu-moe 0` and B = `--n-cpu-moe 8`, fixes the pinned model/build and 4K context, keeps the optional MoE GPU cache disabled, and requires an application warmup plus at least three measured repeats in each profile. The same A100 allocation must be used for A and B.
+
+**Next action.** Russell reviews and merges the M2 plan PR, then the Colab agent prepares a new notebook 04 on CPU and requests Russell's explicit permission before paid compute. Preserve all raw outputs for Codex's **separate M2 results PR**. This planning entry makes **no claim** about performance, savings, placement or completed hardware work.
 
 ## Study log template
 

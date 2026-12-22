@@ -1,26 +1,38 @@
-# Current handoff · M2 planning
+# Current handoff · M2 expert placement run (plan, not results)
 
-**December 22, 2026 (UTC) · M1 passed · M2 awaits a plan.** Russell and ChatGPT will discuss the next test in Hosting-Qwen. No M2 run is approved or underway.
+**December 22, 2026 (UTC).** M0 was completed on CPU and **M1 passed** on A100. **M2 is planned, not executed**. This handoff does not authorize paid GPU time. Russell must **merge the M2 plan PR** before giving the repo to the Colab agent, who must then prepare on CPU and request Russell's approval for a GPU session.
 
-[Who We Are](README.md#who-we-are) · [Agent instructions](../AGENTS.md) · [Planning prompt](../README.md#prompts-for-each-agent) · [Learning log](../docs/LEARNING_PROGRESS.md)
+[Who We Are](README.md#who-we-are) · [Agent instructions](../AGENTS.md) · [Detailed M2 experiment plan](../docs/M2_EXPERIMENT_PLAN.md) · [M1 original evidence](../results/m1_20261222T062337Z/README.md) · [Learning log](../docs/LEARNING_PROGRESS.md)
 
-## What carries forward
+## Why we run M2
 
-Russell and the Colab agent ran [the M1 plan](https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100/blob/f3a8143503ac106df00d480e97e779b86b24672b/agent-handoff/HANDOFF.md) on an A100-40GB. The [run report](../results/m1_20261222T062337Z/README.md) records the health check, live generation and clean shutdown. The original export wrote some evidence to Drive. Russell accepted the combined files after Codex checked them.
+M1 served a 30.64 GiB Q4_K_M model using up to **20,726 MiB of sampled device VRAM**, but one configuration does not tell us where expert tensors resided. The next question is whether **keeping the first eight MoE layers' expert weights in host memory** changes GPU/CPU memory and decode speed.
 
-- Start from `llama.cpp` v1.2.0 at `7b923e60af99239b876f33c192b736623ab573cf` and `ggml-org/Qwen4-35B-A3B-GGUF` Q4_K_M at `3491e7cd686ae33d406931faf76db98fc6cb9c06`.
-- M1 used `--n-gpu-layers auto`, `--load-mode mmap`, `--lazy-mode auto`, reasoning off, one slot and 4,096 context tokens. The successful port was 8081. The original transcript settings and manifest kept 8080 after a bind failure.
-- The largest VRAM sample was 20,726 MiB. M1 had one request and no controlled repeats. It supplies a working configuration. M2 needs a fresh baseline, actual placement evidence and comparable trials.
-- [Notebook 03 (CPU)](../notebooks/03_Qwen4_Inference_CPU.ipynb) is the CPU-default repeat edition. Codex checked the CPU path and simulated server responses. Only the [original export](../notebooks/03_Qwen4_Inference_A100.ipynb) records the live A100 execution.
+**Prediction only:** CPU expert placement may save VRAM and may reduce throughput. Neither change is guaranteed. This is **not** an experiment on all quantizations, context sizes or placement configurations.
 
-## Questions for Hosting-Qwen
+## One controlled comparison
 
-**How much VRAM would partial expert offloading save, and what would it cost in decode speed?** Use the [Study 1 protocol](../docs/EXPERIMENTS.md) to draft a plan.
+| Condition | Explicit flag | Status |
+| --- | --- | --- |
+| **A · new GPU-first baseline** | `--n-cpu-moe 0` | Pending |
+| **B · CPU experts in first eight decoder layers** | `--n-cpu-moe 8` | Pending |
 
-1. Which single value of N should we choose for `--n-cpu-moe N`? The [pinned help](../results/m1_20261222T062337Z/llama_help.txt) describes the first N layers. Decide how to verify baseline and changed tensor placement from startup logs.
-2. How will we hold the model, prompt, sampling, context and concurrency fixed while controlling prompt-cache reuse? Define one warmup and the measured repeats for each setting.
-3. How will we sample device VRAM, process RSS, host memory and timing with explicit units? Define what to save for allocation failures, unsupported options or a slow run.
+Use precisely the M1-pinned `llama.cpp` commit **`7b923e60af99239b876f33c192b736623ab573cf`** and GGUF snapshot **`3491e7cd686ae33d406931faf76db98fc6cb9c06`**. Both profiles: Q4_K_M, one A100 allocation, `--ctx-size 4096`, one server slot, `--n-gpu-layers auto`, mmap/lazy auto, reasoning off, `--moe-cache-mib 0`, `--no-cache-prompt`, identical fixed CPU thread counts and request settings. Run A before B and restart the server. **One warmup plus three or more measured repeats per condition.** See the [full protocol](../docs/M2_EXPERIMENT_PLAN.md) for the exact prompt, sampling, logs and timing rules.
 
-## Before another Colab session
+**Important:** `--n-cpu-moe` requests placement of expert *weights*, not proof of where all expert math executes. Check effective placement and non-MoE GPU allocation logs. If these cannot be verified, distinguish **requested configuration** from **observed tensor placement**.
 
-Russell brings the agreed draft to Codex for a separate M2 plan PR. After Russell merges it, the Colab agent checks both guidance files at the same commit and prepares the notebook on CPU. Paid use requires Russell’s go-ahead. Keep the command, real port, build identity, raw responses, measurements and failures inside the executed notebook. Preserve notebooks 00–03 as prior work.
+## What the Colab agent must do
+
+1. Read **`AGENTS.md`, this handoff and the M2 plan** from the **same merged `main` commit**, record the SHA, and stop if this plan is unmerged or contradictory.
+2. Prepare a **new notebook `04_Qwen4_M2_Expert_Placement_CPU_First.ipynb`** on **CPU only**. Validate setup, controls, export and failure handling offline. Preserve notebooks 00–03 unchanged.
+3. Seek Russell's **explicit go-ahead** before selecting a paid GPU, downloading ~32.90 GB of weights, or building/running CUDA inference. Capture actual GPU/VRAM, host RAM, VM disk, CUDA/driver, **CU/hour and Russell's session cap**. Preflight free VM disk **at least 50 GB** before a fresh download.
+4. Keep large Hugging Face model files and active logs on VM-local storage; store small checkpointed artifacts in Google Drive and then in the returned executed notebook. Do not time frequent Drive I/O as part of inference.
+5. For A and B, keep the same prompt, `seed=42`, `temperature=0`, `max_tokens=256`, port binding to **127.0.0.1**, and all other controls. Verify actual listening port (M1 required changing 8080 to 8081), health check, generation and startup logs. Stop/reap server between profiles.
+6. Sample VRAM, process RSS and host memory about every 0.5 s and save the cadence; collect a labelled warmup, **3+ measured** nonstreaming requests each, raw responses/token counts/response timings, logs, full commands, actual placement evidence and clean exit. **Stop a hung call at 180 seconds** and stop at the agreed runtime budget.
+7. Give Russell **one executed self-contained `.ipynb`** with the plan SHA, timestamps, hardware, versions, telemetry, summary table, failed attempts, deviations, links to extra archived evidence if essential, and clear limitations. Save/flush evidence and shut down the paid runtime.
+
+## Review gate after the run
+
+Russell gives **only the executed notebook** to Codex. Codex compares it to the plan commit, notes any missing evidence and independent checks, and opens **a separate results PR**. M2 is *not passed* merely because a plan or a notebook exists. Do not merge experimental results automatically.
+
+This plan PR was created by **ChatGPT at Russell's request** (rather than via the customary Codex plan-PR step); the execution and results-review roles are unchanged. Continue to honor [Who We Are](README.md#who-we-are).

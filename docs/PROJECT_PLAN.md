@@ -1,6 +1,6 @@
 # A100 Architecture-Focused Project Plan (v3)
 
-**Updated December 22, 2026** · M0 complete on CPU. [M1 passed on A100](../results/m1_20261222T062337Z/README.md). M2–M4 remain open. The earlier Ollama session demonstrated interactive chat.
+**Updated December 22, 2026** · M0 complete on CPU. [M1 passed on A100](../results/m1_20261222T062337Z/README.md). [M2 has a concrete experiment plan](M2_EXPERIMENT_PLAN.md), but **no M2 measurements yet**. M3–M4 remain open. The earlier Ollama session demonstrated interactive chat.
 
 [Who We Are](../agent-handoff/README.md#who-we-are)
 
@@ -44,7 +44,7 @@ On December 20 Russell tested Qwen4 through **Ollama + Gradio** on Colab A100-40
 | --- | --- | --- |
 | **M0 · Architecture map (complete)** | Compare Track 3 and Qwen4 using pinned sources and a toy router | [Executed CPU walkthrough](../notebooks/02_Qwen4_Architecture_Walkthrough_CPU.ipynb) with five figures, worksheets and residual checks |
 | **M1 · A100 setup (passed)** | Pinned `llama.cpp` and Q4_K_M, one slot, 4,096 context | [Successful health check, generation, resource snapshots and clean exit](../results/m1_20261222T062337Z/README.md) |
-| **M2: Placement** | Fixed 4K, same prompt and sampling; baseline vs one partial CPU MoE expert offload choice | Repeatable memory and speed table, including any OOM, I/O or unsupported-flag failure |
+| **M2: Placement (planned, not run)** | [Specific comparison: first eight layers' MoE experts on CPU](M2_EXPERIMENT_PLAN.md) versus a fresh GPU-first baseline at 4K, pinned Q4_K_M and build | Verified configuration/placement evidence, 1 warmup + 3 measured repeats per profile, memory and speed table; preserve OOM, timeout and unsupported flags |
 | **M3: Context** | Fixed weights/offload setting; exercise 4K, 8K and, if viable, 16K context with near-limit prompts | Chart of memory, prompt processing and decoding; explain limitations of causal conclusions |
 | **M4: Synthesis** | Compare predictions and observations; document tradeoffs; verify fresh runtime | Honest README results, learning log and reproducible instructions; tag a release only when verified |
 
@@ -58,7 +58,7 @@ The [M1 report](../results/m1_20261222T062337Z/README.md) records the tested mod
 
 ## Decision criteria and spending stop rules
 
-- Prepare the M1 scripts and prompts on CPU before reserving an A100.
+- Prepare M2's new CPU-first notebook and fixed prompt on CPU before reserving an A100. [The detailed M2 plan](M2_EXPERIMENT_PLAN.md) supersedes M1-specific setup steps for this new experiment.
 - For each GPU session, identify the question it will answer and what measurements are sufficient.
 - Inspect compute-unit consumption in Colab; record spend or CU/hour, but set no arbitrary fixed budget.
 - Stop if disk/RAM/VRAM preflight fails rather than wasting GPU time on repeated downloads.
@@ -89,6 +89,8 @@ The [M1 report](../results/m1_20261222T062337Z/README.md) records the tested mod
       inspect_hardware.py                   # planned
       run_experiments.py                   # planned
     results/m1_20261222T062337Z/          # M1 report and supporting files
+    docs/M2_EXPERIMENT_PLAN.md           # M2 design and Colab-agent procedure (now present)
+    notebooks/04_Qwen4_M2_Expert_Placement_CPU_First.ipynb  # to be created by Colab agent; NOT YET PRESENT
 
 The scripts and controlled placement and context comparisons remain planned.
 
