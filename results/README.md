@@ -23,6 +23,10 @@ The folder name matches the run ID in the [M1 manifest](m1_20261222T062337Z/run_
 
 M2 adds the six-character random suffix `731d00`. The timestamp identifies the start of the run. Individual events have their own timestamps. For example, the [M1 telemetry](m1_20261222T062337Z/telemetry.csv) places the completed request at 06:54:10 UTC. The revised [notebook 03 (CPU)](../notebooks/03_Qwen4_Inference_CPU.ipynb) also appends eight random hexadecimal characters to keep new run IDs unique.
 
+## Next planned study — not a result
+
+[M3's context study plan](../docs/M3_EXPERIMENT_PLAN.md) defines **A = 4K/short, B = 8K/short, C = 8K/long** to separate requested context capacity from actual token-processing work. **No M3 run folder exists, and no M3 observations have been verified.** After an authorized Colab run, Codex will review the executed notebook and preserve the original artifacts before adding a new result row here.
+
 ## How future results will appear
 
 - **Each new run gets a new folder and a row above.** A repeat of the same milestone keeps its own evidence alongside the earlier run.

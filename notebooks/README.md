@@ -21,6 +21,7 @@ This guide can be read **without a GPU**. Concepts and architectural sketches ar
 | Understand performance measurements | [Prefill versus decode](#prompt-processing-is-not-token-decoding), [measured M2 comparison](#m2--the-memory-and-speed-trade-off) |
 | Reproduce a lesson without paid compute | [CPU architecture exercise](#run-the-architecture-walkthrough), [notebook guide](#notebook-guide) |
 | Review how we work and what we could not verify | [Research lessons](#the-research-lesson--the-limits-are-part-of-the-result), [collaboration and evidence](#how-we-collaborate-and-preserve-evidence) |
+| See what we are testing next | [M3 conceptual preview](#m3-preview--context-reservation-versus-tokens-processed), [M3 protocol](../docs/M3_EXPERIMENT_PLAN.md) |
 
 **About animated SVGs:** They explain concepts, not recorded model execution or telemetry. Some GitHub display paths show a static frame. Every diagram has a readable static layout, text description and adjacent prose. The actual M2 memory chart is separately labeled as **measured data**.
 
@@ -36,7 +37,7 @@ The original problem was **fitting a large model on an L4 with 24 GB of VRAM**. 
 | **December 22 — M0** | Russell and the Colab agent ran a CPU toy router; Codex checked and reran a corrected version. | Top-k routing changes work *per token*, but the entire expert set must remain accessible. [Notebook 02](02_Qwen4_Architecture_Walkthrough_CPU.ipynb). |
 | **December 22 — M1** | Ran pinned CUDA `llama.cpp`, a Q4_K_M GGUF and a single successful local API completion on A100-40GB. | We now have a **working, instrumented starting configuration**, not yet a repeated placement/speed comparison. [Run report](../results/m1_20261222T062337Z/README.md). |
 | **December 22 — M2** | Compared two settings on one A100. | [Lower sampled VRAM and slower decode](../results/m2_20261222T194723Z_731d00/README.md) with eight layers requested on CPU. Exact placement remains unverified. |
-| **Next — M3** | Context-length study proposed. | [Design outline](../docs/EXPERIMENTS.md) pending a separate plan. |
+| **Next — M3** | Three-condition 4K/S, 8K/S, 8K/L study **planned, not run**. | [M3 protocol](../docs/M3_EXPERIMENT_PLAN.md): compare configured capacity separately from actual prompt work. |
 
 ### What a reader needs (and what they do not)
 
@@ -226,6 +227,18 @@ One possible contributor is the loader unmapping portions of mapped files after 
 We preserved those limits instead of reverse-engineering a confident story from incomplete logs. For **M3**, the [current handoff](../agent-handoff/HANDOFF.md) separates **memory reserved for a larger configured window** from **work caused by a longer actual prompt**, and calls for phase-tagged telemetry and explicit cache-allocation logs *before* committing to GPU time. Our M0 estimate of **20 KiB per retained token** predicts about **80 MiB for 4,096 more tokens** in the relevant cache component; it does **not** predict a total VRAM increase of exactly 80 MiB.
 
 For an engineering portfolio, the transferable practice is as important as the number: **state a hypothesis, change one variable, record provenance, audit the raw evidence, and say where the evidence stops.** [Full results](../results/m2_20261222T194723Z_731d00/README.md) · [learning log](../docs/LEARNING_PROGRESS.md).
+
+## M3 preview — context reservation versus tokens processed
+
+**This is a planned experiment and a conceptual animation, not a new measured result.** After M2, our next question is whether the memory reserved for an **8K configured context window** is visible even when the prompt is short, and what additional work occurs when we actually supply a long prompt. A configuration limit and actual prompt length are **not the same quantity**.
+
+![Animated educational diagram of A: 4K short, B: 8K same short, C: 8K longer. It describes the planned experiment, not measured VRAM.](assets/context-capacity.svg)
+
+[View the SVG source](assets/context-capacity.svg) · [Read the M3 plan and predictions](../docs/M3_EXPERIMENT_PLAN.md) · [Copy the Colab-agent handoff](../agent-handoff/HANDOFF.md)
+
+**A vs B** holds the input fixed to study the larger window; **B vs C** holds the 8K server fixed to study actual input work. The M0 calculation predicts **80 MiB of additional theoretical KV for 4,096 more retained tokens**, but real allocation can differ. We'll save the effective capacity, cache-allocation logs if present, phase-tagged device/host memory and actual token counts before interpreting the result.
+
+The CPU and A100 notebook 05 editions are **planned files**, not current notebooks. Do not infer any A100 measurement from the animation or the planning table. We will extend this walkthrough with results only after the Colab export and independent evidence review.
 
 ## Notebook 04 · Reading the M2 comparison
 
