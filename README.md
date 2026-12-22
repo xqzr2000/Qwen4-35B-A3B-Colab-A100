@@ -4,7 +4,7 @@
 
 **December 22, 2026 · [M0 CPU walkthrough](notebooks/02_Qwen4_Architecture_Walkthrough_CPU.ipynb) complete.** Russell also demonstrated interactive chat on an A100. The next milestone is a verified local generation with a pinned `llama.cpp` build and GGUF revision.
 
-[Who We Are](agent-handoff/README.md#who-we-are) · Russell, Codex and the Colab agent · [Current handoff](agent-handoff/HANDOFF.md)
+[Who We Are](agent-handoff/README.md#who-we-are) · [Prompts for each agent](#prompts-for-each-agent) · [Current handoff](agent-handoff/HANDOFF.md)
 
 ## First hands-on milestone — December 20, 2026
 
@@ -57,6 +57,66 @@ Russell ran the original on Colab CPU with help from the Colab agent. Codex chec
 | M4 · Synthesis | Planned | Recheck reproducibility and report limitations |
 
 [Study 3](docs/EXPERIMENTS.md) on MTP speculative decoding remains optional. The earlier Ollama session is separate from the controlled studies.
+
+## Prompts for each agent
+
+Russell chooses the research question with ChatGPT, works through the notebook with the Colab agent and reviews two pull requests from Codex. **The first PR records the plan before Colab starts. The second records what happened.** We adopted this workflow after [M0](agent-handoff/README.md#who-did-what-in-m0), when a source review caught a diagram error that the notebook tests missed.
+
+These are reusable prompts for upcoming experiments. [AGENTS.md](AGENTS.md) holds standing guidance. [HANDOFF.md](agent-handoff/HANDOFF.md) carries the current experiment between chats. If an agent cannot open the repository, Russell can supply both files from the same commit.
+
+### 1. ChatGPT · Plan in Hosting-Qwen
+
+```text
+Read AGENTS.md, agent-handoff/HANDOFF.md and docs/LEARNING_PROGRESS.md on main at
+https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100
+Discuss the evidence and open questions with me. Help me choose one next test.
+After we agree, draft the HANDOFF.md update for Codex. Include the question,
+prediction, notebook, steps, controls, stop conditions and evidence to save.
+Suggest changes to AGENTS.md only if our working agreements have changed.
+```
+
+### 2. Codex · Open the plan PR
+
+Russell brings the agreed ChatGPT draft to Codex.
+
+```text
+Use https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100
+Read AGENTS.md and agent-handoff/HANDOFF.md. Check main and open PRs.
+Check my draft against docs/PROJECT_PLAN.md and docs/EXPERIMENTS.md.
+Flag any conflicts. Update HANDOFF.md in place and mark the experiment as planned.
+Include any agreed changes to AGENTS.md. Open a plan PR for my review.
+Leave it unmerged and do not start a run.
+```
+
+### 3. Colab agent · Prepare and run the notebook
+
+Russell merges the plan PR before starting this step. The notebook is the only file he brings back to Codex.
+
+```text
+Read AGENTS.md and agent-handoff/HANDOFF.md from the same merged main commit at
+https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100
+Check that the agreed plan is on main. If it is missing, stop and tell me.
+Prepare the notebook on CPU first.
+Wait for my go-ahead before using paid compute. Follow the plan and stop conditions.
+Record the plan commit, who ran it, date, hardware, versions, settings, commands,
+outputs, measurements with units, deviations and errors inside the notebook.
+Keep partial results if the run fails. Remove secrets and private links.
+Return only the executed .ipynb with its outputs saved.
+```
+
+### 4. Codex · Analyze the run and open the results PR
+
+Russell attaches the executed notebook to a new or continuing Codex chat.
+
+```text
+Use https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100
+Read AGENTS.md and agent-handoff/HANDOFF.md. Compare the attached notebook
+with the plan at the recorded commit and check for later changes on main.
+Explain what the outputs establish, what failed and what is still uncertain.
+Flag missing evidence and distinguish your own checks from the Colab run.
+Update the notebook record, learning log, handoff and relevant status pages.
+Open a separate results PR for my review and leave it unmerged.
+```
 
 ## Hardware and method — planned architecture experiments
 
