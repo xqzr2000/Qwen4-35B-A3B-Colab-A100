@@ -1,6 +1,6 @@
 # Introduction: Qwen4-35B-A3B on Google Colab A100
 
-> Current learning guide, revised December 20, 2026. Replaces the earlier L4 deployment introduction. See [README](README.md), [project plan](docs/PROJECT_PLAN.md), and the original [L4 plans](docs/archive/qwen4_35b_a3b_on_colab_l4_deployment_github_plan_v2.md).
+> Current learning guide, revised December 22, 2026. Replaces the earlier L4 deployment introduction. See [README](README.md), [project plan](docs/PROJECT_PLAN.md), and the original [L4 plans](docs/archive/qwen4_35b_a3b_on_colab_l4_deployment_github_plan_v2.md).
 ## Who We Are
 
 We are Russell and the AI agents he works with. **Russell directs the learning and makes project decisions**: he sets the goals, asks and evaluates questions, chooses the experiments, and reviews the results. **AI agents assist with research, technical explanations, planning, coding, troubleshooting, and much of the writing.**
@@ -31,12 +31,12 @@ As of December 20, 2026, the GGUF listing describes Q4_K_M as about **32.9 GB on
 ## What is architecturally new?
 
 - **Sparse MoE:** 256 routed experts are available in each relevant block; a token selects eight routed experts plus a shared expert. Active compute and stored parameter count are different quantities.
-- **Hybrid attention:** 40 decoder layers are organized into ten groups of three Gated DeltaNet layers followed by one Qwen Sparse Attention layer. This differs from the dense full-attention CS336 Llama implementation.
-- **PLE:** A roughly 20.5B-parameter per-layer n-gram embedding table, accessed sparsely near the second decoder layer. Its storage and caching behavior is an explicit inference study.
+- **Hybrid attention:** 40 decoder layers are organized into ten groups of three Gated DeltaNet layers followed by one Qwen Sparse Attention layer. Track 3 alternates three sliding-window layers with one full-context layer.
+- **PLE:** A roughly 20.5B-parameter per-layer n-gram embedding table, accessed sparsely in the second decoder layer. Its storage and caching behavior is an explicit inference study.
 - **Gated residuals:** Four streams with learned mixing and update gates, beyond the single residual stream used in the CS336 baseline.
 - **Optional MTP and vision:** Important parts of the model family, but not prerequisites for the three core learning experiments.
 
-The official model card uses approximately 35B main model parameters, approximately 3B active in the core model (Hugging Face discusses approximately 3.8B active with a different accounting), plus roughly 20.5B PLE parameters and an optional roughly 2B MTP head. Record the counting convention instead of claiming a single universal parameter total.
+The official model card uses approximately 35B main model parameters, approximately 3B active in the core model (Hugging Face reports approximately 3.8B active without fully explaining the difference), plus roughly 20.5B PLE parameters and an optional roughly 2B MTP head. Record the counting convention instead of claiming a single universal parameter total.
 
 ## Colab A100 versus L4
 
@@ -55,7 +55,7 @@ An A100 may allow most compute-intensive tensors to stay on GPU and shifts the p
 ## Reading order
 
 1. [README](README.md) — rationale, project status, and learning outcomes.
-2. [Architecture study](docs/ARCHITECTURE_STUDY.md) — source-guided conceptual comparisons with Track 3.
+2. [Architecture study](docs/ARCHITECTURE_STUDY.md) — completed [CPU walkthrough](notebooks/02_Qwen4_Architecture_Walkthrough_CPU.ipynb) comparing Qwen4 with Track 3.
 3. [Experiment protocol](docs/EXPERIMENTS.md) — predictions, measured quantities, and stop/go gates.
 4. [Project plan](docs/PROJECT_PLAN.md) — milestones and completion criteria.
 

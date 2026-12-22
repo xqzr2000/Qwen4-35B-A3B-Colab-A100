@@ -1,6 +1,7 @@
 # Focused A100 Inference Experiments
 
-**Status:** controlled architecture protocol only. The separate first Ollama/Gradio hosting trial succeeded according to Russell, but no controlled memory/throughput/context measurements have been run. Do not insert illustrative numbers into the results section as though observed.
+**Study 0 complete on CPU.** M1 will verify the A100 setup. Studies 1 and 2 remain planned for M2 and M3. No controlled GPU measurements are available yet.
+
 ## Who We Are
 
 We are Russell and the AI agents he works with. **Russell directs the learning and makes project decisions**: he sets the goals, asks and evaluates questions, chooses the experiments, and reviews the results. **AI agents assist with research, technical explanations, planning, coding, troubleshooting, and much of the writing.**
@@ -13,7 +14,7 @@ Personal experiences and reflections belong to Russell: we use **“I”** only 
 
 ## First hosting is not a benchmark
 
-Russell's [first Ollama + Gradio A100 trial](FIRST_HOSTING_MILESTONE.md) demonstrated working interactive chat and provides hardware-check output, but not repeated timing, memory-placement measurements or a pinned `llama.cpp` build. Treat it as a separate qualitative milestone, **not Study 1 baseline A**. The following controls and procedures remain future work.
+Russell's [first Ollama + Gradio A100 trial](FIRST_HOSTING_MILESTONE.md) demonstrated working interactive chat and provides hardware-check output, but not repeated timing, memory-placement measurements or a pinned `llama.cpp` build. Treat it as a separate qualitative milestone, **not Study 1 baseline A**. The shared controls below apply to future A100 runs.
 
 ## Shared controls
 
@@ -29,11 +30,13 @@ Russell's [first Ollama + Gradio A100 trial](FIRST_HOSTING_MILESTONE.md) demonst
 
 **Prediction:** Top-k routing changes which subset of experts is computed for each token; the total number of stored expert matrices is unchanged.
 
-**Procedure:** Inspect official model configuration and contrast it with Track 3's dense feed-forward layer. Write a small PyTorch eight-expert top-2 router example, then demonstrate different token-to-expert assignments and output mixtures.
+**Result.** In [notebook 02](../notebooks/02_Qwen4_Architecture_Walkthrough_CPU.ipynb), five random inputs selected six distinct experts across ten assignments. Each input used two experts and the model stored all eight. The weighted outputs matched a separate calculation. See the [run record](LEARNING_PROGRESS.md) for versions and limitations.
 
-**Output:** a notebook with a concrete worked calculation and a note that toy routing is not instrumentation of Qwen's actual runtime.
+## M1 — Verify the A100 setup first
 
-## Study 1 — Memory placement on A100
+Record the allocation and pin the GGUF revision and CUDA-enabled `llama.cpp` build. Save startup logs, a successful local health check, one live completion and initial memory readings before comparing configurations.
+
+## Study 1 — Memory placement on A100 (M2)
 
 **Question:** What moves when we offload a subset of MoE experts to CPU, and what is the speed/memory cost?
 
@@ -55,13 +58,15 @@ Russell's [first Ollama + Gradio A100 trial](FIRST_HOSTING_MILESTONE.md) demonst
 | Server load time, first-token latency, prefill and decode tokens/s | Placement trade-off |
 | Error/exit code, generated output sanity check | Operational verification |
 
+**Page reuse.** Record the first request separately from repeated prompts. Downloads and startup may already have warmed the page cache. Check for prompt-cache reuse before interpreting lower read counts.
+
 **Interpretation rules:** PLE file accesses and OS page cache are not isolated to the PLE tensor unless instrumented. One GPU-first vs. offload contrast is not a claim about global optimal settings. Hardware-fit may change between 40 GB and 80 GB allocations.
 
-## Study 2 — Context-length behavior
+## Study 2 — Context-length behavior (M3)
 
 **Question:** How does the complete hybrid model's memory and speed respond to longer prompts?
 
-**Prediction:** Memory and prompt processing costs increase with context, but not necessarily with the same shape as an all-dense-attention model. We must measure actual state/cache allocations rather than infer from one aggregate VRAM number.
+**Prediction.** The [M0 worksheet](ARCHITECTURE_STUDY.md) gives 20 KiB of KV per additional token plus a fixed 60 MiB recurrent state. Compare logged cache allocations with this slope and report total VRAM separately. Record any preallocation or rounding.
 
 **Procedure:** Keep model, offload choice, concurrency and sampling fixed. Run fresh server configurations with context budgets of approximately 4096, 8192 and, if resources allow, 16384 tokens. Use near-limit prompt payloads, count actual prompt tokens, leave room for fixed answer length and avoid truncation. Always report measured prompt length, not just the configured limit.
 
@@ -75,7 +80,7 @@ Only if Studies 0–2 are complete and server support is verified. Hold everythi
 
 ## Preflight and failure workflow
 
-1. On CPU: prepare the architecture notebook and prompts, verify artifact paths, estimate checkpoint space.
+1. On CPU: prepare the prompts, verify artifact paths, estimate checkpoint space.
 2. On A100: inspect all hardware and free-space values before downloading; abort if insufficient.
 3. Install supported llama.cpp and verify CUDA device visibility; pin the working revision.
 4. Fetch a single Q4_K_M revision with cache hygiene; avoid duplicate 33 GB downloads.
