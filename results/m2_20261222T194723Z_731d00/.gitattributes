@@ -1,0 +1,4 @@
+telemetry/telemetry.csv -text whitespace=cr-at-eol
+logs/llama_help.txt -text whitespace=-blank-at-eol,-blank-at-eof
+logs/llama_build.log -text whitespace=-blank-at-eol
+logs/llama_devices.txt -text whitespace=-blank-at-eof

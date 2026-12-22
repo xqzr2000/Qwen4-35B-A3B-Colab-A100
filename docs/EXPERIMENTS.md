@@ -1,6 +1,6 @@
 # Focused A100 Inference Experiments
 
-**Study 0 complete on CPU.** M1 verified one live A100 completion. [M2 now has a fixed, unexecuted A/B plan](M2_EXPERIMENT_PLAN.md); M3 still requires a separate plan and repeated measurements.
+**Study 0 complete on CPU.** M1 verified one live A100 completion. [M2 compared two requested configurations](../results/m2_20261222T194723Z_731d00/README.md). M3 still requires a separate plan.
 
 [Who We Are](../agent-handoff/README.md#who-we-are)
 
@@ -32,7 +32,9 @@ The [M1 run](../results/m1_20261222T062337Z/README.md) used `llama.cpp` v1.2.0, 
 
 **Question:** What moves when we offload a subset of MoE experts to CPU, and what is the speed/memory cost?
 
-**M2 execution contract:** [Read the detailed, not-yet-run M2 plan](M2_EXPERIMENT_PLAN.md) before preparing Colab. It fixes A as `--n-cpu-moe 0`, B as `--n-cpu-moe 8` (first eight of 40 layers), no optional GPU MoE cache (`--moe-cache-mib 0`), `--no-cache-prompt`, one warmup and 3+ measured requests per profile, and a 180-second per-call stop. These additions supersede any less-specific suggestions in this Study 1 outline. No configuration result has been observed.
+**Observed.** The [M2 report](../results/m2_20261222T194723Z_731d00/README.md) records lower sampled VRAM and slower decode with B. The logs confirm a CPU override in B but leave exact placement unresolved.
+
+The [merged protocol](M2_EXPERIMENT_PLAN.md) specified zero optional MoE GPU cache, prompt caching disabled, one warmup and at least three measured requests per profile, plus a 180-second per-call stop. It takes precedence over this study outline. The calls were nonstreaming, so M2 reports total latency only.
 
 **Prediction:** GPU-first has higher VRAM use; CPU-expert offload reduces GPU usage and may lower throughput, depending on caching, bus traffic and available resources.
 

@@ -2,7 +2,7 @@
 
 **Understanding a modern Mixture-of-Experts LLM through architecture study and focused inference experiments.**
 
-**December 22, 2026 · [M1 passed](results/m1_20261222T062337Z/README.md).** Qwen4 answered the planned question through a pinned CUDA build of `llama.cpp` on a Colab A100-40GB. [Notebook 03 (CPU)](notebooks/03_Qwen4_Inference_CPU.ipynb) opens in CPU-only mode. The [M2 placement plan](docs/M2_EXPERIMENT_PLAN.md) is now drafted for Russell's review: a new baseline versus CPU expert weights in the first eight layers. **M2 is not yet executed.**
+**December 22, 2026 · [M2 results](results/m2_20261222T194723Z_731d00/README.md).** On one Colab A100, requesting CPU expert weights for eight layers reduced the highest sampled GPU memory by 3,354 MiB. Median decode fell from 106.74 to 72.27 tokens/s. **Exact placement remains unverified.**
 
 [Who We Are](agent-handoff/README.md#who-we-are) · [Prompts for each agent](#prompts-for-each-agent) · [Current handoff](agent-handoff/HANDOFF.md)
 
@@ -52,7 +52,19 @@ Russell and the Colab agent loaded the three Q4_K_M shards on local SSD. The ser
 
 The GGUF occupied **30.64 GiB on disk**. Device VRAM use went from 6 MiB before launch to **20,696 MiB after readiness**, then 20,726 MiB after the answer and 6 MiB after shutdown. The samples show why file size alone cannot predict GPU usage. They cannot tell us which experts or pages were resident, or how high memory use rose between samples.
 
-[Read the prompt, answer, telemetry and evidence review](results/m1_20261222T062337Z/README.md). Russell accepted the original notebook and accompanying run files together. The response was a smoke test. Repeated speed and memory comparisons remain open.
+[Read the prompt, answer, telemetry and evidence review](results/m1_20261222T062337Z/README.md). Russell accepted the original notebook and accompanying run files together. The response was a smoke test.
+
+## M2 · What changed with CPU expert placement?
+
+We ran a fresh baseline with `--n-cpu-moe 0` and compared it with `--n-cpu-moe 8` on the same A100. Each server handled one warmup and three measured requests. The only change to the command was the requested number of layers with CPU expert weights.
+
+| Measurement | GPU-first | Eight layers requested on CPU |
+| --- | ---: | ---: |
+| Highest sampled device VRAM | 20,726 MiB | 17,372 MiB |
+| Highest server RSS during measured requests | 1,996 MiB | 4,429 MiB |
+| Median decode using notebook token counts | 106.74 tok/s | 72.27 tok/s |
+
+The largest server RSS readings came during loading. During generation, the server used more resident host memory with the CPU request. Only the second log records a CPU override, and neither lists final tensor assignments. [See the memory chart, both answers and the evidence review](results/m2_20261222T194723Z_731d00/README.md).
 
 ## Study progress
 
@@ -60,11 +72,11 @@ The GGUF occupied **30.64 GiB on disk**. Device VRAM use went from 6 MiB before 
 | --- | --- | --- |
 | M0 · Architecture (Study 0) | Complete on CPU | Toy routing, expert and cache calculations, four-stream shape checks |
 | M1 · A100 setup | Passed | [Pinned build, Q4_K_M shards, health check and completion](results/m1_20261222T062337Z/README.md) |
-| M2 · Placement (Study 1) | **Plan prepared; not run** | [A/B protocol: first eight expert layers on CPU](docs/M2_EXPERIMENT_PLAN.md), 4K context, one warmup + measured repeats |
+| M2 · Placement (Study 1) | Comparison recorded, placement verification open | [A100 results and limitations](results/m2_20261222T194723Z_731d00/README.md) · [Plan](docs/M2_EXPERIMENT_PLAN.md) |
 | M3 · Context (Study 2) | Planned | Compare 4K, 8K and, if feasible, 16K with measured prompt lengths |
 | M4 · Synthesis | Planned | Recheck reproducibility and report limitations |
 
-[Study 3](docs/EXPERIMENTS.md) on MTP speculative decoding remains optional. The earlier Ollama session is separate from the controlled studies. **The M2 plan does not itself authorize GPU use:** Russell merges the plan first, the Colab agent prepares on CPU, and Russell explicitly approves paid compute.
+[Study 3](docs/EXPERIMENTS.md) on MTP speculative decoding remains optional. The [current handoff](agent-handoff/HANDOFF.md) asks for existing M2 records only. Further paid work requires Russell’s approval.
 
 ## Prompts for each agent
 
@@ -128,7 +140,7 @@ Open a separate results PR for my review and leave it unmerged.
 
 ## Hardware and method for the next studies
 
-Use the [M1 build and model revisions](results/m1_20261222T062337Z/README.md) as the starting point. The earlier Ollama chat and the single M1 request serve different purposes. M2 needs its own repeated baseline.
+Use the [M1 build and model revisions](results/m1_20261222T062337Z/README.md) as the starting point. The earlier Ollama chat and the single M1 request serve different purposes. M2 used its own repeated baseline.
 
 - **GPU:** whichever A100 configuration Colab actually allocates; detect VRAM, host RAM, disk, and current CU/hour rather than assuming capacity.
 - **One model quantization:** [ggml-org Q4_K_M GGUF](https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF), listed at approximately **32.9 GB on disk** as of December 20, 2026. Disk bytes do not equal live GPU VRAM; the large PLE table can be read lazily.
@@ -144,8 +156,8 @@ Use the [M1 build and model revisions](results/m1_20261222T062337Z/README.md) as
 | [Detailed A100 project plan](docs/PROJECT_PLAN.md) | Objectives, scope, milestones, exit criteria and proposed file structure |
 | [Architecture study](docs/ARCHITECTURE_STUDY.md) | Track 3 comparison and M0 results |
 | [Experiment protocol](docs/EXPERIMENTS.md) | Hypotheses, controlled variables, measurements and failure-handling |
-| [M2 approved-design candidate](docs/M2_EXPERIMENT_PLAN.md) | Detailed A/B expert-placement procedure, exact controls, evidence and stop conditions; **not yet run** |
-| [Learning progress](docs/LEARNING_PROGRESS.md) | Hosting history, M0 and M1 evidence and next tests |
+| [M2 experiment plan](docs/M2_EXPERIMENT_PLAN.md) | Controls, evidence requirements and stop conditions for the [recorded comparison](results/m2_20261222T194723Z_731d00/README.md) |
+| [Learning progress](docs/LEARNING_PROGRESS.md) | Hosting history, M0–M2 evidence and open questions |
 | [First A100 hosting milestone](docs/FIRST_HOSTING_MILESTONE.md) | Actual hardware evidence, user-reported successful chat, two transcripts, limitations and next steps |
 | [Colab notebooks and working chat demo](notebooks/README.md) | Run instructions, validation status and the two chat examples |
 | [Original Ollama + Gradio Colab](notebooks/00_Qwen4_Ollama_Gradio_Original.ipynb) | Unmodified seven-cell first-run record, including observed output and shutdown |
@@ -153,14 +165,15 @@ Use the [M1 build and model revisions](results/m1_20261222T062337Z/README.md) as
 | [CPU architecture walkthrough](notebooks/02_Qwen4_Architecture_Walkthrough_CPU.ipynb) | Executed M0 notebook with five figures and worked examples |
 | [03 · Qwen4 inference (CPU)](notebooks/03_Qwen4_Inference_CPU.ipynb) | CPU checks by default, with an opt-in repeat of the M1 setup |
 | [03 · Qwen4 inference (A100)](notebooks/03_Qwen4_Inference_A100.ipynb) | View the saved Colab outputs only. GPU work is enabled. |
+| [04 · CPU preparation](notebooks/04_Qwen4_M2_Expert_Placement_CPU.ipynb) and [A100 export](notebooks/04_Qwen4_M2_Expert_Placement_A100.ipynb) | Executed M2 records. View saved A100 outputs only. GPU work is enabled. |
 | [Experiment results](results/README.md) | Run index, folder names and how to read the evidence |
 | [M1 run record](results/m1_20261222T062337Z/README.md) | Original export, full response, resource snapshots and discrepancies |
 | [Archived L4 plan v1](docs/archive/qwen4_35b_a3b_on_colab_l4_deployment_github_plan.md) / [v2](docs/archive/qwen4_35b_a3b_on_colab_l4_deployment_github_plan_v2.md) | Superseded December 6 plans, retained in `docs/archive/` as project history |
 
 ## Remaining research goals
 
-1. Measure the effect of expert placement while tracking disk, RAM, VRAM and caches separately.
-2. Run the placement and context comparisons. Preserve failed attempts and negative results.
+1. Check whether additional M2 logs identify the exact expert buffers and other placement changes.
+2. Plan the context study with measured prompt lengths and a fixed placement policy.
 3. Publish reproducible observations and explain how they compare with the CPU predictions.
 
 ## Sources and credits

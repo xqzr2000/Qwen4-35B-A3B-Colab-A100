@@ -1,6 +1,6 @@
 # Learning Progress — Qwen4 A100 Inference Lab
 
-**M0 and M1 complete.** [The M2 controlled expert-placement plan](M2_EXPERIMENT_PLAN.md) is drafted for review and handoff. **No M2 execution or result exists yet.**
+**M0 and M1 complete.** [M2 measurements](../results/m2_20261222T194723Z_731d00/README.md) are available. Exact tensor placement remains unverified.
 
 [Who We Are](../agent-handoff/README.md#who-we-are)
 
@@ -48,13 +48,23 @@
 
 **What we learned.** The 30.64 GiB GGUF served successfully with 20.21 GiB of device memory in use at readiness. The answer correctly identified dynamic routing but overstated residency requirements. One configuration cannot identify which tensors occupied that memory. M2 should test a specific placement change against a fresh baseline.
 
-## December 22, 2026 (UTC) — M2 experiment design (not executed)
+## December 22, 2026 (UTC) — M2 design before the run
 
 **Question.** How do VRAM, host-memory residency and generation timings change if `llama.cpp` keeps MoE expert weights from the first **eight of 40 decoder layers** on CPU, compared with a new GPU-first baseline?
 
 **Prediction, not observation.** CPU expert placement may save VRAM and slow decoding; any effect depends on actual tensor placement, host work/transfers and caches. [M2's exact protocol](M2_EXPERIMENT_PLAN.md) selects A = `--n-cpu-moe 0` and B = `--n-cpu-moe 8`, fixes the pinned model/build and 4K context, keeps the optional MoE GPU cache disabled, and requires an application warmup plus at least three measured repeats in each profile. The same A100 allocation must be used for A and B.
 
-**Next action.** Russell reviews and merges the M2 plan PR, then the Colab agent prepares a new notebook 04 on CPU and requests Russell's explicit permission before paid compute. Preserve all raw outputs for Codex's **separate M2 results PR**. This planning entry makes **no claim** about performance, savings, placement or completed hardware work.
+ChatGPT published [PR #13](https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100/pull/13) at Russell’s request. The merge commit `4d05225` anchors the run.
+
+## December 22, 2026 (UTC) — M2 measurements and review
+
+Russell and the Colab agent prepared the [CPU notebook](../notebooks/04_Qwen4_M2_Expert_Placement_CPU.ipynb) and ran [both profiles](../notebooks/04_Qwen4_M2_Expert_Placement_A100.ipynb) on one A100-SXM4-40GB. Codex checked the [13 original files and results](../results/m2_20261222T194723Z_731d00/README.md) offline. Russell confirmed that he ended the runtime after the export.
+
+The predicted trade-off appeared. B’s highest sampled device memory fell by 3,354 MiB and notebook median decode fell from 106.74 to 72.27 tok/s. A hit the output cap at 256 tokens. B stopped at 223. B still took longer.
+
+**What changed our interpretation.** The [memory trace](../results/m2_20261222T194723Z_731d00/rss.svg) puts the largest server RSS readings during loading. Looking only at measured requests reverses the comparison. B’s highest RSS exceeded A’s by 2,433.30 MiB. The logs do not identify how much of this difference came from mapped weights.
+
+**Open question.** B logged a CPU override. Can any [additional saved output](../agent-handoff/HANDOFF.md) identify the tensors and rule out unrelated automatic placement changes?
 
 ## Study log template
 
@@ -82,5 +92,5 @@
 
 **First hosting demonstration:** Russell confirms interactive inference succeeded using Ollama + Gradio on A100 and provided two transcripts; the original notebook records setup and interface launch/closure. This is **not** a quantitative verification of speed or memory behavior.
 
-**M0** covers a CPU teaching example and analytical estimates. **M1** verifies one A100 generation. Controlled placement and context tests remain pending.
+**M0** covers a CPU teaching example and analytical estimates. **M1** verifies one A100 generation. **M2** compares requested placement settings. Exact placement remains unresolved. M3 has no measurements yet.
 

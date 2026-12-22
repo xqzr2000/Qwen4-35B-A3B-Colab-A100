@@ -1,6 +1,6 @@
 # M2 · Controlled expert-placement experiment on Colab A100
 
-**Plan dated December 22, 2026 · NOT EXECUTED.** This is the approved *design candidate*, not evidence of a result or approval to spend compute units. Russell must review and merge the plan PR; the Colab agent must read the resulting main SHA, prepare on CPU, and obtain Russell's explicit GPU go-ahead before running.
+**Plan dated December 22, 2026 · [Merged in PR #13](https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100/pull/13).** The protocol below preserves the pre-run instructions. See the [M2 report](../results/m2_20261222T194723Z_731d00/README.md) for the executed comparison, deviations and remaining placement question. The [current handoff](../agent-handoff/HANDOFF.md) covers evidence retrieval only.
 
 [Who We Are](../agent-handoff/README.md#who-we-are) · [Current handoff](../agent-handoff/HANDOFF.md) · [M1 evidence](../results/m1_20261222T062337Z/README.md) · [Standing experiment protocol](EXPERIMENTS.md)
 

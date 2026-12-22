@@ -1,0 +1,191 @@
+{
+  "run_id": "m2_20261222T194723Z_731d00",
+  "created_utc": "2026-12-22T19:47:46.552855+00:00",
+  "plan_repo": "https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100",
+  "plan_main_sha": "4d05225e8c628d112ddec77fa021152d40917208",
+  "plan_doc": "docs/M2_EXPERIMENT_PLAN.md",
+  "operator": "Russell (Colab operator) + AI agent",
+  "cu_per_hour": 9.59,
+  "session_cu_cap": null,
+  "max_session_minutes": 60,
+  "llama_cpp": {
+    "repo_url": "https://github.com/ggml-org/llama.cpp.git",
+    "tag": "v1.2.0",
+    "commit_sha": "7b923e60af99239b876f33c192b736623ab573cf"
+  },
+  "model": {
+    "hf_repo_id": "ggml-org/Qwen4-35B-A3B-GGUF",
+    "hf_revision": "3491e7cd686ae33d406931faf76db98fc6cb9c06",
+    "quant": "Q4_K_M",
+    "total_bytes": 32897838496,
+    "shards": [
+      {
+        "filename": "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+        "size_bytes": 10948032,
+        "sha256": "3541f3a49fa532033534566924d059f408365636fb0bb7e43743e3a1868e972c"
+      },
+      {
+        "filename": "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf",
+        "size_bytes": 27989660224,
+        "sha256": "5adee87dac6970b651dae0221d822f8ffbe99f3dbd49b9f654c750ae091a0634"
+      },
+      {
+        "filename": "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf",
+        "size_bytes": 4897230240,
+        "sha256": "70d8ede707bb6c36bdd91c3d728b76378e61a991177cdcc7b65bee70dde5f5e7"
+      }
+    ],
+    "local_model_dir": "/content/models/qwen4-35b-a3b-q4_k_m"
+  },
+  "controls": {
+    "host": "127.0.0.1",
+    "preferred_port": 8081,
+    "ctx_size": 4096,
+    "n_parallel": 1,
+    "load_mode": "mmap",
+    "lazy_mode": "auto",
+    "n_gpu_layers": "auto",
+    "moe_cache_mib": 0,
+    "reasoning_mode": "off",
+    "no_cache_prompt": true,
+    "cpu_threads": 6,
+    "cpu_threads_batch": 6,
+    "prompt": "In eight numbered short sentences, explain how sparse mixture-of-experts routing differs from where expert weights are stored. Include why future tokens can need different experts, and why CPU expert offloading could change VRAM and generation speed. Do not claim measured numbers.",
+    "request_settings": {
+      "stream": false,
+      "temperature": 0.0,
+      "seed": 42,
+      "max_tokens": 256
+    },
+    "warmup_requests": 1,
+    "measured_repeats": 3,
+    "request_timeout_sec": 180,
+    "sample_interval_sec": 0.5
+  },
+  "preflight": {
+    "gpu_name_driver": "NVIDIA A100-SXM4-40GB, 580.82.07",
+    "gpu_info": {
+      "gpu_vram_used_mib": 0.0,
+      "gpu_vram_total_mib": 40960.0,
+      "gpu_vram_free_mib": 40442.0,
+      "gpu_util_pct": 0.0
+    },
+    "mem_info": {
+      "host_mem_available_gib": 81.546,
+      "host_mem_cached_gib": 2.119
+    },
+    "ssd_free_gb": 252.95,
+    "drive_mounted": true,
+    "preflight_utc": "2026-12-22T19:47:46.552889+00:00"
+  },
+  "conditions_runtime": {
+    "A": {
+      "condition": "A",
+      "label": "A \u00b7 fresh GPU-first baseline",
+      "n_cpu_moe": 0,
+      "actual_host": "127.0.0.1",
+      "actual_port": 8081,
+      "actual_command": [
+        "/content/llama.cpp/build/bin/llama-server",
+        "--model",
+        "/content/models/qwen4-35b-a3b-q4_k_m/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "8081",
+        "--ctx-size",
+        "4096",
+        "--parallel",
+        "1",
+        "--load-mode",
+        "mmap",
+        "--lazy-mode",
+        "auto",
+        "--n-gpu-layers",
+        "auto",
+        "--n-cpu-moe",
+        "0",
+        "--moe-cache-mib",
+        "0",
+        "--reasoning",
+        "off",
+        "--threads",
+        "6",
+        "--threads-batch",
+        "6",
+        "--no-cache-prompt"
+      ],
+      "log_path": "/content/m2_runs/m2_20261222T194723Z_731d00/logs/llama_server_A.log",
+      "load_seconds": 8.27,
+      "exit_code": 0,
+      "started_utc": "2026-12-22T20:05:00.126127+00:00",
+      "placement_evidence_lines": [
+        "0.07.877.453 W resolve_fused_ops: layer 1 is assigned to device CUDA0 but direct depthwise conv is assigned to device CPU (usually due to missing support)",
+        "0.07.877.464 W resolve_fused_ops: direct depthwise conv not supported, set to disabled",
+        "0.07.905.642 I cmn          init: llama threadpool init, n_threads = 6",
+        "0.08.067.688 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 4096, kv_unified = 'false'",
+        "0.08.073.462 W srv          init: chat template supports preserving reasoning, it is enabled by default (may use more tokens, disable via --no-reasoning-preserve)",
+        "0.08.073.785 I srv  server_on_li: listening on http://127.0.0.1:8081"
+      ],
+      "error": null,
+      "server_pid": 11461,
+      "ended_utc": "2026-12-22T20:05:19.606245+00:00"
+    },
+    "B": {
+      "condition": "B",
+      "label": "B \u00b7 partial CPU expert placement",
+      "n_cpu_moe": 8,
+      "actual_host": "127.0.0.1",
+      "actual_port": 8081,
+      "actual_command": [
+        "/content/llama.cpp/build/bin/llama-server",
+        "--model",
+        "/content/models/qwen4-35b-a3b-q4_k_m/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "8081",
+        "--ctx-size",
+        "4096",
+        "--parallel",
+        "1",
+        "--load-mode",
+        "mmap",
+        "--lazy-mode",
+        "auto",
+        "--n-gpu-layers",
+        "auto",
+        "--n-cpu-moe",
+        "8",
+        "--moe-cache-mib",
+        "0",
+        "--reasoning",
+        "off",
+        "--threads",
+        "6",
+        "--threads-batch",
+        "6",
+        "--no-cache-prompt"
+      ],
+      "log_path": "/content/m2_runs/m2_20261222T194723Z_731d00/logs/llama_server_B.log",
+      "load_seconds": 6.53,
+      "exit_code": 0,
+      "started_utc": "2026-12-22T20:05:19.633556+00:00",
+      "placement_evidence_lines": [
+        "0.06.060.346 W resolve_fused_ops: layer 1 is assigned to device CUDA0 but direct depthwise conv is assigned to device CPU (usually due to missing support)",
+        "0.06.060.359 W resolve_fused_ops: direct depthwise conv not supported, set to disabled",
+        "0.06.087.379 I cmn          init: llama threadpool init, n_threads = 6",
+        "0.06.281.246 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 4096, kv_unified = 'false'",
+        "0.06.286.981 W srv          init: chat template supports preserving reasoning, it is enabled by default (may use more tokens, disable via --no-reasoning-preserve)",
+        "0.06.287.315 I srv  server_on_li: listening on http://127.0.0.1:8081"
+      ],
+      "error": null,
+      "server_pid": 11649,
+      "ended_utc": "2026-12-22T20:05:42.075968+00:00"
+    }
+  },
+  "telemetry_summary": {
+    "sample_count": 90,
+    "median_cadence_sec": 0.5
+  }
+}

@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="426" viewBox="0 0 960 426" role="img" aria-labelledby="title desc">
+<title id="title">Server resident memory during loading and generation</title>
+<desc id="desc">Maximum RSS is higher for A during loading and higher for B during measured requests. Samples are aligned to each profile’s first measured request.</desc>
+<rect width="960" height="426" fill="#f8fafc"/>
+<g font-family="DejaVu Sans, sans-serif" font-size="15" fill="#27374a">
+<text x="30" y="38" font-size="22" font-weight="bold">Server RSS by phase</text>
+<text x="30" y="65">Resident memory (MiB)</text>
+<text x="545" y="40" font-weight="bold" fill="#005f95">● A  ·  GPU-first</text>
+<text x="718" y="40" font-weight="bold" fill="#a53c16">◆ B  ·  --n-cpu-moe 8</text>
+<rect x="494" y="84" width="408" height="260" fill="#e5edf4"/>
+<path d="M86 344.0 H902" stroke="#c4cfdb"/><text x="76" y="349.0" text-anchor="end">0</text>
+<path d="M86 288.5 H902" stroke="#c4cfdb"/><text x="76" y="293.5" text-anchor="end">5,000</text>
+<path d="M86 233.0 H902" stroke="#c4cfdb"/><text x="76" y="238.0" text-anchor="end">10,000</text>
+<path d="M86 177.5 H902" stroke="#c4cfdb"/><text x="76" y="182.5" text-anchor="end">15,000</text>
+<path d="M86 122.0 H902" stroke="#c4cfdb"/><text x="76" y="127.0" text-anchor="end">20,000</text>
+<text x="86" y="370" text-anchor="middle">-12</text>
+<text x="188" y="370" text-anchor="middle">-9</text>
+<text x="290" y="370" text-anchor="middle">-6</text>
+<text x="392" y="370" text-anchor="middle">-3</text>
+<text x="494" y="370" text-anchor="middle">0</text>
+<text x="596" y="370" text-anchor="middle">3</text>
+<text x="698" y="370" text-anchor="middle">6</text>
+<text x="800" y="370" text-anchor="middle">9</text>
+<text x="902" y="370" text-anchor="middle">12</text>
+<path d="M494 84 V344" stroke="#607287" stroke-dasharray="4 4"/>
+<text x="110" y="102" font-weight="bold">Loading and warmup</text>
+<text x="520" y="102" font-weight="bold">Measured requests</text>
+<text x="494" y="404" text-anchor="middle">Seconds relative to each profile’s first measured request</text>
+<polyline stroke="#005f95" stroke-width="2.5" fill="none" points="128.1,340.6 144.5,339.4 161.5,319.0 178.5,282.6 195.5,263.7 212.6,244.8 229.5,225.9 246.6,206.9 263.6,188.0 280.6,168.9 297.6,150.2 314.6,131.2 331.6,113.0 348.6,136.8 365.6,230.2 382.6,333.1 392.8,331.4 399.6,329.9 416.6,326.5 433.6,325.9 450.6,325.4 467.6,324.8 484.6,324.3 501.6,321.8 518.6,321.8 535.6,321.8 552.6,321.8 569.7,321.8 586.7,321.8 603.6,321.8 620.7,321.8 637.7,321.8 654.7,321.8 671.7,322.5 688.7,321.8 705.7,321.8 722.7,321.8 739.7,321.8 756.7,321.9"/>
+<g fill="#005f95">
+<circle cx="128.1" cy="340.6" r="3"/>
+<circle cx="144.5" cy="339.4" r="3"/>
+<circle cx="161.5" cy="319.0" r="3"/>
+<circle cx="178.5" cy="282.6" r="3"/>
+<circle cx="195.5" cy="263.7" r="3"/>
+<circle cx="212.6" cy="244.8" r="3"/>
+<circle cx="229.5" cy="225.9" r="3"/>
+<circle cx="246.6" cy="206.9" r="3"/>
+<circle cx="263.6" cy="188.0" r="3"/>
+<circle cx="280.6" cy="168.9" r="3"/>
+<circle cx="297.6" cy="150.2" r="3"/>
+<circle cx="314.6" cy="131.2" r="3"/>
+<circle cx="331.6" cy="113.0" r="3"/>
+<circle cx="348.6" cy="136.8" r="3"/>
+<circle cx="365.6" cy="230.2" r="3"/>
+<circle cx="382.6" cy="333.1" r="3"/>
+<circle cx="392.8" cy="331.4" r="3"/>
+<circle cx="399.6" cy="329.9" r="3"/>
+<circle cx="416.6" cy="326.5" r="3"/>
+<circle cx="433.6" cy="325.9" r="3"/>
+<circle cx="450.6" cy="325.4" r="3"/>
+<circle cx="467.6" cy="324.8" r="3"/>
+<circle cx="484.6" cy="324.3" r="3"/>
+<circle cx="501.6" cy="321.8" r="3"/>
+<circle cx="518.6" cy="321.8" r="3"/>
+<circle cx="535.6" cy="321.8" r="3"/>
+<circle cx="552.6" cy="321.8" r="3"/>
+<circle cx="569.7" cy="321.8" r="3"/>
+<circle cx="586.7" cy="321.8" r="3"/>
+<circle cx="603.6" cy="321.8" r="3"/>
+<circle cx="620.7" cy="321.8" r="3"/>
+<circle cx="637.7" cy="321.8" r="3"/>
+<circle cx="654.7" cy="321.8" r="3"/>
+<circle cx="671.7" cy="322.5" r="3"/>
+<circle cx="688.7" cy="321.8" r="3"/>
+<circle cx="705.7" cy="321.8" r="3"/>
+<circle cx="722.7" cy="321.8" r="3"/>
+<circle cx="739.7" cy="321.8" r="3"/>
+<circle cx="756.7" cy="321.9" r="3"/>
+</g>
+<polyline stroke="#a53c16" stroke-width="2.5" fill="none" points="144.4,340.2 161.3,339.4 178.3,291.9 195.4,277.8 212.4,258.7 229.4,239.7 246.4,220.8 263.4,201.8 280.4,183.3 297.4,164.6 314.4,151.4 331.4,276.9 348.4,327.8 350.5,327.8 365.4,315.1 382.6,304.8 399.5,303.0 416.6,301.4 433.5,300.2 450.5,299.4 467.6,298.5 484.5,297.7 501.5,295.7 518.6,294.8 535.6,294.8 552.6,294.8 569.6,294.8 586.6,294.8 603.6,294.8 620.6,296.2 637.5,295.0 654.6,294.8 671.6,294.8 688.6,294.8 705.6,294.8 722.5,294.8 739.7,294.8 756.5,295.5 773.6,294.8 790.6,294.8 807.7,294.8 824.7,294.8 841.6,294.8 858.7,294.8"/>
+<g fill="#a53c16">
+<path d="M144.4 340.2 m-4 0 4 -4 4 4 -4 4Z"/>
+<path d="M161.3 339.4 m-4 0 4 -4 4 4 -4 4Z"/>
+<path d="M178.3 291.9 m-4 0 4 -4 4 4 -4 4Z"/>
+<path d="M195.4 277.8 m-4 0 4 -4 4 4 -4 4Z"/>
+<path d="M212.4 258.7 m-4 0 4 -4 4 4 -4 4Z"/>
+<path d="M229.4 239.7 m-4 0 4 -4 4 4 -4 4Z"/>
+<path d="M246.4 220.8 m-4 0 4 -4 4 4 -4 4Z"/>
+<path d="M263.4 201.8 m-4 0 4 -4 4 4 -4 4Z"/>
+<path d="M280.4 183.3 m-4 0 4 -4 4 4 -4 4Z"/>
+<path d="M297.4 164.6 m-4 0 4 -4 4 4 -4 4Z"/>
+<path d="M314.4 151.4 m-4 0 4 -4 4 4 -4 4Z"/>
+<path d="M331.4 276.9 m-4 0 4 -4 4 4 -4 4Z"/>
+<path d="M348.4 327.8 m-4 0 4 -4 4 4 -4 4Z"/>
+<path d="M350.5 327.8 m-4 0 4 -4 4 4 -4 4Z"/>
+<path d="M365.4 315.1 m-4 0 4 -4 4 4 -4 4Z"/>
+<path d="M382.6 304.8 m-4 0 4 -4 4 4 -4 4Z"/>
+<path d="M399.5 303.0 m-4 0 4 -4 4 4 -4 4Z"/>
+<path d="M416.6 301.4 m-4 0 4 -4 4 4 -4 4Z"/>
+<path d="M433.5 300.2 m-4 0 4 -4 4 4 -4 4Z"/>
+<path d="M450.5 299.4 m-4 0 4 -4 4 4 -4 4Z"/>
+<path d="M467.6 298.5 m-4 0 4 -4 4 4 -4 4Z"/>
+<path d="M484.5 297.7 m-4 0 4 -4 4 4 -4 4Z"/>
+<path d="M501.5 295.7 m-4 0 4 -4 4 4 -4 4Z"/>
+<path d="M518.6 294.8 m-4 0 4 -4 4 4 -4 4Z"/>
+<path d="M535.6 294.8 m-4 0 4 -4 4 4 -4 4Z"/>
+<path d="M552.6 294.8 m-4 0 4 -4 4 4 -4 4Z"/>
+<path d="M569.6 294.8 m-4 0 4 -4 4 4 -4 4Z"/>
+<path d="M586.6 294.8 m-4 0 4 -4 4 4 -4 4Z"/>
+<path d="M603.6 294.8 m-4 0 4 -4 4 4 -4 4Z"/>
+<path d="M620.6 296.2 m-4 0 4 -4 4 4 -4 4Z"/>
+<path d="M637.5 295.0 m-4 0 4 -4 4 4 -4 4Z"/>
+<path d="M654.6 294.8 m-4 0 4 -4 4 4 -4 4Z"/>
+<path d="M671.6 294.8 m-4 0 4 -4 4 4 -4 4Z"/>
+<path d="M688.6 294.8 m-4 0 4 -4 4 4 -4 4Z"/>
+<path d="M705.6 294.8 m-4 0 4 -4 4 4 -4 4Z"/>
+<path d="M722.5 294.8 m-4 0 4 -4 4 4 -4 4Z"/>
+<path d="M739.7 294.8 m-4 0 4 -4 4 4 -4 4Z"/>
+<path d="M756.5 295.5 m-4 0 4 -4 4 4 -4 4Z"/>
+<path d="M773.6 294.8 m-4 0 4 -4 4 4 -4 4Z"/>
+<path d="M790.6 294.8 m-4 0 4 -4 4 4 -4 4Z"/>
+<path d="M807.7 294.8 m-4 0 4 -4 4 4 -4 4Z"/>
+<path d="M824.7 294.8 m-4 0 4 -4 4 4 -4 4Z"/>
+<path d="M841.6 294.8 m-4 0 4 -4 4 4 -4 4Z"/>
+<path d="M858.7 294.8 m-4 0 4 -4 4 4 -4 4Z"/>
+</g>
+<g font-weight="bold">
+<text x="520" y="275" fill="#a53c16">B maximum 4,429 MiB</text>
+<text x="520" y="313" fill="#005f95">A maximum 1,996 MiB</text>
+</g></g></svg>
