@@ -2,7 +2,7 @@
 
 **Understanding a modern Mixture-of-Experts LLM through architecture study and focused inference experiments.**
 
-**December 22, 2026 · [M1 passed](results/m1_20261222T062337Z/README.md).** Qwen4 answered the planned question through a pinned CUDA build of `llama.cpp` on a Colab A100-40GB. [Notebook 03](notebooks/03_Qwen4_A100_Inference.ipynb) opens in CPU-only mode. The next discussion will plan M2, an expert placement comparison.
+**December 22, 2026 · [M1 passed](results/m1_20261222T062337Z/README.md).** Qwen4 answered the planned question through a pinned CUDA build of `llama.cpp` on a Colab A100-40GB. [Notebook 03 (CPU)](notebooks/03_Qwen4_Inference_CPU.ipynb) opens in CPU-only mode. The next discussion will plan M2, an expert placement comparison.
 
 [Who We Are](agent-handoff/README.md#who-we-are) · [Prompts for each agent](#prompts-for-each-agent) · [Current handoff](agent-handoff/HANDOFF.md)
 
@@ -150,8 +150,8 @@ Use the [M1 build and model revisions](results/m1_20261222T062337Z/README.md) as
 | [Original Ollama + Gradio Colab](notebooks/00_Qwen4_Ollama_Gradio_Original.ipynb) | Unmodified seven-cell first-run record, including observed output and shutdown |
 | [Reproducible Ollama + Gradio Colab](notebooks/01_Qwen4_Ollama_Gradio_Reproducible.ipynb) | Cleaned notebook with safer sharing defaults and a live completion check; **not yet rerun** |
 | [CPU architecture walkthrough](notebooks/02_Qwen4_Architecture_Walkthrough_CPU.ipynb) | Executed M0 notebook with five figures and worked examples |
-| [A100 inference notebook](notebooks/03_Qwen4_A100_Inference.ipynb) | CPU checks by default, with an opt-in repeat of the M1 setup |
-| [M1 executed A100 notebook](notebooks/03_Qwen4_A100_Inference_tested.ipynb) | View the saved Colab outputs only. GPU work is enabled. |
+| [03 · Qwen4 inference (CPU)](notebooks/03_Qwen4_Inference_CPU.ipynb) | CPU checks by default, with an opt-in repeat of the M1 setup |
+| [03 · Qwen4 inference (A100)](notebooks/03_Qwen4_Inference_A100.ipynb) | View the saved Colab outputs only. GPU work is enabled. |
 | [Experiment results](results/README.md) | Run index, folder names and how to read the evidence |
 | [M1 run record](results/m1_20261222T062337Z/README.md) | Original export, full response, resource snapshots and discrepancies |
 | [Archived L4 plan v1](docs/archive/qwen4_35b_a3b_on_colab_l4_deployment_github_plan.md) / [v2](docs/archive/qwen4_35b_a3b_on_colab_l4_deployment_github_plan_v2.md) | Superseded December 6 plans, retained in `docs/archive/` as project history |

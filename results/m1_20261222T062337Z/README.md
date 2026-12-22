@@ -1,6 +1,6 @@
 # M1 · First Qwen4 completion with llama.cpp on a Colab A100
 
-**Passed on December 22, 2026 (UTC).** Russell ran the test with the Colab agent. A CUDA build of `llama.cpp` loaded the three Q4_K_M shards, answered the planned question over localhost and exited cleanly. Russell accepted the combined notebook and supporting files for M1. Codex reviewed those records and tested the [revised notebook](../../notebooks/03_Qwen4_A100_Inference.ipynb) on CPU only.
+**Passed on December 22, 2026 (UTC).** Russell ran the test with the Colab agent. A CUDA build of `llama.cpp` loaded the three Q4_K_M shards, answered the planned question over localhost and exited cleanly. Russell accepted the combined notebook and supporting files for M1. Codex reviewed those records and tested the [revised notebook](../../notebooks/03_Qwen4_Inference_CPU.ipynb) on CPU only.
 
 [Merged plan](https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100/blob/f3a8143503ac106df00d480e97e779b86b24672b/agent-handoff/HANDOFF.md) · [Who We Are](../../agent-handoff/README.md#who-we-are) · [Learning log](../../docs/LEARNING_PROGRESS.md)
 
@@ -28,7 +28,7 @@
 | Request | `POST /v1/chat/completions`, one user message, seed 42, temperature 0, 128-token cap, no streaming, reasoning off |
 | Colab rate | Russell confirmed 9.59 CU/hour. The rate alone does not establish total spend. |
 
-The CUDA build command and successful launch were recorded in the [original export](../../notebooks/03_Qwen4_A100_Inference_tested.ipynb). The lines below use shell continuations for readability.
+The CUDA build command and successful launch were recorded in the [original export](../../notebooks/03_Qwen4_Inference_A100.ipynb). The lines below use shell continuations for readability.
 
 ```bash
 cmake /content/llama.cpp -B /content/llama.cpp/build -DBUILD_SHARED_LIBS=OFF -DGGML_CUDA=ON
@@ -69,8 +69,8 @@ PID 14984 exited with code 0. The notebook records a successful Drive flush and 
 
 ## Inspect or repeat
 
-[Original export](../../notebooks/03_Qwen4_A100_Inference_tested.ipynb) · [Manifest](run_manifest.json) · [Full transcript](m1_transcripts.jsonl) · [Server log](llama_server.log) · [CLI help](llama_help.txt) · [Telemetry](telemetry.csv)
+[Original export](../../notebooks/03_Qwen4_Inference_A100.ipynb) · [Manifest](run_manifest.json) · [Full transcript](m1_transcripts.jsonl) · [Server log](llama_server.log) · [CLI help](llama_help.txt) · [Telemetry](telemetry.csv)
 
-**View the saved outputs only.** The `_tested.ipynb` export enables GPU work and reuses the original run ID. For a fresh CPU check or approved repeat, use the [CPU-default edition](../../notebooks/03_Qwen4_A100_Inference.ipynb).
+**View the saved outputs only.** The `_A100.ipynb` export enables GPU work and reuses the original run ID. For a fresh CPU check or approved repeat, use the [CPU-default edition](../../notebooks/03_Qwen4_Inference_CPU.ipynb).
 
 From this directory in a full checkout, run `sha256sum -c SHA256SUMS` to verify the [checksums](SHA256SUMS) for the notebook in `notebooks/` and the five supporting files here.

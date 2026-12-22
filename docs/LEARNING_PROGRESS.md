@@ -44,7 +44,7 @@
 
 **Observed.** Russell operated the Colab A100-SXM4-40GB with help from the Colab agent. The first port failed to bind. On 8081 the server became healthy in 9.01 s, returned 81 completion tokens in a 1.32 s request and exited with code 0. Russell confirmed 9.59 CU/hour and manual runtime shutdown after Drive unmounted.
 
-**Review.** Codex checked the [six original artifacts](../results/m1_20261222T062337Z/README.md), matched the upstream pins and resolved stale port metadata against the launch output and server log. Russell accepted this combined evidence for M1. The revised [notebook 03](../notebooks/03_Qwen4_A100_Inference.ipynb) passed CPU checks. Its live path still needs an independent A100 repeat.
+**Review.** Codex checked the [six original artifacts](../results/m1_20261222T062337Z/README.md), matched the upstream pins and resolved stale port metadata against the launch output and server log. Russell accepted this combined evidence for M1. The revised [notebook 03 (CPU)](../notebooks/03_Qwen4_Inference_CPU.ipynb) passed CPU checks. Its live path still needs an independent A100 repeat.
 
 **What we learned.** The 30.64 GiB GGUF served successfully with 20.21 GiB of device memory in use at readiness. The answer correctly identified dynamic routing but overstated residency requirements. One configuration cannot identify which tensors occupied that memory. M2 should test a specific placement change against a fresh baseline.
 

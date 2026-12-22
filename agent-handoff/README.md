@@ -39,7 +39,7 @@ The [published notebook](../notebooks/02_Qwen4_Architecture_Walkthrough_CPU.ipyn
 
 Russell and ChatGPT chose a local inference test. [PR #7](https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100/pull/7) recorded the plan. Russell operated Colab with the Colab agent’s help. The export sent some records to Drive, so Russell also supplied the original manifest, transcript, help output, telemetry and server log.
 
-Codex matched the API fingerprint to the pinned checkout and checked the successful launch on port 8081 against two stale 8080 settings. Russell accepted the [combined evidence](../results/m1_20261222T062337Z/README.md) for M1. The [corrected notebook](../notebooks/03_Qwen4_A100_Inference.ipynb) keeps CPU checks separate from paid execution and records the actual command at launch.
+Codex matched the API fingerprint to the pinned checkout and checked the successful launch on port 8081 against two stale 8080 settings. Russell accepted the [combined evidence](../results/m1_20261222T062337Z/README.md) for M1. The [corrected notebook](../notebooks/03_Qwen4_Inference_CPU.ipynb) keeps CPU checks separate from paid execution and records the actual command at launch.
 
 ## Where to find the record
 

@@ -2,7 +2,7 @@
 
 **Working demos, reproducible notebooks, and hands-on progress toward our Qwen4 architecture study.**
 
-**M1 passed.** [Read the original A100 results](../results/m1_20261222T062337Z/README.md) or use [notebook 03](03_Qwen4_A100_Inference.ipynb) for a CPU-only check of the setup. Notebook 02 explains the architecture. The first two notebooks cover Russell’s earlier Ollama chat demo.
+**M1 passed.** [Read the original A100 results](../results/m1_20261222T062337Z/README.md) or use [notebook 03 (CPU)](03_Qwen4_Inference_CPU.ipynb) for a CPU-only check of the setup. Notebook 02 explains the architecture. The first two notebooks cover Russell’s earlier Ollama chat demo.
 
 [Who We Are](../agent-handoff/README.md#who-we-are)
 
@@ -13,14 +13,14 @@
 | [00 · Original Ollama + Gradio run](00_Qwen4_Ollama_Gradio_Original.ipynb) | Preserved first seven-cell Colab notebook: hardware check, Ollama setup, model load, OpenAI-compatible chat interface and Gradio launch. Includes original execution outputs. | **Executed**; successful interactive chats reported by Russell, with transcripts reproduced below. |
 | [01 · Cleaned reproducible edition](01_Qwen4_Ollama_Gradio_Reproducible.ipynb) | Better documentation, hardware/disk diagnostics, version checks, local inference smoke test, and public-link sharing **off by default**. | **Not yet rerun on A100**. Treat as an improved implementation to verify, not additional experimental evidence. |
 | [02 · Architecture walkthrough](02_Qwen4_Architecture_Walkthrough_CPU.ipynb) | CPU-only top-2 router, expert and cache worksheets, hybrid attention and four residual streams. | Russell ran the original with the Colab agent. Codex reran the corrected edition on CPU. All five code cells passed. |
-| [03 · A100 inference, CPU default](03_Qwen4_A100_Inference.ipynb) | Check the setup or prepare a repeat. | Codex ran the CPU checks and tested simulated server responses. The revised GPU path is untested on hardware. |
-| [03 · Original A100 run](03_Qwen4_A100_Inference_tested.ipynb) | **View saved outputs only.** | Russell ran M1 with the Colab agent on an A100-40GB. See the [run report](../results/m1_20261222T062337Z/README.md) for the full evidence. |
+| [03 · Qwen4 inference (CPU)](03_Qwen4_Inference_CPU.ipynb) | Run CPU checks by default or prepare an A100 repeat. | Codex ran the CPU checks and tested simulated server responses. The revised GPU path is untested on hardware. |
+| [03 · Qwen4 inference (A100)](03_Qwen4_Inference_A100.ipynb) | **View saved outputs only.** | Russell ran M1 with the Colab agent on an A100-40GB. See the [run report](../results/m1_20261222T062337Z/README.md) for the full evidence. |
 
 ## Inspect M1 or prepare a repeat
 
-**Do not select Run all in the `_tested.ipynb` export.** It enables GPU work and reuses the original Drive folder. Its opening and closing notes still describe a pending GPU run, but the saved outputs show the completed test.
+**Do not select Run all in the `_A100.ipynb` export.** It enables GPU work and reuses the original Drive folder. Its opening and closing notes still describe a pending GPU run, but the saved outputs show the completed test.
 
-Use the [CPU-default edition](03_Qwen4_A100_Inference.ipynb) for new runs. **Run all** starts with offline configuration checks. For an approved GPU repeat, inspect the A100 preflight before confirming the build and 32.90 GB download. Keep the API on loopback. Save the notebook with its outputs and release the paid runtime after saving the evidence.
+Use the [CPU-default edition](03_Qwen4_Inference_CPU.ipynb) for new runs. **Run all** starts with offline configuration checks. For an approved GPU repeat, inspect the A100 preflight before confirming the build and 32.90 GB download. Keep the API on loopback. Save the notebook with its outputs and release the paid runtime after saving the evidence.
 
 ## Run the architecture walkthrough
 
