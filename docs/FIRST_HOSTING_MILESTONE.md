@@ -109,4 +109,4 @@ The notebook's model-pull cell output is truncated terminal control/progress tex
 - [Experiment protocol](EXPERIMENTS.md): planned separate Q4_K_M `llama.cpp` placement and context experiments.
 - [Learning progress](LEARNING_PROGRESS.md): our dated milestone record.
 
-The next architecture step remains the CPU-only MoE walkthrough and controlled A100 memory/context experiments. We will label any subsequent results only after execution and measurement.
+**Follow-up on December 22, 2026.** The [M0 CPU walkthrough](../notebooks/02_Qwen4_Architecture_Walkthrough_CPU.ipynb) is complete. The controlled A100 work begins with a separate pinned `llama.cpp` setup.

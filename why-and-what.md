@@ -35,9 +35,9 @@ Qwen4 is useful for this because its decoder combines 256-expert top-8 MoE routi
 
 Russell has now run a **first self-hosted chat** with Ollama and Gradio on Colab A100-40GB. He confirmed two successful conversations and characterized the speed as fast and smooth. We preserved his [first notebook](notebooks/00_Qwen4_Ollama_Gradio_Original.ipynb), added an [untested reproducible edition](notebooks/01_Qwen4_Ollama_Gradio_Reproducible.ipynb), and documented the examples in [our hosting report](docs/FIRST_HOSTING_MILESTONE.md). This establishes the initial interface/serving workflow, **not** MoE routing, memory-placement or hybrid-attention findings.
 
-## What we will do
+## How the studies fit together
 
-1. CPU-only architectural walkthrough, including a toy top-k MoE router and a comparison with the CS336 dense Transformer.
+1. **Completed on CPU.** We built a toy top-k MoE router and compared Qwen4 with the dense feed-forward layers in CS336 Track 3.
 2. One reproducible Q4_K_M A100 inference server, with a small memory-placement experiment.
 3. One controlled context-length experiment to understand hybrid attention's memory and latency implications.
 4. A short learning log tying hypotheses, observed measurements, limitations, and revised understanding together.
@@ -50,6 +50,6 @@ No fine-tuning, no agent integration, no multiquant benchmark sweep, no broad co
 
 Track 3 documents how we **built, trained, post-trained, evaluated, and released** a dense language model. This repository is our next learning step: we will **read, reason about, and experimentally investigate** the design of a much larger modern MoE model. It is a continuation of the learning journey, not another downloaded-model demo.
 
-**Status:** First A100 Ollama/Gradio chat documented; no controlled `llama.cpp` memory/context measurements or architecture experiments completed yet.
+**Progress.** We documented the first A100 Ollama/Gradio chat and completed the [M0 CPU walkthrough](notebooks/02_Qwen4_Architecture_Walkthrough_CPU.ipynb). Controlled `llama.cpp` placement and context tests remain open.
 
 Next: [README](README.md) | [Detailed plan](docs/PROJECT_PLAN.md) | [Experiments](docs/EXPERIMENTS.md)

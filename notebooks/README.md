@@ -2,7 +2,7 @@
 
 **Working demos, reproducible notebooks, and hands-on progress toward our Qwen4 architecture study.**
 
-**Current milestone:** First successful self-hosted Ollama + Gradio conversation, reported by Russell on December 20, 2026. **The controlled MoE/memory experiments are still planned.**
+**M0 complete.** Start with [notebook 02](02_Qwen4_Architecture_Walkthrough_CPU.ipynb) to explore routing on CPU. The first two notebooks cover Russell's A100 chat demo and its follow-up.
 
 ## Who We Are
 
@@ -18,8 +18,13 @@ Personal experiences and reflections belong to Russell: we use **“I”** only 
 | --- | --- | --- |
 | [00 · Original Ollama + Gradio run](00_Qwen4_Ollama_Gradio_Original.ipynb) | Preserved first seven-cell Colab notebook: hardware check, Ollama setup, model load, OpenAI-compatible chat interface and Gradio launch. Includes original execution outputs. | **Executed**; successful interactive chats reported by Russell, with transcripts reproduced below. |
 | [01 · Cleaned reproducible edition](01_Qwen4_Ollama_Gradio_Reproducible.ipynb) | Better documentation, hardware/disk diagnostics, version checks, local inference smoke test, and public-link sharing **off by default**. | **Not yet rerun on A100**. Treat as an improved implementation to verify, not additional experimental evidence. |
+| [02 · Architecture walkthrough](02_Qwen4_Architecture_Walkthrough_CPU.ipynb) | CPU-only top-2 router, expert and cache worksheets, hybrid attention and four residual streams. | Russell ran the original with the Colab agent. Codex reran the corrected edition on CPU. All five code cells passed. |
 
-**Suggested reading:** Start with the demo conversations below, inspect notebook 00 to see what we ran, and use notebook 01 as the more structured starting point for a future repeat.
+## Run the architecture walkthrough
+
+Open [notebook 02](02_Qwen4_Architecture_Walkthrough_CPU.ipynb) in Colab, choose **Runtime → Change runtime type → None** for the hardware accelerator, then **Runtime → Run all**. The notebook uses PyTorch, NumPy, pandas and Matplotlib. It needs no credentials, model files or GPU.
+
+With the saved seed, `The` selects E1 and E6, while `cat` selects E5 and E7. Across all five inputs, the selection counts add up to ten. The router uses random vectors. The [architecture notes](../docs/ARCHITECTURE_STUDY.md) explain how its behavior relates to Qwen4.
 
 ## First working demo — December 20, 2026
 
@@ -114,6 +119,6 @@ These are **the actual example prompts and responses Russell supplied**. We keep
 
 **Not established:** Measured throughput, peak GPU VRAM or CPU offloading, long-context scaling, quality benchmarks, native tool-calling capability, public production reliability, or an architectural ablation of Qwen4 MoE/hybrid attention. The Dickens example is recorded as model output; we did not independently verify every literary detail.
 
-**Next steps:** Verify the cleaned notebook in a fresh runtime, then follow our separate [architecture study](../docs/ARCHITECTURE_STUDY.md) and [experiment protocol](../docs/EXPERIMENTS.md) for MoE routing, memory placement and context-length research.
+The next controlled step is [M1](../docs/PROJECT_PLAN.md), a pinned `llama.cpp` setup with a live completion. Notebook 01 still needs a separate A100 retest.
 
 For environment evidence, full limitations and provenance, see our [first A100 hosting milestone report](../docs/FIRST_HOSTING_MILESTONE.md). For the larger learning narrative, return to the [repository README](../README.md).

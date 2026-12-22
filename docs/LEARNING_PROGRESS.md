@@ -1,6 +1,7 @@
 # Learning Progress — Qwen4 A100 Inference Lab
 
-**Status: first self-hosting milestone recorded; controlled architecture experiments not started.** This journal distinguishes Russell's firsthand report from saved notebook evidence and future measurements.
+**M0 complete on CPU.** The first chat and the architecture walkthrough answer separate questions. Controlled A100 measurements remain open.
+
 ## Who We Are
 
 We are Russell and the AI agents he works with. **Russell directs the learning and makes project decisions**: he sets the goals, asks and evaluates questions, chooses the experiments, and reviews the results. **AI agents assist with research, technical explanations, planning, coding, troubleshooting, and much of the writing.**
@@ -27,7 +28,23 @@ Personal experiences and reflections belong to Russell: we use **“I”** only 
 - **Tool limitation:** Our Gradio chat code does not register tools or fetch external data. The London weather answer appropriately stated it lacked current conditions; **the model's underlying tool-calling capability was not tested**.
 - **Outputs:** [first hosting report](FIRST_HOSTING_MILESTONE.md) · [archived notebook](../notebooks/00_Qwen4_Ollama_Gradio_Original.ipynb) · [cleaned untested notebook](../notebooks/01_Qwen4_Ollama_Gradio_Reproducible.ipynb).
 - **Not measured:** time-to-first-token, decode tokens/s, memory peak, actual GPU/CPU placement, 4K/8K/16K context behavior, or `llama.cpp` reproducibility.
-- **Next:** CPU architecture walkthrough, then separately verify pinned GGUF `llama.cpp` on A100 and collect controlled memory/context observations.
+
+## December 22, 2026 (UTC) — M0 CPU walkthrough
+
+**Question.** Does selecting two experts per token let us keep just two experts?
+
+**Prediction.** A token uses a subset of the weights, and different tokens can choose different subsets.
+
+**Observed.** In the [walkthrough](../notebooks/02_Qwen4_Architecture_Walkthrough_CPU.ipynb), five mock tokens made ten selections across six experts. Each token used two of eight experts, or 2,048 out of 8,192 expert weights. We checked normalized weights, recomputed the weighted outputs, and verified the four-stream tensor shapes. The labels stand for random vectors.
+
+| Run | Environment | Evidence |
+| --- | --- | --- |
+| Russell with help from the Colab agent, original export | Colab CPU, Python 3.13.18, PyTorch 2.14.1+cpu | Five sequential code cells and five figures. No saved errors or stderr. |
+| Codex, revised edition | Linux CPU, Python 3.12.14, PyTorch 2.16.0+cpu | All five code cells executed again. The notebook contains the new outputs. Routing decisions and worksheet values reproduced. |
+
+**Review.** Codex checked the [configuration and source links](ARCHITECTURE_STUDY.md), corrected the PLE marker to the second decoder layer and added checks for the expert totals, cache slope and stream updates. The worksheet estimates 60 MiB of recurrent state plus 20 KiB per token for retained keys and values under its stated assumptions.
+
+**Limits and next step.** We did not load Qwen4 or trace its routing in M0. M1 requires a pinned GGUF and `llama.cpp` build, hardware logs, a health check and a real completion. Placement and context comparisons follow in M2 and M3.
 
 ## Study log template
 
@@ -50,11 +67,10 @@ Personal experiences and reflections belong to Russell: we use **“I”** only 
 - How might our recorded 40 GB A100 allocation differ from a future Colab allocation (40 or 80 GB), especially under different initial GPU availability?
 - Does the selected llama.cpp build support the desired Qwen4 GGUF, PLE lazy loading and partial expert offloading?
 - How do page-cache and memory statistics actually look under this VM?
-- Which CS336 model files are most useful for a direct code-level comparison?
 
 ## Results and evidence status
 
 **First hosting demonstration:** Russell confirms interactive inference succeeded using Ollama + Gradio on A100 and provided two transcripts; the original notebook records setup and interface launch/closure. This is **not** a quantitative verification of speed or memory behavior.
 
-**Controlled architecture results:** _None yet. Populate only after running and saving those experiments._
+**M0** covers a CPU teaching example and analytical estimates. **A100 measurements** of placement, throughput and context scaling remain pending.
 

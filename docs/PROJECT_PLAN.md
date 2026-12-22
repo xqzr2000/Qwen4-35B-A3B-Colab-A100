@@ -1,8 +1,7 @@
 # A100 Architecture-Focused Project Plan (v3)
 
-**Date:** December 20, 2026  
-**Repository:** xqzr2000/Qwen4-35B-A3B-Colab-A100  
-**Status:** one successful Ollama/Gradio hosting session on A100 (confirmed by Russell); the controlled architecture studies and measurement milestones below remain proposed.
+**Updated December 22, 2026** · M0 complete on CPU. M1–M4 remain open. The earlier Ollama session demonstrated interactive chat.
+
 ## Who We Are
 
 We are Russell and the AI agents he works with. **Russell directs the learning and makes project decisions**: he sets the goals, asks and evaluates questions, chooses the experiments, and reviews the results. **AI agents assist with research, technical explanations, planning, coding, troubleshooting, and much of the writing.**
@@ -29,7 +28,7 @@ Track 3 pretrained and post-trained a dense 1.38B model, published SFT and DPO w
 
 **L1 — MoE routing:** explain how 256 expert candidates, top-8 routed selection, a shared expert, and token-dependent sparse computation interact. Distinguish active core-model parameters from the full stored model and the PLE/MTP accounting.
 
-**L2 — Hybrid attention:** compare CS336 dense full attention with Qwen4's ten repeated blocks of three Gated DeltaNet layers and one Qwen Sparse Attention layer. Describe state vs. sparse retrieval rather than claiming to benchmark an isolated attention kernel.
+**L2 — Hybrid attention:** compare Track 3’s alternating sliding-window and full attention with Qwen4's ten repeated blocks of three Gated DeltaNet layers and one Qwen Sparse Attention layer. Describe state vs. sparse retrieval rather than claiming to benchmark an isolated attention kernel.
 
 **L3 — PLE and residual streams:** understand layer-2 n-gram lookups, lazy disk reads, OS cache effects, and the four gated residual streams.
 
@@ -47,11 +46,11 @@ Track 3 pretrained and post-trained a dense 1.38B model, published SFT and DPO w
 
 On December 20 Russell tested Qwen4 through **Ollama + Gradio** on Colab A100-40GB and confirmed successful interactive responses. This is a separate, simpler application-hosting step, not evidence that `llama.cpp` setup, GGUF memory placement or MoE/context experiments have passed their gates. See [the first hosting milestone](FIRST_HOSTING_MILESTONE.md), [the archived notebook](../notebooks/00_Qwen4_Ollama_Gradio_Original.ipynb), and [the cleaned untested edition](../notebooks/01_Qwen4_Ollama_Gradio_Reproducible.ipynb).
 
-## Proposed milestone gates
+## Milestone gates
 
 | Milestone | Work | Gate / durable artifact |
 | --- | --- | --- |
-| **M0: Architecture map** | Read official card / model config and relevant source; compare Track 3; build small CPU top-k router | A no-paid-GPU notebook plus explanation of MoE, GDN, QSA, PLE and residual streams |
+| **M0 · Architecture map (complete)** | Compare Track 3 and Qwen4 using pinned sources and a toy router | [Executed CPU walkthrough](../notebooks/02_Qwen4_Architecture_Walkthrough_CPU.ipynb) with five figures, worksheets and residual checks |
 | **M1: Hardware + model bring-up via pinned `llama.cpp` (not yet done)** | Detect Colab allocation; install supported CUDA llama.cpp build; fetch one revision-pinned GGUF; run server on localhost | Confirm health endpoint **and a live generation**; retain logs + memory accounting |
 | **M2: Placement** | Fixed 4K, same prompt and sampling; baseline vs one partial CPU MoE expert offload choice | Repeatable memory and speed table, including any OOM, I/O or unsupported-flag failure |
 | **M3: Context** | Fixed weights/offload setting; exercise 4K, 8K and, if viable, 16K context with near-limit prompts | Chart of memory, prompt processing and decoding; explain limitations of causal conclusions |
@@ -67,13 +66,13 @@ Pin the known-good llama.cpp commit and Hugging Face snapshot revision **during 
 
 ## Decision criteria and spending stop rules
 
-- Run M0 without a GPU and prepare scripts/prompts before reserving A100.
+- Prepare the M1 scripts and prompts on CPU before reserving an A100.
 - For each GPU session, identify the question it will answer and what measurements are sufficient.
 - Inspect compute-unit consumption in Colab; record spend or CU/hour, but set no arbitrary fixed budget.
 - Stop if disk/RAM/VRAM preflight fails rather than wasting GPU time on repeated downloads.
 - If a measurement cannot isolate the mechanism being claimed, narrow the claim rather than adding dozens of benchmarks.
 
-## Proposed file structure once implementation begins
+## Current and planned files
 
     README.md
     introduction_to_deploying_qwen4_35b_a3b.md
@@ -87,19 +86,19 @@ Pin the known-good llama.cpp commit and Hugging Face snapshot revision **during 
     notebooks/
       00_Qwen4_Ollama_Gradio_Original.ipynb       # first run, archived
       01_Qwen4_Ollama_Gradio_Reproducible.ipynb   # cleaned, not rerun
-      00_Architecture_Walkthrough.ipynb           # planned, CPU
-      01_Qwen4_A100_Inference.ipynb                # planned, GPU
+      02_Qwen4_Architecture_Walkthrough_CPU.ipynb  # M0, executed on CPU
+      03_Qwen4_A100_Inference.ipynb              # proposed, GPU
     scripts/
       inspect_hardware.py                   # planned
       run_experiments.py                   # planned
     results/                               # created only for real results
 
-The two Ollama notebooks and hosting report now exist; the separate architecture notebooks and research scripts above remain proposed. Avoid presenting the cleaned notebook as independently verified or the archived first-run evidence as a controlled measurement.
+The GPU research notebook, scripts and controlled results remain planned.
 
 ## Five questions that define success
 
 1. Why is sparse MoE compute not the same as sparse model storage?
-2. What do Gated DeltaNet and Qwen Sparse Attention change relative to CS336 dense attention?
+2. What do Gated DeltaNet and Qwen Sparse Attention change relative to Track 3’s attention pattern?
 3. How does the PLE table alter disk, page cache, host RAM and GPU-memory accounting?
 4. How do partial CPU expert offloading and context length change measured behavior on the allocated A100?
 5. Which initial beliefs were confirmed, contradicted, or left unresolved by the actual data?

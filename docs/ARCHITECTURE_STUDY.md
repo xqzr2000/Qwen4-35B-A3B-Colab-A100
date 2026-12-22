@@ -1,6 +1,7 @@
 # Architecture Study: From CS336 Dense Llama to Qwen4 MoE
 
-**Status:** research and notebook outline; no claim that any experiments below have been run.
+**M0 complete · December 22, 2026.** [Run the walkthrough](../notebooks/02_Qwen4_Architecture_Walkthrough_CPU.ipynb) on CPU or read the [execution record](LEARNING_PROGRESS.md).
+
 ## Who We Are
 
 We are Russell and the AI agents he works with. **Russell directs the learning and makes project decisions**: he sets the goals, asks and evaluates questions, chooses the experiments, and reviews the results. **AI agents assist with research, technical explanations, planning, coding, troubleshooting, and much of the writing.**
@@ -13,65 +14,46 @@ Personal experiences and reflections belong to Russell: we use **“I”** only 
 
 ## The comparison baseline
 
-We will start with the actual model, tokenizer, attention and feed-forward implementations in [CS336 Llama Adaptation](https://github.com/xqzr2000/Stanford-CS336-Llama-Adaptation), especially the completed Track 3 code and [walkthrough](https://github.com/xqzr2000/Stanford-CS336-Llama-Adaptation/blob/main/notebooks/Track3_Walkthrough.ipynb). We are not comparing two similarly trained models, nor inferring an architecture's quality from the difference in their chat results.
+We compared the Track 3 implementation with the published Qwen4 configuration and Transformers code. The models differ in training and scale, so this comparison cannot establish which design produces better answers.
 
 | Dimension | CS336 Track 3 | Qwen4-35B-A3B |
 | --- | --- | --- |
 | Training ownership | Our weights, pretrained then SFT/DPO | Third-party released weights; inference only |
 | Feed-forward computation | Dense FFN for each layer/token | Mixture-of-Experts with top-8 routed plus 1 shared expert |
-| Attention | Dense causal attention with RoPE | 3 Gated DeltaNet layers alternating with 1 Qwen Sparse Attention layer |
-| Residual path | Conventional single residual stream | Four gated residual streams |
-| N-gram lookup | No comparable giant PLE table | ~20.5B parameter per-layer n-gram table near layer 2 |
-| Inference artifact | Own PyTorch model state, locally loaded | Quantized mixed-precision GGUF served through llama.cpp |
+| Attention | Three 512-token sliding windows followed by full causal attention, repeated six times with RoPE | 3 Gated DeltaNet layers alternating with 1 Qwen Sparse Attention layer |
+| Residual path | One stream with a learned contribution from the initial embedding | Four gated residual streams |
+| N-gram lookup | No comparable giant PLE table | ~20.5B parameter per-layer n-gram table in the second decoder layer |
+| Inference artifact | Own PyTorch model state, locally loaded | Q4_K_M GGUF planned for the controlled tests |
 
-## Topic A: Why sparse experts?
+## Why keep every expert?
 
-**Read:** official Qwen4 model card and reference implementation. **Record:** number of experts, top-k, shared expert, router scores, shared expert output, tensor sizes and whether active counts include attention/embeddings.
+In the CPU exercise, the router assigned each random input to two of eight experts. For the row labelled `The`, the result was approximately `0.5815 × E1(x) + 0.4185 × E6(x)`. The next row used E5 and E7. The five inputs reached six experts altogether. A later input could select either unused expert.
 
-**Toy exercise (CPU only):** create eight simple independent PyTorch experts and a router; for three mock tokens select top two, normalize selected scores, and combine outputs. Print selected indices and per-expert load. This is a teaching miniature, **not** a measured trace of Qwen4 itself.
+Track 3 applies the same two projections to every token in a layer. Qwen4 selects eight of 256 routed experts and also runs a shared expert with a separate gate. Each expert has three projection matrices of 2,048 × 512 weights or their transpose.
 
-**Explain:** sparse compute may reduce work per generated token while every potential expert's weights still occupy GPU RAM, CPU RAM or disk. Expert memory transfer and caching influence throughput. Optional future source instrumentation would be required to inspect real Qwen expert selections.
+| Expert matrices across 40 layers | Calculation | Parameters |
+| --- | --- | --- |
+| Stored | `40 × 257 × 3 × 2,048 × 512` | 32,338,083,840 |
+| Used per token | `40 × 9 × 3 × 2,048 × 512` | 1,132,462,080 |
 
-## Topic B: Hybrid attention
+This 3.50% fraction applies only to expert matrices. The model card reports about 3B active parameters and the Hugging Face article reports about 3.8B. The sources do not fully reconcile their counting conventions. The worksheet separates expert weights from the token embeddings, output head, attention and other components.
 
-**Read:** how Qwen's 40 decoder layers form 10 repetitions of three Gated DeltaNet blocks and one Qwen Sparse Attention block.
+## How does the cache grow?
 
-**Concepts to work out by hand:**
+Track 3 uses a 2,048-token context. Its cache reserves space across all 24 layers even where attention uses a sliding window. The notebook extrapolates that layout to longer sequences for comparison.
 
-- Dense causal attention keys and values grow with sequence length (for fixed batch, layers and dtype).
-- DeltaNet carries a state representation that need not store a full per-token K/V history like dense attention.
-- Qwen Sparse Attention retrieves a limited set of indexed token groups rather than attending to every earlier token.
-- The actual server still allocates caches, index-related structures and scratch buffers; measuring total VRAM is not equivalent to measuring KV-cache size.
+For Qwen4, assume one sequence, FP32 recurrent matrices and BF16 keys and values. Thirty Gated DeltaNet layers hold **60 MiB** of recurrent matrices. Ten Qwen Sparse Attention layers add **20 KiB per token** if all historical keys and values are retained. An indexer selects groups of tokens to read at each step. The number read can be smaller than the number stored.
 
-**Do not claim:** one context-length sweep proves Gated DeltaNet is faster than full attention. There is no controlled model-architecture ablation in this project.
+At 4,096 tokens the worksheet gives `60 + 80 = 140 MiB`. At 8,192 it gives `60 + 160 = 220 MiB`. The hypothetical 40-layer GQA reference adds 80 KiB per token. Neither formula includes weights, convolution state, indexer buffers, scratch space or server allocation policy. M3 will compare these predictions with logs from the actual server.
 
-## Topic C: PLE and lazy loading
+## Where do the embeddings and residuals go?
 
-Qwen4 includes approximately 20.5B n-gram embedding parameters in a large lookup table. Each token touches a small subset of rows, so a deployment may map the table to disk and page in accessed data. Contrast this with actively multiplied expert matrices and with the dense token embeddings in CS336.
+The second decoder layer uses a roughly 20.5B-parameter n-gram table. Each token looks up eight bigram and eight trigram rows. Memory mapping can let the OS page in rows on demand. A resident file mapping may count toward both process RSS and the OS page cache. Process-level reads alone cannot identify PLE traffic.
 
-**Question:** How can a 32.9 GB Q4_K_M file have a smaller live GPU requirement? Count stored bytes, loaded model tensors, CPU allocations, OS page cache and runtime caches separately. The actual figures must come from our A100 measurements.
+For each attention or MoE block, learned gates mix four streams into one input. Each stream gets its own gated share of the output. The toy exercise checks the shape change `(2, 5, 4, 2048) → (2, 5, 2048) → (2, 5, 4, 2048)` with placeholder gates. It runs the block once.
 
-## Topic D: Four gated residual streams
+## Sources checked for M0
 
-Trace how the four streams are combined into a block input, processed, and independently updated. Compare conceptually to the simple x + block(x) residual in CS336. A small tensor-shape exercise is enough; no attempt to rebuild the full gated-residual mechanism is needed.
-
-## Topic E: Parameter accounting
-
-The official model card lists approximately **35B main parameters with ~3B active**, plus **~20B n-gram embeddings and ~2B MTP**. Hugging Face's architecture article describes approximately **3.8B active** under its accounting. Instead of calling these inconsistent, write down exactly which components are included. Also explain why VRAM is determined by tensor storage, quantization, cache/state and runtime placement—not active parameter count alone.
-
-## What the CPU notebook should contain
-
-1. Side-by-side diagrams from source-backed facts.
-2. A reproducible top-k router example and shape annotations.
-3. A parameter-and-memory worksheet with explicit units and counting conventions.
-4. Short self-test questions answered in your own words.
-5. Links to official sources and to the precise Track 3 files used for comparison.
-
-## Primary references
-
-- [Qwen4 model overview](https://huggingface.co/Qwen/Qwen4-35B-A3B).
-- [Hugging Face release / technical explanation](https://huggingface.co/blog/qwen4).
-- [ggml-org GGUF notes](https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF).
-- [CS336 Track 3 code and docs](https://github.com/xqzr2000/Stanford-CS336-Llama-Adaptation).
-
-All architecture-specific numbers should be rechecked against the selected model revision before writing the final notebook.
+- Qwen4 [configuration](https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/c93e56b88723044caa5fb44d752795e41f7a0cc8/config.json) and [model card](https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/c93e56b88723044caa5fb44d752795e41f7a0cc8/README.md), plus the [Hugging Face article](https://huggingface.co/blog/qwen4).
+- Transformers [expert weights and router](https://github.com/huggingface/transformers/blob/0012fdd57534259b2415c32ae0b7430bdf6bc4ea/src/transformers/models/qwen4_moe/modeling_qwen4_moe.py#L660-L741) and [one-based PLE placement](https://github.com/huggingface/transformers/blob/0012fdd57534259b2415c32ae0b7430bdf6bc4ea/src/transformers/models/qwen4_moe/modeling_qwen4_moe.py#L1548-L1553).
+- Track 3 [model](https://github.com/xqzr2000/Stanford-CS336-Llama-Adaptation/blob/69186a4f95a440869909fa10032595bb7fcada05/track3/model.py), [attention cache](https://github.com/xqzr2000/Stanford-CS336-Llama-Adaptation/blob/69186a4f95a440869909fa10032595bb7fcada05/track3/attention.py#L115-L139) and [training configuration](https://github.com/xqzr2000/Stanford-CS336-Llama-Adaptation/blob/69186a4f95a440869909fa10032595bb7fcada05/track3/config.py).
