@@ -2,7 +2,7 @@
 
 **Understanding a modern Mixture-of-Experts LLM through architecture study and focused inference experiments.**
 
-**December 22, 2026 · [M1 passed](results/m1_20261222T062337Z/README.md).** Qwen4 answered the planned question through a pinned CUDA build of `llama.cpp` on a Colab A100-40GB. [Notebook 03 (CPU)](notebooks/03_Qwen4_Inference_CPU.ipynb) opens in CPU-only mode. The next discussion will plan M2, an expert placement comparison.
+**December 22, 2026 · [M1 passed](results/m1_20261222T062337Z/README.md).** Qwen4 answered the planned question through a pinned CUDA build of `llama.cpp` on a Colab A100-40GB. [Notebook 03 (CPU)](notebooks/03_Qwen4_Inference_CPU.ipynb) opens in CPU-only mode. The [M2 placement plan](docs/M2_EXPERIMENT_PLAN.md) is now drafted for Russell's review: a new baseline versus CPU expert weights in the first eight layers. **M2 is not yet executed.**
 
 [Who We Are](agent-handoff/README.md#who-we-are) · [Prompts for each agent](#prompts-for-each-agent) · [Current handoff](agent-handoff/HANDOFF.md)
 
@@ -60,11 +60,11 @@ The GGUF occupied **30.64 GiB on disk**. Device VRAM use went from 6 MiB before 
 | --- | --- | --- |
 | M0 · Architecture (Study 0) | Complete on CPU | Toy routing, expert and cache calculations, four-stream shape checks |
 | M1 · A100 setup | Passed | [Pinned build, Q4_K_M shards, health check and completion](results/m1_20261222T062337Z/README.md) |
-| M2 · Placement (Study 1) | Next to plan | Compare GPU-first and partial CPU expert placement at 4K |
+| M2 · Placement (Study 1) | **Plan prepared; not run** | [A/B protocol: first eight expert layers on CPU](docs/M2_EXPERIMENT_PLAN.md), 4K context, one warmup + measured repeats |
 | M3 · Context (Study 2) | Planned | Compare 4K, 8K and, if feasible, 16K with measured prompt lengths |
 | M4 · Synthesis | Planned | Recheck reproducibility and report limitations |
 
-[Study 3](docs/EXPERIMENTS.md) on MTP speculative decoding remains optional. The earlier Ollama session is separate from the controlled studies.
+[Study 3](docs/EXPERIMENTS.md) on MTP speculative decoding remains optional. The earlier Ollama session is separate from the controlled studies. **The M2 plan does not itself authorize GPU use:** Russell merges the plan first, the Colab agent prepares on CPU, and Russell explicitly approves paid compute.
 
 ## Prompts for each agent
 
@@ -133,7 +133,7 @@ Use the [M1 build and model revisions](results/m1_20261222T062337Z/README.md) as
 - **GPU:** whichever A100 configuration Colab actually allocates; detect VRAM, host RAM, disk, and current CU/hour rather than assuming capacity.
 - **One model quantization:** [ggml-org Q4_K_M GGUF](https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF), listed at approximately **32.9 GB on disk** as of December 20, 2026. Disk bytes do not equal live GPU VRAM; the large PLE table can be read lazily.
 - **Inference engine:** a tested and pinned CUDA-enabled [llama.cpp](https://github.com/ggml-org/llama.cpp) build with Qwen4 support, hosting a local OpenAI-compatible API on 127.0.0.1.
-- **Experimental discipline:** predict first, collect one warmup plus measured repeats, record flags and environment, then explain what the results do and do not prove.
+- **Experimental discipline:** predict first, collect one warmup plus measured repeats, record flags and environment, then explain what the results do and do not prove. The [M2 plan](docs/M2_EXPERIMENT_PLAN.md) freezes one comparison (`--n-cpu-moe 0` versus `8`) and a fixed prompt; changes beyond it require Russell's review.
 
 ## Repository reading guide
 
@@ -144,6 +144,7 @@ Use the [M1 build and model revisions](results/m1_20261222T062337Z/README.md) as
 | [Detailed A100 project plan](docs/PROJECT_PLAN.md) | Objectives, scope, milestones, exit criteria and proposed file structure |
 | [Architecture study](docs/ARCHITECTURE_STUDY.md) | Track 3 comparison and M0 results |
 | [Experiment protocol](docs/EXPERIMENTS.md) | Hypotheses, controlled variables, measurements and failure-handling |
+| [M2 approved-design candidate](docs/M2_EXPERIMENT_PLAN.md) | Detailed A/B expert-placement procedure, exact controls, evidence and stop conditions; **not yet run** |
 | [Learning progress](docs/LEARNING_PROGRESS.md) | Hosting history, M0 and M1 evidence and next tests |
 | [First A100 hosting milestone](docs/FIRST_HOSTING_MILESTONE.md) | Actual hardware evidence, user-reported successful chat, two transcripts, limitations and next steps |
 | [Colab notebooks and working chat demo](notebooks/README.md) | Run instructions, validation status and the two chat examples |

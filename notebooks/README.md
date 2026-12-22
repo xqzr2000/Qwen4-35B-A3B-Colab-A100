@@ -2,11 +2,15 @@
 
 **From a first working chat to a measured experiment: what we built, why we chose each tool, what the evidence shows, and what remains unknown.**
 
-**Status (December 22, 2026):** The December 20 Ollama + Gradio chat worked; M0's CPU architecture exercise is complete; **M1's pinned `llama.cpp` A100 smoke test passed**. The next milestone, M2 expert placement, is **planned, not yet run or approved**. Start with the [M1 original evidence](../results/m1_20261222T062337Z/README.md) or the [current handoff](../agent-handoff/HANDOFF.md).
+**Status (December 22, 2026):** The December 20 Ollama + Gradio chat worked; M0's CPU architecture exercise is complete; **M1's pinned `llama.cpp` A100 smoke test passed**. The next milestone, [M2 expert placement](../docs/M2_EXPERIMENT_PLAN.md), has a **written comparison plan but is not yet executed or authorized for paid compute**. Start with the [M1 original evidence](../results/m1_20261222T062337Z/README.md) or the [current handoff](../agent-handoff/HANDOFF.md).
 
 [Who We Are](../agent-handoff/README.md#who-we-are) · [Project motivation](../why-and-what.md) · [Architecture study](../docs/ARCHITECTURE_STUDY.md) · [Results index](../results/README.md)
 
 > **A walkthrough you can read without renting a GPU.** We initially envisioned a reproducible, run-along Colab tutorial. But this model needs a large download, significant host storage, and an unusually capable GPU for our tested setup. This README instead walks through the **actual learning and engineering journey**. The preserved notebooks and raw artifacts remain available to inspect. The CPU-only architecture exercise is practical to run; the full A100 inference experiment is an optional, paid reproduction with explicit checks—not a casual "Run all" tutorial.
+
+## Next notebook: M2 placement (planned only)
+
+Our [M2 experiment plan](../docs/M2_EXPERIMENT_PLAN.md) asks for a new **notebook 04** to be prepared **on CPU first** by the Colab agent after Russell merges the plan. It will compare `--n-cpu-moe 0` with `--n-cpu-moe 8` using the same pinned GGUF/build, one A100 allocation, one warmup plus at least three measured requests per profile, and saved memory/placement evidence. **There is no notebook 04 or M2 measurement yet.** Russell must separately authorize the paid A100 run. Historical notebooks 00–03 remain unchanged.
 
 ## Choose your reading path
 
