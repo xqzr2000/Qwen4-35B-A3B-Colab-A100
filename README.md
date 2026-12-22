@@ -151,6 +151,7 @@ Use the [M1 build and model revisions](results/m1_20261222T062337Z/README.md) as
 | [Reproducible Ollama + Gradio Colab](notebooks/01_Qwen4_Ollama_Gradio_Reproducible.ipynb) | Cleaned notebook with safer sharing defaults and a live completion check; **not yet rerun** |
 | [CPU architecture walkthrough](notebooks/02_Qwen4_Architecture_Walkthrough_CPU.ipynb) | Executed M0 notebook with five figures and worked examples |
 | [A100 inference notebook](notebooks/03_Qwen4_A100_Inference.ipynb) | CPU checks by default, with an opt-in repeat of the M1 setup |
+| [Experiment results](results/README.md) | Run index, folder names and how to read the evidence |
 | [M1 run record](results/m1_20261222T062337Z/README.md) | Original export, full response, resource snapshots and discrepancies |
 | [Archived L4 plan v1](docs/archive/qwen4_35b_a3b_on_colab_l4_deployment_github_plan.md) / [v2](docs/archive/qwen4_35b_a3b_on_colab_l4_deployment_github_plan_v2.md) | Superseded December 6 plans, retained in `docs/archive/` as project history |
 
