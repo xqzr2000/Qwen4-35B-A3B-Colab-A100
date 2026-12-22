@@ -1,0 +1,2 @@
+telemetry.csv -text whitespace=cr-at-eol
+llama_help.txt -text whitespace=-blank-at-eol

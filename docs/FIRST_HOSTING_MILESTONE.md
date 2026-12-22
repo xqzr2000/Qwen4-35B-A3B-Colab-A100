@@ -103,4 +103,4 @@ The notebook's model-pull cell output is truncated terminal control/progress tex
 - [Experiment protocol](EXPERIMENTS.md): planned separate Q4_K_M `llama.cpp` placement and context experiments.
 - [Learning progress](LEARNING_PROGRESS.md): our dated milestone record.
 
-**Follow-up on December 22, 2026.** The [M0 CPU walkthrough](../notebooks/02_Qwen4_Architecture_Walkthrough_CPU.ipynb) is complete. The controlled A100 work begins with a separate pinned `llama.cpp` setup.
+**Follow-up on December 22, 2026.** The [M0 CPU walkthrough](../notebooks/02_Qwen4_Architecture_Walkthrough_CPU.ipynb) is complete. The separate [M1 `llama.cpp` smoke test](../results/m1_20261222T062337Z/README.md) also passed.

@@ -2,7 +2,7 @@
 
 **Understanding a modern Mixture-of-Experts LLM through architecture study and focused inference experiments.**
 
-**December 22, 2026 · [M0 CPU walkthrough](notebooks/02_Qwen4_Architecture_Walkthrough_CPU.ipynb) complete.** Russell also demonstrated interactive chat on an A100. The next milestone is a verified local generation with a pinned `llama.cpp` build and GGUF revision.
+**December 22, 2026 · [M1 passed](results/m1_20261222T062337Z/README.md).** Qwen4 answered the planned question through a pinned CUDA build of `llama.cpp` on a Colab A100-40GB. [Notebook 03](notebooks/03_Qwen4_A100_Inference.ipynb) opens in CPU-only mode. The next discussion will plan M2, an expert placement comparison.
 
 [Who We Are](agent-handoff/README.md#who-we-are) · [Prompts for each agent](#prompts-for-each-agent) · [Current handoff](agent-handoff/HANDOFF.md)
 
@@ -42,17 +42,25 @@ The official [Qwen4 model card](https://huggingface.co/Qwen/Qwen4-35B-A3B) and [
 
 In the [executed notebook](notebooks/02_Qwen4_Architecture_Walkthrough_CPU.ipynb), five mock tokens each selected two experts. Together they used six of the eight available experts. Each token used **2,048 of 8,192 expert weights**. The other weights stayed available for later tokens.
 
-The Qwen4 worksheet applies the same distinction to the published model dimensions. Across 40 layers, eight selected experts and one shared expert per layer account for **1.13B active expert weights out of 32.34B stored**. These figures cover expert matrices only. We have yet to measure how much memory the full model uses on an A100.
+The Qwen4 worksheet applies the same distinction to the published model dimensions. Across 40 layers, eight selected experts and one shared expert per layer account for **1.13B active expert weights out of 32.34B stored**. These figures cover expert matrices only. The M1 run below gives us device-wide readings for one configuration.
 
 Russell ran the original on Colab CPU with help from the Colab agent. Codex checked the sources and reran the revised notebook on CPU. See the [run notes](docs/LEARNING_PROGRESS.md) and [architecture comparison](docs/ARCHITECTURE_STUDY.md).
+
+## M1 · What happened on the A100
+
+Russell and the Colab agent loaded the three Q4_K_M shards on local SSD. The server could not bind port 8080, so they used `127.0.0.1:8081`. The health check returned HTTP 200 after 9.01 seconds. A separate chat request returned a two-sentence answer in 1.32 seconds. The server exited cleanly.
+
+The GGUF occupied **30.64 GiB on disk**. Device VRAM use went from 6 MiB before launch to **20,696 MiB after readiness**, then 20,726 MiB after the answer and 6 MiB after shutdown. The samples show why file size alone cannot predict GPU usage. They cannot tell us which experts or pages were resident, or how high memory use rose between samples.
+
+[Read the prompt, answer, telemetry and evidence review](results/m1_20261222T062337Z/README.md). Russell accepted the original notebook and accompanying run files together. The response was a smoke test. Repeated speed and memory comparisons remain open.
 
 ## Study progress
 
 | Milestone | Status | Evidence |
 | --- | --- | --- |
 | M0 · Architecture (Study 0) | Complete on CPU | Toy routing, expert and cache calculations, four-stream shape checks |
-| M1 · A100 setup | Next | Require a health check, live generation, pinned versions and allocation logs |
-| M2 · Placement (Study 1) | Planned | Compare GPU-first and partial CPU expert placement at 4K |
+| M1 · A100 setup | Passed | [Pinned build, Q4_K_M shards, health check and completion](results/m1_20261222T062337Z/README.md) |
+| M2 · Placement (Study 1) | Next to plan | Compare GPU-first and partial CPU expert placement at 4K |
 | M3 · Context (Study 2) | Planned | Compare 4K, 8K and, if feasible, 16K with measured prompt lengths |
 | M4 · Synthesis | Planned | Recheck reproducibility and report limitations |
 
@@ -118,10 +126,9 @@ Update the notebook record, learning log, handoff and relevant status pages.
 Open a separate results PR for my review and leave it unmerged.
 ```
 
-## Hardware and method — planned architecture experiments
+## Hardware and method for the next studies
 
-**Note:** The first successful hosting run used **Ollama**, not `llama.cpp`. The hardware/method below remains our protocol for future controlled studies.
-
+Use the [M1 build and model revisions](results/m1_20261222T062337Z/README.md) as the starting point. The earlier Ollama chat and the single M1 request serve different purposes. M2 needs its own repeated baseline.
 
 - **GPU:** whichever A100 configuration Colab actually allocates; detect VRAM, host RAM, disk, and current CU/hour rather than assuming capacity.
 - **One model quantization:** [ggml-org Q4_K_M GGUF](https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF), listed at approximately **32.9 GB on disk** as of December 20, 2026. Disk bytes do not equal live GPU VRAM; the large PLE table can be read lazily.
@@ -137,17 +144,19 @@ Open a separate results PR for my review and leave it unmerged.
 | [Detailed A100 project plan](docs/PROJECT_PLAN.md) | Objectives, scope, milestones, exit criteria and proposed file structure |
 | [Architecture study](docs/ARCHITECTURE_STUDY.md) | Track 3 comparison and M0 results |
 | [Experiment protocol](docs/EXPERIMENTS.md) | Hypotheses, controlled variables, measurements and failure-handling |
-| [Learning progress](docs/LEARNING_PROGRESS.md) | Hosting history, CPU run provenance and next tests |
+| [Learning progress](docs/LEARNING_PROGRESS.md) | Hosting history, M0 and M1 evidence and next tests |
 | [First A100 hosting milestone](docs/FIRST_HOSTING_MILESTONE.md) | Actual hardware evidence, user-reported successful chat, two transcripts, limitations and next steps |
 | [Colab notebooks and working chat demo](notebooks/README.md) | Run instructions, validation status and the two chat examples |
 | [Original Ollama + Gradio Colab](notebooks/00_Qwen4_Ollama_Gradio_Original.ipynb) | Unmodified seven-cell first-run record, including observed output and shutdown |
 | [Reproducible Ollama + Gradio Colab](notebooks/01_Qwen4_Ollama_Gradio_Reproducible.ipynb) | Cleaned notebook with safer sharing defaults and a live completion check; **not yet rerun** |
 | [CPU architecture walkthrough](notebooks/02_Qwen4_Architecture_Walkthrough_CPU.ipynb) | Executed M0 notebook with five figures and worked examples |
+| [A100 inference notebook](notebooks/03_Qwen4_A100_Inference.ipynb) | CPU checks by default, with an opt-in repeat of the M1 setup |
+| [M1 run record](results/m1_20261222T062337Z/README.md) | Original export, full response, resource snapshots and discrepancies |
 | [Archived L4 plan v1](docs/archive/qwen4_35b_a3b_on_colab_l4_deployment_github_plan.md) / [v2](docs/archive/qwen4_35b_a3b_on_colab_l4_deployment_github_plan_v2.md) | Superseded December 6 plans, retained in `docs/archive/` as project history |
 
 ## Remaining research goals
 
-1. Verify Q4_K_M on the allocated A100 and account for disk, RAM, VRAM and caches.
+1. Measure the effect of expert placement while tracking disk, RAM, VRAM and caches separately.
 2. Run the placement and context comparisons. Preserve failed attempts and negative results.
 3. Publish reproducible observations and explain how they compare with the CPU predictions.
 

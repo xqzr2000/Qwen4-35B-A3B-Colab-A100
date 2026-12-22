@@ -12,10 +12,10 @@ Keep standing guidance here and experiment-specific details in `agent-handoff/HA
 
 ## Before handing work to the Colab agent
 
-- **Check the gate.** An M1 plan PR is not a merged plan. Russell reviews and merges it first. The Colab agent must verify the plan is on `main`, identify its exact commit SHA, and read `AGENTS.md` and `agent-handoff/HANDOFF.md` at that same commit. If not merged or contradictory, stop and report the mismatch.
-- **Respect the milestone.** For M1, do a CPU-first preparation and one verified local `llama.cpp` Q4_K_M completion on the allocated A100; **do not** launch M2 offload comparisons, M3 context experiments, alternate quantizations or public Gradio tunnels. The current handoff gives M1's question, prediction, steps, acceptance checks and stop conditions.
-- **Ask before spending.** Hardware checks, model downloads and GPU runtime use require Russell's go-ahead; inspect actual hardware, disk and CU rate first. Never silently retry expensive operations or replace the agreed model or engine.
-- **Preserve provenance.** Return one executed `.ipynb` with source/commit/revision identifiers, commands, run operator, timings when available, resource checks, server logs, actual response or error, exit status and limits of the evidence. Do not publish credentials or temporary public links. Codex takes the executed notebook into a separate **results PR**; the Colab agent does not mark M1 complete in documentation.
+- Verify the plan for the current experiment has merged into `main`. Read `AGENTS.md` and `agent-handoff/HANDOFF.md` at that same revision and record its SHA in the notebook. Pause if the merged plan is missing or contradictory.
+- Prepare on CPU first. Get Russell’s go-ahead for GPU allocation, hardware checks and model downloads. Check actual hardware, free resources and CU rate before large downloads. Avoid silent retries or substitutions.
+- Run only the approved configuration or comparison. Keep the server on loopback. Record actual settings at launch, including any port change. Preserve failed attempts and reap the server even on errors.
+- Include build identity, server logs, requests, final responses, telemetry with units and shutdown status in the executed notebook. Check that saved outputs are self-contained and safe to share. Report any gaps to Russell for review.
 
 ## Evidence and publication
 

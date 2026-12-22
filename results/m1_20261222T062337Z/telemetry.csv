@@ -1,0 +1,9 @@
+timestamp_utc,phase,gpu_name,vram_total_mib,vram_used_mib,vram_free_mib,gpu_util_pct,server_rss_mb,ram_total_gb,ram_available_gb,page_cache_gb,disk_free_gb,notes
+2026-12-22T06:24:00.569339+00:00,stage_a_cpu_dry_run,NVIDIA A100-SXM4-40GB,40960.0,6.0,40437.0,0.0,,83.47,81.16,2.51,252.95,CPU-only validation check; no model loaded
+2026-12-22T06:24:01.060140+00:00,stage_b_preflight,NVIDIA A100-SXM4-40GB,40960.0,6.0,40437.0,0.0,,83.47,81.15,2.52,252.94,A100-40GB
+2026-12-22T06:41:03.539530+00:00,stage_b_post_download,NVIDIA A100-SXM4-40GB,40960.0,6.0,40437.0,0.0,,83.47,79.92,67.18,218.76,
+2026-12-22T06:41:03.583475+00:00,stage_b_pre_server_load,NVIDIA A100-SXM4-40GB,40960.0,6.0,40437.0,0.0,,83.47,79.92,67.18,218.76,
+2026-12-22T06:53:59.702280+00:00,stage_b_pre_server_load,NVIDIA A100-SXM4-40GB,40960.0,6.0,40437.0,0.0,,83.47,79.85,67.19,218.76,
+2026-12-22T06:54:08.743169+00:00,stage_b_post_server_load,NVIDIA A100-SXM4-40GB,40960.0,20696.0,19746.0,0.0,1131.79,83.47,79.33,67.22,218.76,load_s=9.01
+2026-12-22T06:54:10.104849+00:00,stage_b_post_completion,NVIDIA A100-SXM4-40GB,40960.0,20726.0,19716.0,89.0,1622.67,83.47,78.98,67.24,218.76,"http=200,req_s=1.32"
+2026-12-22T06:54:23.748819+00:00,stage_b_post_shutdown,NVIDIA A100-SXM4-40GB,40960.0,6.0,40437.0,100.0,,83.47,79.84,67.2,218.76,

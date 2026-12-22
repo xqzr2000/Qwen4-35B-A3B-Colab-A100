@@ -1,0 +1,101 @@
+{
+  "run_id": "m1_20261222T062337Z",
+  "created_utc": "2026-12-22T06:24:00.521652+00:00",
+  "stage_a_executed": true,
+  "stage_b_executed": true,
+  "operator": "Russell (Colab operator) + AI agent (Stage A prep)",
+  "cu_per_hour": 9.59,
+  "plan_repo": "https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100",
+  "plan_main_sha": "f3a8143503ac106df00d480e97e779b86b24672b",
+  "llama_cpp": {
+    "repo_url": "https://github.com/ggml-org/llama.cpp.git",
+    "tag": "v1.2.0",
+    "commit_sha": "7b923e60af99239b876f33c192b736623ab573cf",
+    "qwen4_pr": 33626,
+    "qwen4_pr_merge_sha": "74e7f44650e264c311e777cd894e24f9847dc050"
+  },
+  "model": {
+    "hf_repo_id": "ggml-org/Qwen4-35B-A3B-GGUF",
+    "hf_revision": "3491e7cd686ae33d406931faf76db98fc6cb9c06",
+    "quant": "Q4_K_M",
+    "ple_note": "Bundled in GGUF shards at IQ4_NL; lazy-loaded from disk under --lazy-mode auto (verified via repo README.md).",
+    "shards": [
+      {
+        "filename": "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+        "size_bytes": 10948032,
+        "sha256": "3541f3a49fa532033534566924d059f408365636fb0bb7e43743e3a1868e972c"
+      },
+      {
+        "filename": "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf",
+        "size_bytes": 27989660224,
+        "sha256": "5adee87dac6970b651dae0221d822f8ffbe99f3dbd49b9f654c750ae091a0634"
+      },
+      {
+        "filename": "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf",
+        "size_bytes": 4897230240,
+        "sha256": "70d8ede707bb6c36bdd91c3d728b76378e61a991177cdcc7b65bee70dde5f5e7"
+      }
+    ],
+    "total_bytes": 32897838496,
+    "local_model_dir": "/content/models/qwen4-35b-a3b-q4_k_m"
+  },
+  "server_config": {
+    "host": "127.0.0.1",
+    "port": 8080,
+    "ctx_size": 4096,
+    "n_parallel": 1,
+    "load_mode": "mmap",
+    "lazy_mode": "auto",
+    "n_gpu_layers": "auto",
+    "reasoning_mode": "off",
+    "max_tokens": 128,
+    "temperature": 0.0,
+    "seed": 42
+  },
+  "drive_mounted": true,
+  "run_dir": "/content/drive/MyDrive/qwen4_runs/m1_20261222T062337Z",
+  "environment_stage_a": {
+    "timestamp_utc": "2026-12-22T06:23:42.212770+00:00",
+    "in_colab": true,
+    "python": "3.13.18 (main, Oct 26 2026, 15:28:15) [GCC 13.3.0]",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "cpu_count": 12,
+    "torch_version": "2.14.1+cu130",
+    "cuda_available": true,
+    "cuda_device_count": 1,
+    "cuda_runtime": "13.0",
+    "requests_version": "2.34.2",
+    "huggingface_hub_version": "1.33.0",
+    "cwd_disk_total_gb": 253.06,
+    "cwd_disk_free_gb": 252.95
+  },
+  "stage_b_preflight": {
+    "gpu_info": {
+      "gpu_name": "NVIDIA A100-SXM4-40GB",
+      "vram_total_mib": 40960.0,
+      "vram_used_mib": 6.0,
+      "vram_free_mib": 40437.0,
+      "gpu_util_pct": 0.0
+    },
+    "tier": "A100-40GB",
+    "ssd_free_gb": 252.94,
+    "cu_per_hour": null,
+    "preflight_utc": "2026-12-22T06:24:01.031358+00:00"
+  },
+  "m1_smoke_result": {
+    "http_status": 200,
+    "load_seconds": 9.01,
+    "request_seconds": 1.32,
+    "usage": {
+      "completion_tokens": 81,
+      "prompt_tokens": 50,
+      "total_tokens": 131,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "assistant_content": "A sparse MoE model must store all experts in memory because any expert could be selected for any token during inference, so the full parameter set must be loaded even though only a subset is activated per token. This means the model's memory footprint scales with total parameters rather than active parameters, which is why techniques like expert offloading or model parallelism are often needed to distribute the storage burden across devices.",
+    "transcript_jsonl": "/content/drive/MyDrive/qwen4_runs/m1_20261222T062337Z/transcripts/m1_transcripts.jsonl",
+    "transcript_md": "/content/drive/MyDrive/qwen4_runs/m1_20261222T062337Z/transcripts/m1_smoke_test.md"
+  }
+}

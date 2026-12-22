@@ -2,7 +2,7 @@
 
 **Working demos, reproducible notebooks, and hands-on progress toward our Qwen4 architecture study.**
 
-**M0 complete.** Start with [notebook 02](02_Qwen4_Architecture_Walkthrough_CPU.ipynb) to explore routing on CPU. The first two notebooks cover Russell's A100 chat demo and its follow-up.
+**M1 passed.** [Read the original A100 results](../results/m1_20261222T062337Z/README.md) or use [notebook 03](03_Qwen4_A100_Inference.ipynb) for a CPU-only check of the setup. Notebook 02 explains the architecture. The first two notebooks cover Russell’s earlier Ollama chat demo.
 
 [Who We Are](../agent-handoff/README.md#who-we-are)
 
@@ -13,6 +13,13 @@
 | [00 · Original Ollama + Gradio run](00_Qwen4_Ollama_Gradio_Original.ipynb) | Preserved first seven-cell Colab notebook: hardware check, Ollama setup, model load, OpenAI-compatible chat interface and Gradio launch. Includes original execution outputs. | **Executed**; successful interactive chats reported by Russell, with transcripts reproduced below. |
 | [01 · Cleaned reproducible edition](01_Qwen4_Ollama_Gradio_Reproducible.ipynb) | Better documentation, hardware/disk diagnostics, version checks, local inference smoke test, and public-link sharing **off by default**. | **Not yet rerun on A100**. Treat as an improved implementation to verify, not additional experimental evidence. |
 | [02 · Architecture walkthrough](02_Qwen4_Architecture_Walkthrough_CPU.ipynb) | CPU-only top-2 router, expert and cache worksheets, hybrid attention and four residual streams. | Russell ran the original with the Colab agent. Codex reran the corrected edition on CPU. All five code cells passed. |
+| [03 · Qwen4 A100 inference](03_Qwen4_A100_Inference.ipynb) | Pinned `llama.cpp` and Q4_K_M smoke test. | Russell ran the original on Colab A100. Codex executed the corrected edition on CPU and tested simulated server responses. The revised GPU path is untested on hardware. |
+
+## Inspect M1 or prepare a repeat
+
+[The archived export and supporting files](../results/m1_20261222T062337Z/README.md) preserve the answer, launch command, telemetry and initial bind error. The export uses a fixed run ID and enables GPU work, so it is stored as JSON for inspection.
+
+**Run all** in notebook 03 defaults to offline configuration checks. For an approved GPU repeat, inspect the A100 preflight before confirming the build and 32.90 GB download. Keep the API on loopback. Save the notebook with its outputs and release the paid runtime after saving the evidence.
 
 ## Run the architecture walkthrough
 
@@ -113,6 +120,6 @@ These are **the actual example prompts and responses Russell supplied**. We keep
 
 **Not established:** Measured throughput, peak GPU VRAM or CPU offloading, long-context scaling, quality benchmarks, native tool-calling capability, public production reliability, or an architectural ablation of Qwen4 MoE/hybrid attention. The Dickens example is recorded as model output; we did not independently verify every literary detail.
 
-The next controlled step is [M1](../docs/PROJECT_PLAN.md), a pinned `llama.cpp` setup with a live completion. Notebook 01 still needs a separate A100 retest.
+The [M1 smoke test](../results/m1_20261222T062337Z/README.md) used a separate engine and GGUF. Notebook 01 still needs a separate A100 retest.
 
 For environment evidence, full limitations and provenance, see our [first A100 hosting milestone report](../docs/FIRST_HOSTING_MILESTONE.md). For the larger learning narrative, return to the [repository README](../README.md).
