@@ -2,15 +2,17 @@
 
 **From a first working chat to a measured experiment: what we built, why we chose each tool, what the evidence shows, and what remains unknown.**
 
-**Status (December 22, 2026):** The December 20 Ollama + Gradio chat worked; M0's CPU architecture exercise is complete; **M1's pinned `llama.cpp` A100 smoke test passed**. The next milestone, [M2 expert placement](../docs/M2_EXPERIMENT_PLAN.md), has a **written comparison plan but is not yet executed or authorized for paid compute**. Start with the [M1 original evidence](../results/m1_20261222T062337Z/README.md) or the [current handoff](../agent-handoff/HANDOFF.md).
+**December 22, 2026.** M0 covered toy routing on CPU. M1 verified local inference on A100. In [M2](../results/m2_20261222T194723Z_731d00/README.md) we measured the memory and speed trade-off for two requested expert placements. Exact tensor placement remains open.
 
 [Who We Are](../agent-handoff/README.md#who-we-are) · [Project motivation](../why-and-what.md) · [Architecture study](../docs/ARCHITECTURE_STUDY.md) · [Results index](../results/README.md)
 
 > **A walkthrough you can read without renting a GPU.** We initially envisioned a reproducible, run-along Colab tutorial. But this model needs a large download, significant host storage, and an unusually capable GPU for our tested setup. This README instead walks through the **actual learning and engineering journey**. The preserved notebooks and raw artifacts remain available to inspect. The CPU-only architecture exercise is practical to run; the full A100 inference experiment is an optional, paid reproduction with explicit checks—not a casual "Run all" tutorial.
 
-## Next notebook: M2 placement (planned only)
+## Notebook 04 · Reading the M2 comparison
 
-Our [M2 experiment plan](../docs/M2_EXPERIMENT_PLAN.md) asks for a new **notebook 04** to be prepared **on CPU first** by the Colab agent after Russell merges the plan. It will compare `--n-cpu-moe 0` with `--n-cpu-moe 8` using the same pinned GGUF/build, one A100 allocation, one warmup plus at least three measured requests per profile, and saved memory/placement evidence. **There is no notebook 04 or M2 measurement yet.** Russell must separately authorize the paid A100 run. Historical notebooks 00–03 remain unchanged.
+Start with the [CPU export](04_Qwen4_M2_Expert_Placement_CPU.ipynb) for offline checks. Both A and B are profiles in the [A100 export](04_Qwen4_M2_Expert_Placement_A100.ipynb). **View the A100 outputs only.** Its opening status text is stale and `RUN_STAGE_B_GPU = True`. Running all cells can start a large download and paid work. Automatic runtime release is off.
+
+Read the [M2 report](../results/m2_20261222T194723Z_731d00/README.md) alongside the [telemetry](../results/m2_20261222T194723Z_731d00/telemetry/telemetry.csv). Look at the `phase` column. Both profiles reached their highest resident host memory while loading, then the ordering reversed during measured requests. The [original plan](../docs/M2_EXPERIMENT_PLAN.md) explains why the two server commands differ by only one value.
 
 ## Choose your reading path
 
@@ -33,7 +35,8 @@ The original problem was **fitting a large model on an L4 with 24 GB of VRAM**. 
 | **December 20 — first chat** | Russell ran **Ollama + Gradio** on A100-40GB and supplied two successful conversation transcripts. | The end-to-end interface worked and felt responsive; this was **qualitative**, not a speed benchmark. [Evidence](../docs/FIRST_HOSTING_MILESTONE.md). |
 | **December 22 — M0** | Russell and the Colab agent ran a CPU toy router; Codex checked and reran a corrected version. | Top-k routing changes work *per token*, but the entire expert set must remain accessible. [Notebook 02](02_Qwen4_Architecture_Walkthrough_CPU.ipynb). |
 | **December 22 — M1** | Ran pinned CUDA `llama.cpp`, a Q4_K_M GGUF and a single successful local API completion on A100-40GB. | We now have a **working, instrumented starting configuration**, not yet a repeated placement/speed comparison. [Run report](../results/m1_20261222T062337Z/README.md). |
-| **Next — M2/M3** | Proposed expert-placement comparison followed by context-length tests. | Still hypotheses: there are **no M2/M3 results** yet. [Experiment protocol](../docs/EXPERIMENTS.md). |
+| **December 22 — M2** | Compared two settings on one A100. | [Lower sampled VRAM and slower decode](../results/m2_20261222T194723Z_731d00/README.md) with eight layers requested on CPU. Exact placement remains unverified. |
+| **Next — M3** | Context-length study proposed. | [Design outline](../docs/EXPERIMENTS.md) pending a separate plan. |
 
 ### What a reader needs (and what they do not)
 
@@ -159,7 +162,7 @@ Read [Who We Are](../agent-handoff/README.md#who-we-are) for contribution credit
 2. **Run notebook 02 on CPU** to experiment with top-k routing and verify the worksheets yourself.
 3. **Run notebook 03's CPU checks** to understand setup checks; they do not load Qwen4.
 4. **For a paid A100 repeat only:** use the CPU-default notebook and an approved plan, check the current environment and model/build revisions, budget for the ~33 GB model download plus headroom, and capture actual versions, commands and logs. Do **not** use the original A100 export's "Run all" button.
-5. **For M2:** wait for an approved placement plan. Its purpose is to compare a fresh baseline with one explicit CPU-expert-offload condition, with repeated timings and memory evidence. There are no M2 data to show yet.
+5. **For M2**, compare the [saved responses](../results/m2_20261222T194723Z_731d00/transcripts/m2_transcripts.md) with the [review](../results/m2_20261222T194723Z_731d00/README.md). The A100 notebook has GPU work enabled.
 
 **About the diagrams:** both SVGs contain self-contained, script-free animation. Some Markdown viewers (including certain GitHub rendering paths) may show only a static frame. The static frame, captions and alt text convey the lesson without motion. Neither animation is instrumented telemetry.
 
@@ -174,6 +177,8 @@ Read [Who We Are](../agent-handoff/README.md#who-we-are) for contribution credit
 | [02 · Architecture walkthrough](02_Qwen4_Architecture_Walkthrough_CPU.ipynb) | CPU-only top-2 router, expert and cache worksheets, hybrid attention and four residual streams. | Russell ran the original with the Colab agent. Codex reran the corrected edition on CPU. All five code cells passed. |
 | [03 · Qwen4 inference (CPU)](03_Qwen4_Inference_CPU.ipynb) | Run CPU checks by default or prepare an A100 repeat. | Codex ran the CPU checks and tested simulated server responses. The revised GPU path is untested on hardware. |
 | [03 · Qwen4 inference (A100)](03_Qwen4_Inference_A100.ipynb) | **View saved outputs only.** | Russell ran M1 with the Colab agent on an A100-40GB. See the [run report](../results/m1_20261222T062337Z/README.md) for the full evidence. |
+| [04 · M2 preparation (CPU)](04_Qwen4_M2_Expert_Placement_CPU.ipynb) | Offline command, serialization and summary checks. | Nine executed code cells. Paid work disabled. |
+| [04 · M2 comparison (A100)](04_Qwen4_M2_Expert_Placement_A100.ipynb) | **View saved outputs only.** | Both profiles generated. See the [report](../results/m2_20261222T194723Z_731d00/README.md) and companion files. |
 
 ## Inspect M1 or prepare a repeat
 

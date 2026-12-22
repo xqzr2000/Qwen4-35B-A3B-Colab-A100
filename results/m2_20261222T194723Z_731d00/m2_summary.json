@@ -1,0 +1,30 @@
+{
+  "A": {
+    "condition": "A",
+    "measured_ok_count": 3,
+    "median_decode_tps": 106.74,
+    "median_prefill_tps": 474.83,
+    "median_wall_seconds": 2.57,
+    "highest_sampled_gpu_vram_mib": 20726.0,
+    "highest_sampled_process_rss_mib": 20806.33,
+    "lowest_sampled_host_mem_avail_gib": 78.93
+  },
+  "B": {
+    "condition": "B",
+    "measured_ok_count": 3,
+    "median_decode_tps": 72.27,
+    "median_prefill_tps": 129.15,
+    "median_wall_seconds": 3.69,
+    "highest_sampled_gpu_vram_mib": 17372.0,
+    "highest_sampled_process_rss_mib": 17350.26,
+    "lowest_sampled_host_mem_avail_gib": 78.89
+  },
+  "B_minus_A": {
+    "median_decode_tps": -34.47,
+    "median_prefill_tps": -345.68,
+    "median_wall_seconds": 1.12,
+    "highest_sampled_gpu_vram_mib": -3354.0,
+    "highest_sampled_process_rss_mib": -3456.07,
+    "lowest_sampled_host_mem_avail_gib": -0.04
+  }
+}
