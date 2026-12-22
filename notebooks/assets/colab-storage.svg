@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="365" viewBox="0 0 960 365" role="img" aria-labelledby="store-title store-desc">
+  <title id="store-title">Colab data lifecycle: local model files, persistent results</title>
+  <desc id="store-desc">Large Q4_K_M weights download from Hugging Face into temporary Colab local disk, then are read by the A100 inference process. Smaller logs and telemetry are copied to Google Drive for persistence. The moving indicators represent conceptual flow, not benchmarked speeds.</desc>
+  <rect width="960" height="365" rx="18" fill="#0f172a"/>
+  <text x="35" y="43" fill="#f8fafc" font-family="Arial,sans-serif" font-size="23" font-weight="700">Where the bytes go</text>
+  <text x="35" y="65" fill="#b8c8de" font-family="Arial,sans-serif" font-size="14">Keep large model I/O local; persist comparatively small experiment evidence.</text>
+  <g font-family="Arial,sans-serif">
+    <rect x="34" y="112" width="232" height="100" rx="13" fill="#23314c" stroke="#647c9f"/>
+    <text x="52" y="141" fill="#f8fafc" font-size="19" font-weight="700">Hugging Face</text>
+    <text x="52" y="165" fill="#cbd5e1" font-size="14">Q4_K_M model shards</text>
+    <text x="52" y="186" fill="#b8c8de" font-size="13">32.90 GB download</text>
+    <rect x="362" y="112" width="233" height="100" rx="13" fill="#184e58" stroke="#56c5bb"/>
+    <text x="381" y="141" fill="#f8fafc" font-size="19" font-weight="700">Colab VM disk</text>
+    <text x="381" y="165" fill="#dbf7f5" font-size="14">Local, ephemeral storage</text>
+    <text x="381" y="186" fill="#b5d9d7" font-size="13">mmap + lazy access</text>
+    <rect x="693" y="112" width="233" height="100" rx="13" fill="#23314c" stroke="#647c9f"/>
+    <text x="712" y="141" fill="#f8fafc" font-size="19" font-weight="700">llama.cpp + A100</text>
+    <text x="712" y="165" fill="#cbd5e1" font-size="14">Load and serve inference</text>
+    <text x="712" y="186" fill="#b8c8de" font-size="13">127.0.0.1 API</text>
+    <rect x="362" y="264" width="233" height="72" rx="13" fill="#24345a" stroke="#8db5ff"/>
+    <text x="381" y="291" fill="#f8fafc" font-size="19" font-weight="700">Google Drive</text>
+    <text x="381" y="313" fill="#cbd5e1" font-size="13">Persistent logs + artifacts</text>
+  </g>
+  <path d="M270 162 H354" fill="none" stroke="#56c5bb" stroke-width="4" stroke-linecap="round"/>
+  <path d="M345 155 L356 162 L345 169" fill="none" stroke="#56c5bb" stroke-width="3"/>
+  <circle cx="277" cy="162" r="6" fill="#b0f5e5"><animate attributeName="cx" values="277;347;347" keyTimes="0;0.82;1" dur="3.6s" repeatCount="indefinite"/></circle>
+  <path d="M599 162 H686" fill="none" stroke="#56c5bb" stroke-width="4" stroke-linecap="round"/>
+  <path d="M677 155 L688 162 L677 169" fill="none" stroke="#56c5bb" stroke-width="3"/>
+  <circle cx="608" cy="162" r="6" fill="#b0f5e5"><animate attributeName="cx" values="608;680;680" keyTimes="0;0.82;1" dur="3.6s" repeatCount="indefinite"/></circle>
+  <path d="M810 215 V300 H600" fill="none" stroke="#9fb5fb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 7"/>
+  <path d="M610 294 L598 300 L610 306" fill="none" stroke="#9fb5fb" stroke-width="3"/>
+  <text x="679" y="249" fill="#cbd5e1" font-family="Arial,sans-serif" font-size="13">Small outputs</text>
+  <circle cx="810" cy="230" r="6" fill="#c4d4ff">
+    <animateMotion dur="5s" repeatCount="indefinite" path="M0 0 L0 70 L-210 70" />
+  </circle>
+  <text x="35" y="302" fill="#e1e8f4" font-family="Arial,sans-serif" font-size="14">Why split storage?</text>
+  <text x="35" y="323" fill="#b8c8de" font-family="Arial,sans-serif" font-size="13">Avoid mounted-Drive I/O in</text>
+  <text x="35" y="341" fill="#b8c8de" font-family="Arial,sans-serif" font-size="13">the model's hot path.</text>
+  <text x="35" y="94" fill="#9bc6ed" font-family="Arial,sans-serif" font-size="12">Illustrative data flow, not measured transfer rates.</text>
+</svg>
