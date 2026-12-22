@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="360" viewBox="0 0 960 360" role="img" aria-labelledby="cx-title cx-desc">
+<title id="cx-title">M3 separates context capacity from actual tokens processed</title>
+<desc id="cx-desc">Conceptual panels show A: 4096-token capacity with short prompt; B: 8192-token capacity with the same short prompt; C: 8192-token capacity with a long prompt. Animated strokes highlight first the A-B capacity comparison and then B-C prompt-length comparison. No live memory or timing measurements are shown.</desc>
+<rect width="960" height="360" rx="18" fill="#0f172a"/>
+<g font-family="Arial,sans-serif">
+<text x="30" y="40" font-size="22" font-weight="700" fill="#f8fafc">Capacity is not the same as input length</text>
+<text x="30" y="64" font-size="14" fill="#cbd5e1">Three planned conditions, two questions. Scale is illustrative, not the exact token ratio.</text>
+<g>
+<rect x="30" y="99" width="290" height="191" rx="13" fill="#192740" stroke="#64748b" stroke-width="2">
+<animate attributeName="stroke" values="#2dd4bf;#2dd4bf;#64748b;#64748b;#2dd4bf" keyTimes="0;0.43;0.5;0.93;1" dur="9s" repeatCount="indefinite"/>
+</rect>
+<rect x="335" y="99" width="290" height="191" rx="13" fill="#192740" stroke="#64748b" stroke-width="2">
+<animate attributeName="stroke" values="#2dd4bf;#2dd4bf;#60a5fa;#60a5fa;#2dd4bf" keyTimes="0;0.43;0.5;0.93;1" dur="9s" repeatCount="indefinite"/>
+</rect>
+<rect x="640" y="99" width="290" height="191" rx="13" fill="#192740" stroke="#64748b" stroke-width="2">
+<animate attributeName="stroke" values="#64748b;#64748b;#60a5fa;#60a5fa;#64748b" keyTimes="0;0.43;0.5;0.93;1" dur="9s" repeatCount="indefinite"/>
+</rect>
+</g>
+<g font-size="17" font-weight="700" fill="#f8fafc"><text x="50" y="130">A · 4K, short</text><text x="355" y="130">B · 8K, short</text><text x="660" y="130">C · 8K, long</text></g>
+<g font-size="13" fill="#b8c8de"><text x="50" y="151">Configured window: 4,096</text><text x="355" y="151">Configured window: 8,192</text><text x="660" y="151">Configured window: 8,192</text></g>
+<rect x="50" y="178" width="250" height="36" rx="6" fill="#334155"/><rect x="50" y="178" width="38" height="36" rx="6" fill="#14b8a6"/>
+<rect x="355" y="178" width="250" height="36" rx="6" fill="#334155"/><rect x="355" y="178" width="19" height="36" rx="6" fill="#14b8a6"/>
+<rect x="660" y="178" width="250" height="36" rx="6" fill="#334155"/><rect x="660" y="178" width="180" height="36" rx="6" fill="#14b8a6"/>
+<g font-size="14" fill="#cbd5e1"><text x="50" y="241">Same short prompt S</text><text x="355" y="241">Same short prompt S</text><text x="660" y="241">Long prompt L</text></g>
+<g font-size="12" fill="#a5b4fc"><text x="50" y="267">Baseline</text><text x="355" y="267">Change capacity only</text><text x="660" y="267">Change actual tokens only</text></g>
+<text x="30" y="327" font-size="13" fill="#cbd5e1">A ↔ B isolates configured capacity; B ↔ C changes prompt workload on the same 8K server.</text>
+<text x="30" y="346" font-size="12" fill="#93a4bc">Illustrative animation: not a benchmark and not a visualization of observed cache allocations.</text>
+</g>
+</svg>

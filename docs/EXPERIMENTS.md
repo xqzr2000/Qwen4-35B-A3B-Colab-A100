@@ -1,6 +1,6 @@
 # Focused A100 Inference Experiments
 
-**Study 0 complete on CPU.** M1 verified one live A100 completion. [M2 compared two requested configurations](../results/m2_20261222T194723Z_731d00/README.md). M3 still requires a separate plan.
+**Study 0 complete on CPU.** M1 verified one live A100 completion. [M2 compared two requested configurations](../results/m2_20261222T194723Z_731d00/README.md). [M3 now has a proposed detailed plan](M3_EXPERIMENT_PLAN.md), not measured results. The detailed M3 plan governs where this overview differs.
 
 [Who We Are](../agent-handoff/README.md#who-we-are)
 
@@ -58,17 +58,23 @@ The [merged protocol](M2_EXPERIMENT_PLAN.md) specified zero optional MoE GPU cac
 
 **Interpretation rules:** PLE file accesses and OS page cache are not isolated to the PLE tensor unless instrumented. One GPU-first vs. offload contrast is not a claim about global optimal settings. Hardware-fit may change between 40 GB and 80 GB allocations.
 
-## Study 2 — Context-length behavior (M3)
+## Study 2 — Context capacity and actual input length (M3)
 
-**Question:** How does the complete hybrid model's memory and speed respond to longer prompts?
+**Plan status:** [M3 experiment protocol](M3_EXPERIMENT_PLAN.md) prepared for Russell's review and merge; no Colab run has started. **Do not use the older near-limit 4K/8K/16K outline as an execution procedure.** The detailed plan below is the source of truth for CPU preparation, GPU approval, controls, evidence and interpretation.
 
-**Prediction.** The [M0 worksheet](ARCHITECTURE_STUDY.md) gives 20 KiB of KV per additional token plus a fixed 60 MiB recurrent state. Compare logged cache allocations with this slope and report total VRAM separately. Record any preallocation or rounding.
+| Test | Context flag | Actual prompt | Comparison |
+| --- | ---: | --- | --- |
+| A | 4096 | Saved short S | Baseline |
+| B | 8192 | **Exactly the same S** | A vs B: reserved/configured capacity |
+| C | 8192 | Saved longer L | B vs C: actual token processing |
 
-**Procedure:** Keep model, offload choice, concurrency and sampling fixed. Run fresh server configurations with context budgets of approximately 4096, 8192 and, if resources allow, 16384 tokens. Use near-limit prompt payloads, count actual prompt tokens, leave room for fixed answer length and avoid truncation. Always report measured prompt length, not just the configured limit.
+**Prediction:** [M0's cache worksheet](ARCHITECTURE_STUDY.md#how-does-the-cache-grow) estimates 20 KiB per retained token and a fixed 60 MiB recurrent component under its assumptions. A 4,096-token capacity difference implies **80 MiB more theoretical KV**, but not necessarily 80 MiB more measured VRAM. A larger prompt should increase prefill work, though the server may reserve memory up front.
 
-**Record:** prompt tokens, max context, server allocation metrics, time to first token, prefill tokens/s, decode tokens/s, and whether the run succeeded. Make plots with clearly identified units and hardware metadata.
+**Controls:** the same M2-pinned Q4_K_M weights and CUDA server build; `--n-cpu-moe 0` throughout; only `--ctx-size` changes between **two fresh server starts**. B/C share the 8K server. One application warmup and three measured calls per condition, nonstreaming. Log real prompt lengths/finish reasons and confirm no truncation or unacknowledged prompt reuse. **16K is explicitly excluded** unless Russell later approves a separate design.
 
-**Interpretation rule:** This is not an ablation between full attention and Gated DeltaNet/QSA, because we did not run identically trained dense and hybrid architectures. It teaches what this **whole inference stack** does on the chosen hardware.
+**Record:** effective context/cache allocation at readiness before warmup; phase-separated GPU VRAM, process RSS, MemAvailable and Cached; request wall time, prefill/decode time and real token counts; exact prompts and version hashes; metadata gaps and cleanup. Time to first token is **not** measured by these nonstreaming calls. See [M3's gates and result schema](M3_EXPERIMENT_PLAN.md#3-execution-gates-for-russell-and-the-colab-agent).
+
+**Interpretation:** A/B isolates the requested context-capacity setting for the short prompt; B/C changes input length but occurs sequentially on the same warmed server. Neither is an isolated attention-architecture ablation or evidence of a statistically general effect.
 
 ## Optional Study 3 — MTP speculative decoding
 

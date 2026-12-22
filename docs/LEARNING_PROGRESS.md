@@ -1,6 +1,6 @@
 # Learning Progress — Qwen4 A100 Inference Lab
 
-**M0–M2 complete.** The [M2 comparison](../results/m2_20261222T194723Z_731d00/README.md) covers requested settings. Exact tensor placement remains unverified. [Next discussion · M3 context length](../agent-handoff/HANDOFF.md).
+**M0–M2 complete.** The [M2 comparison](../results/m2_20261222T194723Z_731d00/README.md) covers requested settings; exact tensor placement remains unverified. [M3 is planned](M3_EXPERIMENT_PLAN.md) as two questions—context capacity and actual input length—but **has no measurements yet**. [Current Colab handoff](../agent-handoff/HANDOFF.md).
 
 [Who We Are](../agent-handoff/README.md#who-we-are)
 
@@ -70,6 +70,16 @@ Russell merged [PR #14](https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100/pul
 
 We learned to check whether the saved logs can answer the question before committing to a full run. For M3, that means looking for cache allocations at readiness, recording actual prompt and output lengths, and separating memory samples by phase. A larger window may reserve memory before a longer prompt arrives. The [handoff](../agent-handoff/HANDOFF.md) offers two ways to test that distinction.
 
+## December 22, 2026 (UTC) — M3 design prepared, not executed
+
+**Decision.** After merging [PR #16](https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100/pull/16), Russell asked ChatGPT to prepare the next-stage repository plan and an executable Colab-agent handoff. We selected the **smallest useful three-condition comparison** instead of a broad 16K sweep: A = 4K/short, B = 8K/same short, C = 8K/long.
+
+**Prediction before the run.** M0's component-level estimate suggests **80 MiB additional theoretical KV** for 4,096 more retained tokens. Whether the runtime reserves memory at startup, and how long prompts affect prefill and sampled memory, remain untested. Total GPU VRAM must be measured separately from logs of actual cache allocations.
+
+**Method change after M2.** Save readiness-phase allocation evidence **before warmup**; mark memory samples by loading/ready/warmup/measured/shutdown; count real input/output tokens; verify evidence export before releasing the runtime. We explicitly exclude 16K and new expert-placement settings until another plan is approved.
+
+**Status/roles.** [M3 protocol](M3_EXPERIMENT_PLAN.md) and [handoff](../agent-handoff/HANDOFF.md) are proposed documentation, not proof of a run or permission to spend. Russell reviews and merges the plan PR, and separately approves any GPU allocation. The Colab agent prepares and runs after authorization; Codex reviews saved evidence in a later results PR. **No M3 notebook outputs, hardware metrics or benchmark results exist at this stage.**
+
 ## Study log template
 
 ### Date / experiment
@@ -96,5 +106,5 @@ We learned to check whether the saved logs can answer the question before commit
 
 **First hosting demonstration:** Russell confirms interactive inference succeeded using Ollama + Gradio on A100 and provided two transcripts; the original notebook records setup and interface launch/closure. This is **not** a quantitative verification of speed or memory behavior.
 
-**M0** covers a CPU teaching example and analytical estimates. **M1** verifies one A100 generation. **M2** compares requested placement settings. Exact placement remains unresolved. M3 has no measurements yet.
+**M0** covers a CPU teaching example and analytical estimates. **M1** verifies one A100 generation. **M2** compares requested placement settings; exact placement remains unresolved. **M3 is a proposed plan and has no measurements yet.**
 

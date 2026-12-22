@@ -73,16 +73,16 @@ The largest server RSS readings came during loading. During generation, the serv
 | M0 · Architecture (Study 0) | Complete on CPU | Toy routing, expert and cache calculations, four-stream shape checks |
 | M1 · A100 setup | Passed | [Pinned build, Q4_K_M shards, health check and completion](results/m1_20261222T062337Z/README.md) |
 | M2 · Placement (Study 1) | Complete for the requested settings. Exact placement unverified. | [A100 results and limitations](results/m2_20261222T194723Z_731d00/README.md) · [Plan](docs/M2_EXPERIMENT_PLAN.md) |
-| M3 · Context (Study 2) | [Planning discussion](agent-handoff/HANDOFF.md) | Compare 4K, 8K and, if feasible, 16K with measured prompt lengths |
+| M3 · Context (Study 2) | **Plan prepared; not run** | [Three-condition 4K/S, 8K/S, 8K/L protocol](docs/M3_EXPERIMENT_PLAN.md) · [Colab handoff](agent-handoff/HANDOFF.md) |
 | M4 · Synthesis | Planned | Recheck reproducibility and report limitations |
 
-[Study 3](docs/EXPERIMENTS.md) on MTP speculative decoding remains optional. The [current handoff](agent-handoff/HANDOFF.md) opens the M3 planning discussion with ChatGPT. Further paid work requires Russell’s approval.
+[Study 3](docs/EXPERIMENTS.md) on MTP speculative decoding remains optional. **M3 is planned, not executed:** compare 4K and 8K with the same short prompt, then compare short and long prompts at 8K. We have **not** approved a 16K trial. Russell must review and merge the plan PR before the [Colab handoff](agent-handoff/HANDOFF.md) is active; paid work still needs his separate explicit approval.
 
 ## Prompts for each agent
 
-Russell chooses the research question with ChatGPT, works through the notebook with the Colab agent and reviews two pull requests from Codex. **The first PR records the plan before Colab starts. The second records what happened.** We adopted this workflow after [M0](agent-handoff/README.md#who-did-what-in-m0), when a source review caught a diagram error that the notebook tests missed.
+Russell chooses the research question with ChatGPT, works through the notebook with the Colab agent and reviews separate plan and results pull requests. **The plan PR must merge before Colab starts; the results PR follows an executed notebook and independent evidence review.** Our default convention uses Codex for both PRs, but at Russell's request ChatGPT prepared the [M2 plan](docs/M2_EXPERIMENT_PLAN.md) and [M3 plan](docs/M3_EXPERIMENT_PLAN.md) directly. We adopted this evidence-first workflow after [M0](agent-handoff/README.md#who-did-what-in-m0), when a source review caught a diagram error that the notebook tests missed.
 
-These are reusable prompts for upcoming experiments. [AGENTS.md](AGENTS.md) holds standing guidance. [HANDOFF.md](agent-handoff/HANDOFF.md) carries the current experiment between chats. If an agent cannot open the repository, Russell can supply both files from the same commit.
+These are **reusable prompts for later experiments**, not extra M3 steps. For M3, the plan is already drafted and the operative [Colab-agent prompt is in HANDOFF.md](agent-handoff/HANDOFF.md#copy-this-to-the-colab-agent-after-merging-the-plan-pr); Codex should **not open a duplicate M3 plan PR**. [AGENTS.md](AGENTS.md) holds standing guidance. If an agent cannot open the repository, Russell can supply files from the same merged commit.
 
 ### 1. ChatGPT · Plan in Hosting-Qwen
 
@@ -145,7 +145,7 @@ Use the [M1 build and model revisions](results/m1_20261222T062337Z/README.md) as
 - **GPU:** whichever A100 configuration Colab actually allocates; detect VRAM, host RAM, disk, and current CU/hour rather than assuming capacity.
 - **One model quantization:** [ggml-org Q4_K_M GGUF](https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF), listed at approximately **32.9 GB on disk** as of December 20, 2026. Disk bytes do not equal live GPU VRAM; the large PLE table can be read lazily.
 - **Inference engine:** a tested and pinned CUDA-enabled [llama.cpp](https://github.com/ggml-org/llama.cpp) build with Qwen4 support, hosting a local OpenAI-compatible API on 127.0.0.1.
-- **Experimental discipline:** predict first, collect one warmup plus measured repeats, record flags and environment, then explain what the results do and do not prove. The [M2 plan](docs/M2_EXPERIMENT_PLAN.md) freezes one comparison (`--n-cpu-moe 0` versus `8`) and a fixed prompt; changes beyond it require Russell's review.
+- **Experimental discipline:** predict first, collect one warmup plus measured repeats, record flags and environment, then explain what the results do and do not prove. The completed [M2 plan](docs/M2_EXPERIMENT_PLAN.md) controls the historical placement experiment; the [M3 plan](docs/M3_EXPERIMENT_PLAN.md) specifies new 4K/S, 8K/S, 8K/L measurements, readiness-phase cache evidence, and budget/stop gates.
 
 ## Repository reading guide
 
@@ -157,9 +157,11 @@ Use the [M1 build and model revisions](results/m1_20261222T062337Z/README.md) as
 | [Architecture study](docs/ARCHITECTURE_STUDY.md) | Track 3 comparison and M0 results |
 | [Experiment protocol](docs/EXPERIMENTS.md) | Hypotheses, controlled variables, measurements and failure-handling |
 | [M2 experiment plan](docs/M2_EXPERIMENT_PLAN.md) | Controls, evidence requirements and stop conditions for the [recorded comparison](results/m2_20261222T194723Z_731d00/README.md) |
-| [Learning progress](docs/LEARNING_PROGRESS.md) | Hosting history, M0–M2 evidence and open questions |
+| [M3 experiment plan](docs/M3_EXPERIMENT_PLAN.md) | Proposed 4K/8K context-capacity and short/long input comparison; **no M3 results yet** |
+| [Current Colab-agent handoff](agent-handoff/HANDOFF.md) | Copyable agent prompt and required merge/GPU-approval gates |
+| [Learning progress](docs/LEARNING_PROGRESS.md) | Hosting history, M0–M2 evidence, and the proposed M3 study |
 | [First A100 hosting milestone](docs/FIRST_HOSTING_MILESTONE.md) | Actual hardware evidence, user-reported successful chat, two transcripts, limitations and next steps |
-| [Colab notebooks and working chat demo](notebooks/README.md) | Run instructions, validation status and the two chat examples |
+| [Illustrated Colab learning walkthrough](notebooks/README.md) | Chronological M0–M2 learning journey, SVG explanations, saved outputs and two original chat examples; M3 preview is a plan, not a result |
 | [Original Ollama + Gradio Colab](notebooks/00_Qwen4_Ollama_Gradio_Original.ipynb) | Unmodified seven-cell first-run record, including observed output and shutdown |
 | [Reproducible Ollama + Gradio Colab](notebooks/01_Qwen4_Ollama_Gradio_Reproducible.ipynb) | Cleaned notebook with safer sharing defaults and a live completion check; **not yet rerun** |
 | [CPU architecture walkthrough](notebooks/02_Qwen4_Architecture_Walkthrough_CPU.ipynb) | Executed M0 notebook with five figures and worked examples |
@@ -172,9 +174,9 @@ Use the [M1 build and model revisions](results/m1_20261222T062337Z/README.md) as
 
 ## Remaining research goals
 
-1. Separate the cost of reserving a larger context window from the cost of processing more tokens.
-2. Compare observed cache allocations with the M0 estimates and track total VRAM separately.
-3. Publish reproducible observations and explain how they compare with the CPU predictions.
+1. Run the [M3 A/B capacity comparison and B/C input-length comparison](docs/M3_EXPERIMENT_PLAN.md) only after review, merge and paid-runtime approval.
+2. Compare observed **startup cache allocations** with the M0 20 KiB/token estimate while tracking total device VRAM and host RSS separately.
+3. Publish reproducible raw evidence before drawing conclusions about the hybrid model's context behavior; keep 16K out of scope unless a new plan is approved.
 
 ## Sources and credits
 
