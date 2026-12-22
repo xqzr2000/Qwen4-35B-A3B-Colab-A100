@@ -1,6 +1,6 @@
 # Learning Progress — Qwen4 A100 Inference Lab
 
-**M0 complete on CPU.** The first chat and the architecture walkthrough answer separate questions. Controlled A100 measurements remain open.
+**M0 and M1 complete.** The next discussion concerns M2, a controlled comparison of expert placement.
 
 [Who We Are](../agent-handoff/README.md#who-we-are)
 
@@ -38,6 +38,16 @@
 
 **Limits and next step.** We did not load Qwen4 or trace its routing in M0. M1 requires a pinned GGUF and `llama.cpp` build, hardware logs, a health check and a real completion. Placement and context comparisons follow in M2 and M3.
 
+## December 22, 2026 (UTC) — M1 A100 smoke test
+
+**Prediction.** With enough disk space and a compatible build, the [planned configuration](https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100/pull/7) should return a meaningful final answer.
+
+**Observed.** Russell operated the Colab A100-SXM4-40GB with help from the Colab agent. The first port failed to bind. On 8081 the server became healthy in 9.01 s, returned 81 completion tokens in a 1.32 s request and exited with code 0. Russell confirmed 9.59 CU/hour and manual runtime shutdown after Drive unmounted.
+
+**Review.** Codex checked the [six original artifacts](../results/m1_20261222T062337Z/README.md), matched the upstream pins and resolved stale port metadata against the launch output and server log. Russell accepted this combined evidence for M1. The revised [notebook 03](../notebooks/03_Qwen4_A100_Inference.ipynb) passed CPU checks. Its live path still needs an independent A100 repeat.
+
+**What we learned.** The 30.64 GiB GGUF served successfully with 20.21 GiB of device memory in use at readiness. The answer correctly identified dynamic routing but overstated residency requirements. One configuration cannot identify which tensors occupied that memory. M2 should test a specific placement change against a fresh baseline.
+
 ## Study log template
 
 ### Date / experiment
@@ -57,12 +67,12 @@
 ## Open questions
 
 - How might our recorded 40 GB A100 allocation differ from a future Colab allocation (40 or 80 GB), especially under different initial GPU availability?
-- Does the selected llama.cpp build support the desired Qwen4 GGUF, PLE lazy loading and partial expert offloading?
+- How can we verify which expert tensors move when using partial CPU offloading?
 - How do page-cache and memory statistics actually look under this VM?
 
 ## Results and evidence status
 
 **First hosting demonstration:** Russell confirms interactive inference succeeded using Ollama + Gradio on A100 and provided two transcripts; the original notebook records setup and interface launch/closure. This is **not** a quantitative verification of speed or memory behavior.
 
-**M0** covers a CPU teaching example and analytical estimates. **A100 measurements** of placement, throughput and context scaling remain pending.
+**M0** covers a CPU teaching example and analytical estimates. **M1** verifies one A100 generation. Controlled placement and context tests remain pending.
 

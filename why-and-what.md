@@ -43,6 +43,6 @@ No fine-tuning, no agent integration, no multiquant benchmark sweep, no broad co
 
 Track 3 documents how we **built, trained, post-trained, evaluated, and released** a dense language model. This repository is our next learning step: we will **read, reason about, and experimentally investigate** the design of a much larger modern MoE model. It is a continuation of the learning journey, not another downloaded-model demo.
 
-**Progress.** We documented the first A100 Ollama/Gradio chat and completed the [M0 CPU walkthrough](notebooks/02_Qwen4_Architecture_Walkthrough_CPU.ipynb). Controlled `llama.cpp` placement and context tests remain open.
+**Progress.** We documented the first A100 Ollama/Gradio chat and completed the [M0 CPU walkthrough](notebooks/02_Qwen4_Architecture_Walkthrough_CPU.ipynb). The [M1 `llama.cpp` smoke test](results/m1_20261222T062337Z/README.md) passed. Placement and context comparisons remain open.
 
 Next: [README](README.md) | [Detailed plan](docs/PROJECT_PLAN.md) | [Experiments](docs/EXPERIMENTS.md)

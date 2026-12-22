@@ -15,7 +15,7 @@ We compared the Track 3 implementation with the published Qwen4 configuration an
 | Attention | Three 512-token sliding windows followed by full causal attention, repeated six times with RoPE | 3 Gated DeltaNet layers alternating with 1 Qwen Sparse Attention layer |
 | Residual path | One stream with a learned contribution from the initial embedding | Four gated residual streams |
 | N-gram lookup | No comparable giant PLE table | ~20.5B parameter per-layer n-gram table in the second decoder layer |
-| Inference artifact | Own PyTorch model state, locally loaded | Q4_K_M GGUF planned for the controlled tests |
+| Inference artifact | Own PyTorch model state, locally loaded | [Q4_K_M GGUF served in M1](../results/m1_20261222T062337Z/README.md) |
 
 ## Why keep every expert?
 

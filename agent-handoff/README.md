@@ -35,6 +35,12 @@ The first walkthrough passed its assertions, yet the diagram showed the n-gram t
 
 The [published notebook](../notebooks/02_Qwen4_Architecture_Walkthrough_CPU.ipynb) shows the corrected CPU rerun. The [learning log](../docs/LEARNING_PROGRESS.md) distinguishes it from Russell’s original Colab run.
 
+## How we reviewed M1
+
+Russell and ChatGPT chose a local inference test. [PR #7](https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100/pull/7) recorded the plan. Russell operated Colab with the Colab agent’s help. The export sent some records to Drive, so Russell also supplied the original manifest, transcript, help output, telemetry and server log.
+
+Codex matched the API fingerprint to the pinned checkout and checked the successful launch on port 8081 against two stale 8080 settings. Russell accepted the [combined evidence](../results/m1_20261222T062337Z/README.md) for M1. The [corrected notebook](../notebooks/03_Qwen4_A100_Inference.ipynb) keeps CPU checks separate from paid execution and records the actual command at launch.
+
 ## Where to find the record
 
 The [current handoff](HANDOFF.md) changes in place. The [learning log](../docs/LEARNING_PROGRESS.md) preserves dated observations. The [merged PRs](https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100/pulls?q=is%3Apr+is%3Amerged) show how the plan and results changed. Our [writing conventions](../docs/WRITING_CONVENTIONS.md) explain how we credit each contribution.

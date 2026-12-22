@@ -41,7 +41,7 @@ An A100 may allow most compute-intensive tensors to stay on GPU and shifts the p
 
 - All inference is private to the Colab VM on 127.0.0.1; this is **not** an always-on service.
 - Use the official GGUF Q4_K_M only; do not sweep quantizations or train weights.
-- Pin a working llama.cpp revision and GGUF revision **after the first successful compatibility test**. Exact flags require confirmation against that build's help output.
+- Use the [M1 build and GGUF revisions](results/m1_20261222T062337Z/README.md) as the starting point. Verify any additional flags against the tested binary.
 - Log the executed command, hardware, context, memory, latency, and failures.
 - Keep architectural claims grounded in upstream sources or code; distinguish observed behavior from inference or speculation.
 

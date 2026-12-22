@@ -1,6 +1,6 @@
 # Focused A100 Inference Experiments
 
-**Study 0 complete on CPU.** M1 will verify the A100 setup. Studies 1 and 2 remain planned for M2 and M3. No controlled GPU measurements are available yet.
+**Study 0 complete on CPU.** M1 verified one live A100 completion. M2 and M3 require separate plans and repeated measurements.
 
 [Who We Are](../agent-handoff/README.md#who-we-are)
 
@@ -24,9 +24,9 @@ Russell's [first Ollama + Gradio A100 trial](FIRST_HOSTING_MILESTONE.md) demonst
 
 **Result.** In [notebook 02](../notebooks/02_Qwen4_Architecture_Walkthrough_CPU.ipynb), five random inputs selected six distinct experts across ten assignments. Each input used two experts and the model stored all eight. The weighted outputs matched a separate calculation. See the [run record](LEARNING_PROGRESS.md) for versions and limitations.
 
-## M1 — Verify the A100 setup first
+## M1 — A100 setup verified
 
-Record the allocation and pin the GGUF revision and CUDA-enabled `llama.cpp` build. Save startup logs, a successful local health check, one live completion and initial memory readings before comparing configurations.
+The [M1 run](../results/m1_20261222T062337Z/README.md) used `llama.cpp` v1.2.0, GGUF revision `3491e7cd`, one 4,096-token slot and a loopback server on 8081. Both readiness and generation succeeded. The report links the exact revisions and records the initial failed bind. This single request does not supply the repeated baseline for Study 1.
 
 ## Study 1 — Memory placement on A100 (M2)
 
@@ -36,7 +36,7 @@ Record the allocation and pin the GGUF revision and CUDA-enabled `llama.cpp` bui
 
 **Baseline A:** one GPU-first configuration with the PLE table remaining in its supported lazy storage path; context 4096.
 
-**Comparison B:** identical model/context/prompt/generation parameters, but move a selected subset of routed experts to CPU. Candidate is the llama.cpp partial expert-offload control; choose the exact supported flag and parameter value after inspecting the tested build's help output. Do not blindly paste 2026-12-06 flags.
+**Comparison B:** identical model/context/prompt/generation parameters, but move a selected subset of routed experts to CPU. The [saved CLI help](../results/m1_20261222T062337Z/llama_help.txt) lists `--n-cpu-moe N` for the first N layers. Choose N in the M2 plan and verify actual placement during setup. Do not blindly paste 2026-12-06 flags.
 
 **Record for both:**
 

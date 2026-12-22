@@ -1,6 +1,6 @@
 # A100 Architecture-Focused Project Plan (v3)
 
-**Updated December 22, 2026** · M0 complete on CPU. M1–M4 remain open. The earlier Ollama session demonstrated interactive chat.
+**Updated December 22, 2026** · M0 complete on CPU. [M1 passed on A100](../results/m1_20261222T062337Z/README.md). M2–M4 remain open. The earlier Ollama session demonstrated interactive chat.
 
 [Who We Are](../agent-handoff/README.md#who-we-are)
 
@@ -43,7 +43,7 @@ On December 20 Russell tested Qwen4 through **Ollama + Gradio** on Colab A100-40
 | Milestone | Work | Gate / durable artifact |
 | --- | --- | --- |
 | **M0 · Architecture map (complete)** | Compare Track 3 and Qwen4 using pinned sources and a toy router | [Executed CPU walkthrough](../notebooks/02_Qwen4_Architecture_Walkthrough_CPU.ipynb) with five figures, worksheets and residual checks |
-| **M1: Hardware + model bring-up via pinned `llama.cpp` (not yet done)** | Detect Colab allocation; install supported CUDA llama.cpp build; fetch one revision-pinned GGUF; run server on localhost | Confirm health endpoint **and a live generation**; retain logs + memory accounting |
+| **M1 · A100 setup (passed)** | Pinned `llama.cpp` and Q4_K_M, one slot, 4,096 context | [Successful health check, generation, resource snapshots and clean exit](../results/m1_20261222T062337Z/README.md) |
 | **M2: Placement** | Fixed 4K, same prompt and sampling; baseline vs one partial CPU MoE expert offload choice | Repeatable memory and speed table, including any OOM, I/O or unsupported-flag failure |
 | **M3: Context** | Fixed weights/offload setting; exercise 4K, 8K and, if viable, 16K context with near-limit prompts | Chart of memory, prompt processing and decoding; explain limitations of causal conclusions |
 | **M4: Synthesis** | Compare predictions and observations; document tradeoffs; verify fresh runtime | Honest README results, learning log and reproducible instructions; tag a release only when verified |
@@ -54,7 +54,7 @@ Print GPU model, VRAM, compute capability, driver/runtime, CPU RAM, available ep
 
 Use 127.0.0.1 only. Start the server as a tracked subprocess. Confirm ready state with both /health and an actual small completion, capture stderr and return codes, then terminate cleanly after experiments. Do not claim public availability or production reliability.
 
-Pin the known-good llama.cpp commit and Hugging Face snapshot revision **during M1**. The implementation should confirm current flag spelling and support using that build's help text; the commands in old L4 plans are not approved scripts for this new plan.
+The [M1 report](../results/m1_20261222T062337Z/README.md) records the tested model and build. Check any additional flags against the pinned binary when planning M2. The old L4 commands remain historical.
 
 ## Decision criteria and spending stop rules
 
@@ -83,13 +83,13 @@ Pin the known-good llama.cpp commit and Hugging Face snapshot revision **during 
       00_Qwen4_Ollama_Gradio_Original.ipynb       # first run, archived
       01_Qwen4_Ollama_Gradio_Reproducible.ipynb   # cleaned, not rerun
       02_Qwen4_Architecture_Walkthrough_CPU.ipynb  # M0, executed on CPU
-      03_Qwen4_A100_Inference.ipynb              # proposed, GPU
+      03_Qwen4_A100_Inference.ipynb              # M1, CPU default
     scripts/
       inspect_hardware.py                   # planned
       run_experiments.py                   # planned
-    results/                               # created only for real results
+    results/m1_20261222T062337Z/          # M1 report and original evidence
 
-The GPU research notebook, scripts and controlled results remain planned.
+The scripts and controlled placement and context comparisons remain planned.
 
 ## Five questions that define success
 
