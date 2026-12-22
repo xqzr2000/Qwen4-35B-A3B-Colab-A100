@@ -28,7 +28,7 @@
 | Request | `POST /v1/chat/completions`, one user message, seed 42, temperature 0, 128-token cap, no streaming, reasoning off |
 | Colab rate | Russell confirmed 9.59 CU/hour. The rate alone does not establish total spend. |
 
-The CUDA build command and successful launch were recorded in the [original export](03_Qwen4_A100_Inference_tested.ipynb.json). The lines below use shell continuations for readability.
+The CUDA build command and successful launch were recorded in the [original export](../../notebooks/03_Qwen4_A100_Inference_tested.ipynb). The lines below use shell continuations for readability.
 
 ```bash
 cmake /content/llama.cpp -B /content/llama.cpp/build -DBUILD_SHARED_LIBS=OFF -DGGML_CUDA=ON
@@ -69,6 +69,8 @@ PID 14984 exited with code 0. The notebook records a successful Drive flush and 
 
 ## Inspect or repeat
 
-[Original export](03_Qwen4_A100_Inference_tested.ipynb.json) · [Manifest](run_manifest.json) · [Full transcript](m1_transcripts.jsonl) · [Server log](llama_server.log) · [CLI help](llama_help.txt) · [Telemetry](telemetry.csv)
+[Original export](../../notebooks/03_Qwen4_A100_Inference_tested.ipynb) · [Manifest](run_manifest.json) · [Full transcript](m1_transcripts.jsonl) · [Server log](llama_server.log) · [CLI help](llama_help.txt) · [Telemetry](telemetry.csv)
 
-The original export has an extra `.json` suffix because it enables GPU work and reuses a fixed run ID. Read it as evidence. Use [notebook 03](../../notebooks/03_Qwen4_A100_Inference.ipynb) for a fresh CPU check or approved repeat. Run `sha256sum -c SHA256SUMS` in this directory to verify the six archived files against the [review checksums](SHA256SUMS).
+**View the saved outputs only.** The `_tested.ipynb` export enables GPU work and reuses the original run ID. For a fresh CPU check or approved repeat, use the [CPU-default edition](../../notebooks/03_Qwen4_A100_Inference.ipynb).
+
+From this directory in a full checkout, run `sha256sum -c SHA256SUMS` to verify the [checksums](SHA256SUMS) for the notebook in `notebooks/` and the five supporting files here.

@@ -11,7 +11,7 @@ Russell and the Colab agent ran [the M1 plan](https://github.com/xqzr2000/Qwen4-
 - Start from `llama.cpp` v1.2.0 at `7b923e60af99239b876f33c192b736623ab573cf` and `ggml-org/Qwen4-35B-A3B-GGUF` Q4_K_M at `3491e7cd686ae33d406931faf76db98fc6cb9c06`.
 - M1 used `--n-gpu-layers auto`, `--load-mode mmap`, `--lazy-mode auto`, reasoning off, one slot and 4,096 context tokens. The successful port was 8081. The original transcript settings and manifest kept 8080 after a bind failure.
 - The largest VRAM sample was 20,726 MiB. M1 had one request and no controlled repeats. It supplies a working configuration. M2 needs a fresh baseline, actual placement evidence and comparable trials.
-- [Notebook 03](../notebooks/03_Qwen4_A100_Inference.ipynb) is the CPU-default repeat edition. Codex checked the CPU path and simulated server responses. Only the [original export](../results/m1_20261222T062337Z/03_Qwen4_A100_Inference_tested.ipynb.json) records the live A100 execution.
+- [Notebook 03](../notebooks/03_Qwen4_A100_Inference.ipynb) is the CPU-default repeat edition. Codex checked the CPU path and simulated server responses. Only the [original export](../notebooks/03_Qwen4_A100_Inference_tested.ipynb) records the live A100 execution.
 
 ## Questions for Hosting-Qwen
 
