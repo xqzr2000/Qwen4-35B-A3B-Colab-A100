@@ -1,6 +1,6 @@
 # Learning Progress — Qwen4 A100 Inference Lab
 
-**M0 and M1 complete.** [M2 measurements](../results/m2_20261222T194723Z_731d00/README.md) are available. Exact tensor placement remains unverified.
+**M0–M2 complete.** The [M2 comparison](../results/m2_20261222T194723Z_731d00/README.md) covers requested settings. Exact tensor placement remains unverified. [Next discussion · M3 context length](../agent-handoff/HANDOFF.md).
 
 [Who We Are](../agent-handoff/README.md#who-we-are)
 
@@ -64,7 +64,11 @@ The predicted trade-off appeared. B’s highest sampled device memory fell by 3,
 
 **What changed our interpretation.** The [memory trace](../results/m2_20261222T194723Z_731d00/rss.svg) puts the largest server RSS readings during loading. Looking only at measured requests reverses the comparison. B’s highest RSS exceeded A’s by 2,433.30 MiB. The logs do not identify how much of this difference came from mapped weights.
 
-**Open question.** B logged a CPU override. Can any [additional saved output](../agent-handoff/HANDOFF.md) identify the tensors and rule out unrelated automatic placement changes?
+## December 22, 2026 (UTC) — What we will carry into M3
+
+Russell merged [PR #14](https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100/pull/14) and accepted the configuration comparison under the [M2 outcome criteria](M2_EXPERIMENT_PLAN.md#4--success-and-failure-criteria). The Colab agent found no additional captures in the prior chat or shutdown inventory. Codex checked the notebook, logs and transcripts directly. Neither review accessed the ended VM or live Drive. We closed the search with exact placement unverified.
+
+We learned to check whether the saved logs can answer the question before committing to a full run. For M3, that means looking for cache allocations at readiness, recording actual prompt and output lengths, and separating memory samples by phase. A larger window may reserve memory before a longer prompt arrives. The [handoff](../agent-handoff/HANDOFF.md) offers two ways to test that distinction.
 
 ## Study log template
 
@@ -85,7 +89,7 @@ The predicted trade-off appeared. B’s highest sampled device memory fell by 3,
 ## Open questions
 
 - How might our recorded 40 GB A100 allocation differ from a future Colab allocation (40 or 80 GB), especially under different initial GPU availability?
-- How can we verify which expert tensors move when using partial CPU offloading?
+- How much memory does the server reserve at startup, and how much changes as the prompt grows?
 - How do page-cache and memory statistics actually look under this VM?
 
 ## Results and evidence status

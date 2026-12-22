@@ -2,7 +2,7 @@
 
 **From a first working chat to a measured experiment: what we built, why we chose each tool, what the evidence shows, and what remains unknown.**
 
-**December 22, 2026.** M0 covered toy routing on CPU. M1 verified local inference on A100. In [M2](../results/m2_20261222T194723Z_731d00/README.md) we measured the memory and speed trade-off for two requested expert placements. Exact tensor placement remains open.
+**December 22, 2026.** M0 covered toy routing on CPU. M1 verified local inference on A100. In [M2](../results/m2_20261222T194723Z_731d00/README.md) we measured the memory and speed trade-off for two requested expert placements. The comparison is complete. Exact tensor placement remains unverified.
 
 [Who We Are](../agent-handoff/README.md#who-we-are) · [Project motivation](../why-and-what.md) · [Architecture study](../docs/ARCHITECTURE_STUDY.md) · [Results index](../results/README.md)
 

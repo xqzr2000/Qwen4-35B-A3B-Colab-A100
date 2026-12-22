@@ -1,6 +1,6 @@
 # A100 Architecture-Focused Project Plan (v3)
 
-**Updated December 22, 2026** · M0 complete on CPU. [M1 passed on A100](../results/m1_20261222T062337Z/README.md). [M2 compared two configurations](../results/m2_20261222T194723Z_731d00/README.md). Exact placement and M3–M4 remain open.
+**Updated December 22, 2026** · M0 complete on CPU. [M1 passed on A100](../results/m1_20261222T062337Z/README.md). [M2 compared two configurations](../results/m2_20261222T194723Z_731d00/README.md). M2 is complete with exact placement unverified. M3–M4 remain open.
 
 [Who We Are](../agent-handoff/README.md#who-we-are)
 
@@ -44,7 +44,7 @@ On December 20 Russell tested Qwen4 through **Ollama + Gradio** on Colab A100-40
 | --- | --- | --- |
 | **M0 · Architecture map (complete)** | Compare Track 3 and Qwen4 using pinned sources and a toy router | [Executed CPU walkthrough](../notebooks/02_Qwen4_Architecture_Walkthrough_CPU.ipynb) with five figures, worksheets and residual checks |
 | **M1 · A100 setup (passed)** | Pinned `llama.cpp` and Q4_K_M, one slot, 4,096 context | [Successful health check, generation, resource snapshots and clean exit](../results/m1_20261222T062337Z/README.md) |
-| **M2 · Placement** | [First eight layers requested on CPU](M2_EXPERIMENT_PLAN.md) versus a fresh GPU-first baseline at 4K | [One warmup and three measured calls per profile](../results/m2_20261222T194723Z_731d00/README.md). Configuration verified. Exact placement still open. |
+| **M2 · Placement** | [First eight layers requested on CPU](M2_EXPERIMENT_PLAN.md) versus a fresh GPU-first baseline at 4K | [One warmup and three measured calls per profile](../results/m2_20261222T194723Z_731d00/README.md). Comparison complete. Exact placement unverified. |
 | **M3: Context** | Fixed weights/offload setting; exercise 4K, 8K and, if viable, 16K context with near-limit prompts | Chart of memory, prompt processing and decoding; explain limitations of causal conclusions |
 | **M4: Synthesis** | Compare predictions and observations; document tradeoffs; verify fresh runtime | Honest README results, learning log and reproducible instructions; tag a release only when verified |
 

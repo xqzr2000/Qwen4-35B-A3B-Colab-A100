@@ -1,23 +1,31 @@
-# M2 follow-up for the Colab agent
+# Handoff to Hosting-Qwen · Plan the M3 context study
 
-**Russell can paste this section directly into the Colab chat.**
+**December 22, 2026 · M2 complete with a documented limitation.** Russell merged [PR #14](https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100/pull/14). The search for additional M2 records is closed. The next step is a planning discussion with ChatGPT. No M3 run or paid compute has been approved.
 
-> Please look for **existing evidence only** from the December 22, 2026 A100 run `m2_20261222T194723Z_731d00`. I ended the runtime. Use our previous chat, saved notebook outputs and any already accessible project exports or Drive checkpoints. Don’t start or reconnect to a runtime, mount Drive, download weights, build, launch a server or spend compute units. If you can’t access a location, say so.
+[Who We Are](README.md#who-we-are) · [Standing instructions](../AGENTS.md) · [Learning log](../docs/LEARNING_PROGRESS.md) · [M2 evidence](../results/m2_20261222T194723Z_731d00/README.md) · [Study 2 outline](../docs/EXPERIMENTS.md#study-2--context-length-behavior-m3)
+
+## Prompt for Russell to paste into ChatGPT
+
+> Read AGENTS.md, agent-handoff/HANDOFF.md and docs/LEARNING_PROGRESS.md from the same main commit at https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100. We accepted M2 as a comparison of requested configurations. Exact expert placement remains unverified.
 >
-> The plan was merged in [PR #13](https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100/pull/13) at `4d05225e8c628d112ddec77fa021152d40917208`. Both profiles ran on the same A100. A requested `--n-cpu-moe 0` (PID 11461) and B requested `--n-cpu-moe 8` (PID 11649). The servers ran from 20:05:00 to 20:05:42 UTC on port 8081. The CPU prep run `m2_20261222T193907Z_9a656e` is separate.
->
-> Codex already has both executed notebooks and all 13 files from `MyDrive/qwen4_runs/m2_20261222T194723Z_731d00/`, including `logs/llama_server_A.log` (4,904 bytes) and `logs/llama_server_B.log` (5,465 bytes). **Please do not resend those files.** Both logs show verbosity 3. B reports a CPU override with mmap, but the logs omit tensor names and final buffer assignments.
->
-> 1. Look for any **additional** original startup output, verbose loader logs, terminal captures or allocation dumps from **both** profiles. Search for `buffer type overridden`, `blk.`, `ffn_`, `exps`, `assigned to device`, `offloaded` and `model buffer size`. We need evidence of the selected buffers for expert weights in blocks 0–7, plus any spillover or other placement changes under `--n-gpu-layers auto`. A count of offloaded layers alone cannot establish that.
-> 2. If already saved, include per-process memory maps or `smaps_rollup` snapshots tagged by PID and phase, and original API response JSON or token traces. These would help interpret the RSS and output differences. They are secondary to the placement logs.
-> 3. Return only new, shareable files with their original names, profile, capture time if known, source and any redactions. Keep originals intact. Exclude credentials, private links, session identifiers and unrelated Drive content. Separate original output from any interpretation.
->
-> **If nothing else was saved, a short reply is enough.** Tell me which locations you checked, what you couldn’t access and whether any extra logging was enabled. Do not reconstruct missing output or rerun the experiment. I’ll take your reply back to Codex.
+> Help me design M3. Start by asking what we want to learn about the configured context window and the actual number of prompt tokens. Explain what each comparison can show, then help me choose the smallest useful test. Use the M0 cache estimate to make a prediction and the M2 review to decide what evidence to save. After we agree, draft a plan for Codex to check against docs/EXPERIMENTS.md. Include controls, CPU preparation, cost and stop conditions, and how to interpret missing evidence. Keep this discussion at the planning stage.
 
-## Where the review stands
+## Two questions to separate
 
-The [M2 comparison](../results/m2_20261222T194723Z_731d00/README.md) is complete for the two requested configurations. **M2 remains open for exact placement verification.** The Colab notebook redirects both server output streams to the supplied logs. With the runtime gone and default verbosity, extra evidence may never have been recorded.
+| Question | A comparison to discuss | What to inspect |
+| --- | --- | --- |
+| Does reserving a larger window cost memory before a request? | Start fresh servers with 4,096 and 8,192 token limits. Keep the same short prompt for both. | Compare cache allocation logs and device memory at readiness, before the application warmup. |
+| What does processing more tokens cost? | Keep the 8,192 token window fixed. Compare a shorter prompt with a longer one that leaves room for the answer. | Compare actual prompt tokens, prefill time, decode rate and memory during requests. |
 
-If more evidence surfaces, Codex should match it to each launch before revising the conclusion. If nothing survives, Russell can accept the limited comparison or discuss a separate diagnostic plan with ChatGPT. The [pinned help](../results/m2_20261222T194723Z_731d00/logs/llama_help.txt) lists debug verbosity 5. Any future capture would have its own run ID and could only establish placement for that new run. M3 context testing still needs its own plan and approval.
+The shared short prompt at 8,192 could serve both comparisons. If we only run near-limit prompts at each window size, the results describe the combined change. The [project outline](../docs/PROJECT_PLAN.md#milestone-gates) leaves 16K conditional on feasibility.
 
-[Who We Are](README.md#who-we-are) · [Standing instructions](../AGENTS.md) · [M2 plan](../docs/M2_EXPERIMENT_PLAN.md) · [Learning log](../docs/LEARNING_PROGRESS.md)
+The [M0 worksheet](../docs/ARCHITECTURE_STUDY.md#how-does-the-cache-grow) predicts **80 MiB more KV storage** for 4,096 additional retained tokens at 20 KiB per token. Its 60 MiB recurrent component stays fixed. A server that reserves cache up front might show the increase at startup and little change as the prompt grows. Total device VRAM includes other allocations.
+
+## Lessons to carry forward
+
+- **Check the evidence before timing.** M2’s default logs showed a CPU override without naming individual buffers. For M3, check whether startup logs expose actual context capacity, placement and cache sizes. Decide in advance which claims remain possible if fields are missing.
+- **Compare like phases.** M2’s server RSS ordering reversed between loading and measured calls. Mark loading, readiness, warmup, measured requests and shutdown separately. Keep the model, build, placement policy and concurrency fixed.
+- **Count the work.** M2 generated 256 versus 223 tokens under the same cap. Save token counts, cached tokens, finish reasons, raw timings and the decode formula. For time to first token, define a streaming measurement separately from total latency.
+- **Check the export before releasing the runtime.** Reopen the saved notebook and verify that the commands, logs, responses, telemetry, failures and shutdown evidence are readable without the VM. Record gaps while they can still be investigated.
+
+Russell and ChatGPT choose the comparison. Codex reviews the draft and opens a separate plan PR. After Russell merges that plan, the Colab agent prepares on CPU and waits for Russell’s explicit approval before paid work.
