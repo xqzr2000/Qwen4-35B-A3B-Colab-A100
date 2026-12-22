@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="360" viewBox="0 0 960 360" role="img" aria-labelledby="g-title g-desc">
+<title id="g-title">Prefill versus sequential decoding</title>
+<desc id="g-desc">Input prompt tokens P1 P2 P3 P4 are processed in a prefill stage. The decode stage generates output tokens T1 T2 T3 sequentially. Animated highlighting moves from input processing to successive generated tokens. These are conceptual stages, not real timing measurements.</desc>
+<rect width="960" height="360" rx="18" fill="#0f172a"/>
+<g font-family="Arial,sans-serif">
+<text x="34" y="42" fill="#f8fafc" font-size="23" font-weight="700">One request, two kinds of work</text>
+<text x="34" y="66" fill="#cbd5e1" font-size="14">Prefill processes the input; decoding generates output autoregressively.</text>
+<rect x="34" y="95" width="420" height="199" rx="14" fill="#1d3048" stroke="#607d9e" stroke-width="2"/>
+<rect x="505" y="95" width="420" height="199" rx="14" fill="#1d3048" stroke="#607d9e" stroke-width="2"/>
+<text x="56" y="126" fill="#f8fafc" font-size="20" font-weight="700">1 · Prefill</text>
+<text x="527" y="126" fill="#f8fafc" font-size="20" font-weight="700">2 · Decode</text>
+<text x="56" y="151" fill="#cbd5e1" font-size="14">Read the provided prompt tokens</text>
+<text x="527" y="151" fill="#cbd5e1" font-size="14">Produce a new token, then repeat</text>
+<g font-size="18" font-weight="700" text-anchor="middle" fill="#f8fafc">
+<rect x="56" y="177" width="77" height="52" rx="9" fill="#0e7490"/><text x="94" y="209">P1</text>
+<rect x="147" y="177" width="77" height="52" rx="9" fill="#0e7490"/><text x="185" y="209">P2</text>
+<rect x="238" y="177" width="77" height="52" rx="9" fill="#0e7490"/><text x="276" y="209">P3</text>
+<rect x="329" y="177" width="77" height="52" rx="9" fill="#0e7490"/><text x="367" y="209">P4</text>
+<rect x="528" y="177" width="98" height="52" rx="9" fill="#0f766e">
+<animate attributeName="fill" values="#0f766e;#0f766e;#31bba8;#0f766e" keyTimes="0;0.3;0.55;1" dur="6s" repeatCount="indefinite"/>
+</rect><text x="577" y="209">T1</text>
+<rect x="645" y="177" width="98" height="52" rx="9" fill="#0f766e">
+<animate attributeName="fill" values="#0f766e;#0f766e;#0f766e;#31bba8;#0f766e" keyTimes="0;0.5;0.62;0.8;1" dur="6s" repeatCount="indefinite"/>
+</rect><text x="694" y="209">T2</text>
+<rect x="762" y="177" width="98" height="52" rx="9" fill="#0f766e">
+<animate attributeName="fill" values="#0f766e;#0f766e;#0f766e;#31bba8;#0f766e" keyTimes="0;0.65;0.76;0.94;1" dur="6s" repeatCount="indefinite"/>
+</rect><text x="811" y="209">T3</text>
+</g>
+<path d="M456 198 H497" fill="none" stroke="#95b8d6" stroke-width="3"/>
+<path d="M489 191 L500 198 L489 205" fill="none" stroke="#95b8d6" stroke-width="3"/>
+<text x="56" y="258" fill="#bfe4f2" font-size="15">Measured as prompt tokens / s</text>
+<text x="527" y="258" fill="#bef0e7" font-size="15">Measured as output tokens / s</text>
+<text x="35" y="330" fill="#b8c8de" font-size="13">Not drawn to scale. This animation does not show M2 timings or token counts.</text>
+</g>
+</svg>

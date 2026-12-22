@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="410" viewBox="0 0 960 410" role="img" aria-labelledby="p-title p-desc">
+<title id="p-title">Comparing requested expert-weight placement policies</title>
+<desc id="p-desc">The same server and model use different n-cpu-moe settings. A uses zero requested CPU MoE layers. B requests CPU expert weights for decoder blocks zero through seven. Animated outlines emphasize the two policy values. The actual final tensor locations were not traced.</desc>
+<rect width="960" height="410" rx="18" fill="#0f172a"/>
+<g font-family="Arial,sans-serif">
+<text x="32" y="39" font-size="23" font-weight="700" fill="#f8fafc">M2: one flag changes a placement request</text>
+<text x="32" y="63" font-size="14" fill="#cbd5e1">A conceptual policy comparison — not a measurement of which tensors ultimately reside where.</text>
+<rect x="33" y="90" width="430" height="250" rx="15" fill="#192740" stroke="#6886b0" stroke-width="2"/>
+<rect x="497" y="90" width="430" height="250" rx="15" fill="#192740" stroke="#6886b0" stroke-width="2"/>
+<text x="54" y="120" font-size="21" font-weight="700" fill="#f8fafc">A · GPU-first</text>
+<text x="518" y="120" font-size="21" font-weight="700" fill="#f8fafc">B · CPU expert-layer request</text>
+<rect x="53" y="137" width="390" height="44" rx="9" fill="#263c60" stroke="#89a9d7"/>
+<rect x="517" y="137" width="390" height="44" rx="9" fill="#263c60" stroke="#89a9d7"/>
+<text x="71" y="165" font-size="18" font-weight="700" fill="#e7f3ff">--n-cpu-moe 0</text>
+<text x="535" y="165" font-size="18" font-weight="700" fill="#e7f3ff">--n-cpu-moe 8</text>
+<rect x="53" y="198" width="182" height="112" rx="10" fill="#243349" stroke="#536a88"/>
+<text x="70" y="224" font-size="17" fill="#f8fafc" font-weight="700">CPU policy</text>
+<text x="70" y="247" font-size="14" fill="#cbd5e1">No CPU MoE</text>
+<text x="70" y="266" font-size="14" fill="#cbd5e1">layer override</text>
+<text x="70" y="289" font-size="12" fill="#9fb2ce">requested</text>
+<rect x="255" y="198" width="188" height="112" rx="10" fill="#164e63" stroke="#54c6bb"/>
+<text x="272" y="224" font-size="17" fill="#f8fafc" font-weight="700">GPU policy</text>
+<text x="272" y="247" font-size="14" fill="#d1f3ed">Automatic selection</text>
+<text x="272" y="266" font-size="14" fill="#d1f3ed">and placement</text>
+<text x="272" y="289" font-size="12" fill="#a3d8d2">Final map unknown</text>
+<rect x="517" y="198" width="184" height="112" rx="10" fill="#2d4c52" stroke="#56c5bb" stroke-width="2">
+<animate attributeName="stroke-width" values="2;5;2" dur="4s" repeatCount="indefinite"/>
+</rect>
+<text x="533" y="224" font-size="17" fill="#f8fafc" font-weight="700">CPU request</text>
+<text x="533" y="247" font-size="14" fill="#d1f3ed">Expert weights in</text>
+<text x="533" y="266" font-size="14" fill="#d1f3ed">blocks 0–7 of 40</text>
+<text x="533" y="289" font-size="12" fill="#b8e3da">Override requested</text>
+<rect x="720" y="198" width="187" height="112" rx="10" fill="#243349" stroke="#536a88"/>
+<text x="735" y="224" font-size="17" fill="#f8fafc" font-weight="700">Other tensors</text>
+<text x="735" y="247" font-size="14" fill="#cbd5e1">Existing selection</text>
+<text x="735" y="266" font-size="14" fill="#cbd5e1">policies remain</text>
+<text x="735" y="289" font-size="12" fill="#9fb2ce">Final map unknown</text>
+<rect x="32" y="359" width="895" height="34" rx="8" fill="#25334b"/>
+<text x="49" y="381" font-size="14" fill="#f0f5ff">Layer count is NOT top-k routing: Qwen4 still selects 8 of 256 routed experts per token, plus shared.</text>
+</g>
+</svg>
