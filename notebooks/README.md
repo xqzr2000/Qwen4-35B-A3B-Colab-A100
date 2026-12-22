@@ -1,10 +1,165 @@
-# Colab Notebooks — Qwen4-35B-A3B on A100
+# Qwen4 on Colab — A Learning and Engineering Walkthrough
 
-**Working demos, reproducible notebooks, and hands-on progress toward our Qwen4 architecture study.**
+**From a first working chat to a measured experiment: what we built, why we chose each tool, what the evidence shows, and what remains unknown.**
 
-**M1 passed.** [Read the original A100 results](../results/m1_20261222T062337Z/README.md) or use [notebook 03 (CPU)](03_Qwen4_Inference_CPU.ipynb) for a CPU-only check of the setup. Notebook 02 explains the architecture. The first two notebooks cover Russell’s earlier Ollama chat demo.
+**Status (December 22, 2026):** The December 20 Ollama + Gradio chat worked; M0's CPU architecture exercise is complete; **M1's pinned `llama.cpp` A100 smoke test passed**. The next milestone, M2 expert placement, is **planned, not yet run or approved**. Start with the [M1 original evidence](../results/m1_20261222T062337Z/README.md) or the [current handoff](../agent-handoff/HANDOFF.md).
 
-[Who We Are](../agent-handoff/README.md#who-we-are)
+[Who We Are](../agent-handoff/README.md#who-we-are) · [Project motivation](../why-and-what.md) · [Architecture study](../docs/ARCHITECTURE_STUDY.md) · [Results index](../results/README.md)
+
+> **A walkthrough you can read without renting a GPU.** We initially envisioned a reproducible, run-along Colab tutorial. But this model needs a large download, significant host storage, and an unusually capable GPU for our tested setup. This README instead walks through the **actual learning and engineering journey**. The preserved notebooks and raw artifacts remain available to inspect. The CPU-only architecture exercise is practical to run; the full A100 inference experiment is an optional, paid reproduction with explicit checks—not a casual "Run all" tutorial.
+
+## Choose your reading path
+
+| If you want to… | Start here |
+| --- | --- |
+| Understand the learning progression and decisions | [Journey](#our-journey-so-far), [engineering tradeoffs](#engineering-choices-we-made) |
+| Learn enough theory to interpret the experiment | [MoE routing](#mental-model-1-sparse-compute-does-not-mean-sparse-storage), [memory accounting](#mental-model-2-model-size-is-not-gpu-memory) |
+| Try a no-GPU example | [Notebook 02](02_Qwen4_Architecture_Walkthrough_CPU.ipynb), then [run instructions](#run-the-architecture-walkthrough) |
+| Verify an actual A100 outcome without running it | [M1 measurements](#what-m1-measured-and-what-it-did-not), [original report and files](../results/m1_20261222T062337Z/README.md) |
+| Inspect the first real chat | [Ollama + Gradio demonstration](#first-working-demo--december-20-2026), [two preserved conversations](#work-progress-demo-two-real-conversations) |
+
+## Our journey so far
+
+The original problem was **fitting a large model on an L4 with 24 GB of VRAM**. After our CS336 Track 3 project had already demonstrated the core *download weights → load model → chat* path for a model we trained, simply repeating that path was not a strong enough learning goal. We shifted from "Can it fit?" to "How does a modern sparse MoE model compute, store weights and use memory?"
+
+| When | What we actually did | What changed in our understanding |
+| --- | --- | --- |
+| **December 6 — proposal** | Planned a constrained L4 hosting exercise involving quantization, offloading and model serving. | An interesting memory-fit challenge, but **not an executed L4 result**. [Old proposals are archived](../docs/archive/). |
+| **December 20 — revised goal** | Chose an A100 architecture-focused study, grounded in the completed [CS336 Track 3](https://github.com/xqzr2000/Stanford-CS336-Llama-Adaptation) work. | Hosting should serve questions about **MoE routing, hybrid attention, PLE, caches and expert placement**. |
+| **December 20 — first chat** | Russell ran **Ollama + Gradio** on A100-40GB and supplied two successful conversation transcripts. | The end-to-end interface worked and felt responsive; this was **qualitative**, not a speed benchmark. [Evidence](../docs/FIRST_HOSTING_MILESTONE.md). |
+| **December 22 — M0** | Russell and the Colab agent ran a CPU toy router; Codex checked and reran a corrected version. | Top-k routing changes work *per token*, but the entire expert set must remain accessible. [Notebook 02](02_Qwen4_Architecture_Walkthrough_CPU.ipynb). |
+| **December 22 — M1** | Ran pinned CUDA `llama.cpp`, a Q4_K_M GGUF and a single successful local API completion on A100-40GB. | We now have a **working, instrumented starting configuration**, not yet a repeated placement/speed comparison. [Run report](../results/m1_20261222T062337Z/README.md). |
+| **Next — M2/M3** | Proposed expert-placement comparison followed by context-length tests. | Still hypotheses: there are **no M2/M3 results** yet. [Experiment protocol](../docs/EXPERIMENTS.md). |
+
+### What a reader needs (and what they do not)
+
+| Path | Practical requirements | What it can establish |
+| --- | --- | --- |
+| **Read only** | A browser; the saved notebooks, reports and raw logs | Understand and audit *our* results without recreating them |
+| **M0 CPU walkthrough** | Colab CPU or local Python with PyTorch, NumPy, pandas and Matplotlib | Toy routing, tensor-shape checks and model-size/cache worksheets |
+| **Notebook 03 CPU checks** | CPU runtime, no GGUF or A100 needed for the default test path | Validate configuration and simulated response handling; **not real Qwen4 inference** |
+| **Repeat M1 on GPU** | Available A100-class runtime like our recorded A100-SXM4-40GB; ample CPU RAM, roughly 33 GB for model shards **plus working room**, compatible CUDA build, GPU quota and paid compute | Recreate the live server and one completion **only if hardware, build, model revisions and conditions match** |
+
+Our M1 preflight reported **40,960 MiB GPU capacity, 83.47 GiB host RAM, 252.94 GB free VM disk** and a **9.59 CU/hour** Colab rate (as confirmed by Russell). These are *one allocation's observations*, not prerequisites promised by Colab or a record of total spend. Always inspect your own allocation and free space before downloading or allocating a paid GPU.
+
+## Mental model 1: sparse compute does not mean sparse storage
+
+A **dense feed-forward network**, like the one in our CS336 model, applies its feed-forward weights to every token. In a **mixture of experts (MoE)**, a router chooses which expert networks to evaluate for a given token. Different tokens can choose different experts; not selecting an expert *now* does not make its parameters permanently unnecessary.
+
+![Animated toy MoE routing. The input switches from The to cat and the selected pair of experts changes.](assets/moe-routing.svg)
+
+[View editable SVG source](assets/moe-routing.svg) · [M0 notebook](02_Qwen4_Architecture_Walkthrough_CPU.ipynb)
+
+**Read the diagram carefully:** It depicts our **M0 toy example, top-2 of 8**, with one input activating E1/E6 and another E5/E7. **Qwen4 itself has 256 routed candidates, selects eight per token, and also has a shared expert**; the graphic is not a traced Qwen4 execution. Our exercise used random vectors, not the real pretrained weights. The [architecture study](../docs/ARCHITECTURE_STUDY.md) explains the larger model's expert count and matrix dimensions.
+
+The distinction we carry into M2:
+
+- **Stored weights:** all experts that future inputs might request must be *accessible* somewhere (GPU, host memory or lazily from mapped storage).
+- **Active computation:** only the routed subset runs for a given token, alongside shared and non-expert computations.
+- **Placement:** where the runtime keeps or reads those weights is a separate engineering choice from *which experts are selected*.
+
+Qwen4 also has **Gated DeltaNet and sparse-attention blocks**, a large **PLE n-gram embedding table**, and **four gated residual streams**. M0 introduced them with source-backed diagrams, shape checks and simple memory estimates—not by pretending we reverse-engineered the loaded model from one inference response.
+
+## Mental model 2: model size is not GPU memory
+
+Our M1 Q4_K_M checkpoint occupies **32,897,838,496 bytes = 32.90 GB (decimal) = 30.64 GiB (binary)** on disk. **Q4_K_M** is a quantized model format, packaged as **GGUF** shards for the inference engine. Quantization reduces weight storage compared with higher-precision formats; it is not a guarantee that total runtime memory equals the file size.
+
+Think in separate layers of accounting:
+
+| Quantity | What it tells us | What it does **not** tell us |
+| --- | --- | --- |
+| **GGUF bytes on disk** | How much persistent VM storage the three quantized shards require | Which tensors currently occupy GPU VRAM |
+| **GPU VRAM used** | Allocations on the device, including weights, caches and runtime overhead | A clean measurement of expert tensors alone |
+| **Process RSS** | Process-resident host memory pages | Total file mapping size, or exclusively weight bytes |
+| **OS page cache / mapped pages** | A possible source of fast reuse for lazily accessed data, including PLE | Which specific Qwen4 table caused the observed I/O without deeper instrumentation |
+| **KV and recurrent state** | Generation state that changes with sequence/configuration | A full accounting of allocations, scratch buffers and server policies |
+
+The M0 worksheet estimates, *under stated assumptions*, **60 MiB of recurrent state plus 20 KiB per retained token** for one sequence. This is a theoretical component estimate, **not** the amount of VRAM we measured in M1. The later context study will compare prediction with actual logs. See [the calculations](../docs/ARCHITECTURE_STUDY.md#how-does-the-cache-grow).
+
+## Engineering choices we made
+
+### 1. Download model weights to the Colab VM, not the Google Drive mount
+
+![Animated data flow from Hugging Face to Colab VM disk and A100, with small results persisted separately to Drive.](assets/colab-storage.svg)
+
+[View editable SVG source](assets/colab-storage.svg)
+
+**Our data path:**
+
+```text
+Hugging Face (pinned GGUF snapshot; 3 large shards)
+    → Colab VM's temporary local filesystem
+    → CUDA llama.cpp server / A100 inference
+    → small logs, responses and telemetry
+    → mounted Google Drive for persistence
+    → selected evidence committed to this GitHub repository
+```
+
+A mounted Drive folder is convenient persistence, but it is not the same as the VM's local filesystem. Putting a ~33 GB, memory-mapped inference artifact on a mounted remote filesystem could add variable access overhead, especially when the runtime reads pages on demand. **We therefore downloaded the pinned Hugging Face shards directly onto Colab's ephemeral VM storage** and kept the active model in that local path.
+
+This is an **engineering rationale, not a measured Drive-versus-local throughput comparison**. We did not benchmark both storage options and cannot claim a specific speedup. The tradeoff is that the downloaded weights are lost when the VM is recycled; a fresh runtime may require another download.
+
+### 2. Persist the experiment's evidence to Drive, then publish a curated record
+
+Colab's runtime can disappear while a research notebook is still useful weeks later. Logs, telemetry, request/response records and configuration manifests are much smaller than the model weights, so **durability outweighs their infrequent mounted-Drive writes**. The M1 export used Drive for some supporting evidence. Russell supplied additional files when the exported notebook alone proved insufficient; Codex checked the combined set, and we kept the originals with checksums under [the M1 results folder](../results/m1_20261222T062337Z/).
+
+The general rule is **large, frequently accessed model data stays local; comparatively small, valuable evidence is copied to persistent storage and verified before shutdown**. In M1, the original build log and separate shard-checksum file were not among the supplied review files. That gap remains documented; the report does not pretend the notebook was fully self-contained.
+
+### 3. Start with Ollama for usability; use llama.cpp to study a controlled configuration
+
+**Ollama + Gradio** let us check the whole experience quickly: installed model → localhost OpenAI-compatible API → streamed conversation. This was the right first demonstration. But it gave us little instrumentation for the architecture questions we wanted to ask.
+
+For M1 we used a **pinned CUDA-enabled llama.cpp checkout** and a **pinned GGUF revision**. That gives us explicit launch settings—context length, one slot, mapped/lazy loading, GPU-layer policy, reasoning mode—and logs we can use as a repeatable baseline. It does **not** prove llama.cpp is generally faster or more accurate than Ollama.
+
+The recorded launch used `--ctx-size 4096`, `--parallel 1`, `--n-gpu-layers auto`, `--load-mode mmap`, `--lazy-mode auto`, and `--reasoning off`. The engine revision was `7b923e60` and the GGUF snapshot `3491e7cd`; see the [full pinned commands](../results/m1_20261222T062337Z/README.md#what-ran).
+
+### 4. Treat GPU time, network exposure and shutdown as engineering constraints
+
+Before a paid session we check the **actual GPU model/VRAM, CPU RAM, disk space, environment and CU rate**, and prepare what we can on CPU first. We keep the experimental API on **127.0.0.1**, stop when a preflight fails rather than silently changing the model, and terminate the server and runtime when evidence is saved.
+
+The *historical* Ollama demonstration opened a temporary Gradio sharing link, which was closed. The cleaned notebook disables public sharing by default. M1 used a loopback API; its permissive CORS/no-key warning is another reason not to expose it publicly. Neither notebook demonstrates a production-hardened service.
+
+### 5. Debug using observed state, not just our intentions
+
+M1's first server attempt failed to bind **port 8080**. We relaunched successfully on **8081**, but the manifest and request settings still contained stale 8080 values. Codex compared the **actual successful command, listening log and API response** with the planned configuration, documented the mismatch and preserved the original bytes. This is a more useful lesson than silently editing the history to make it look perfect.
+
+We also distinguish an **original executed A100 notebook** from a **CPU-default revision** that only passed CPU and simulated-response tests. "Improved code" is not automatically a newly verified A100 result.
+
+## What M1 measured (and what it did not)
+
+| Observation on the single December 22 run | Recorded value | Interpretation |
+| --- | ---: | --- |
+| Local readiness first detected | **9.01 s** after server startup | A real /health pass, not a repeated startup average |
+| Chat request | **HTTP 200, 1.32 s** | One completed local request |
+| Generated answer | **81 tokens** | Intelligible answer to a two-sentence MoE question, not a model-quality benchmark |
+| GPU usage at readiness | **20,696 MiB** | Device-wide snapshot, not isolated model-weight occupancy |
+| Highest sampled GPU usage | **20,726 MiB** (~20.24 GiB) | Highest of eight snapshots; **not** continuous peak VRAM |
+| Server RSS after completion | **1,622.67 MiB** | One host-process snapshot, not total host memory attributable to all model pages |
+| Exit | **Code 0** | Tracked server shut down cleanly |
+
+Here is the question we can now ask that was inaccessible in M0: **why can a 30.64 GiB on-disk model work with a sampled ~20.24 GiB of device memory?** We know the inference stack supports mapped/lazy placement, but **M1 did not identify the exact tensors resident on each device**. An initial result is evidence to investigate, not permission to invent a neat memory breakdown.
+
+The model's own response said all expert weights must be "loaded" into memory. That overstates the requirement: they must be **accessible**, not necessarily simultaneously resident in GPU VRAM. We retain the original answer and correct its interpretation in the [M1 report](../results/m1_20261222T062337Z/README.md#what-the-model-said).
+
+## How we collaborate and preserve evidence
+
+Russell directs the learning questions and approves each experiment; ChatGPT helps discuss and draft a plan; Codex checks it and opens a **plan PR**; Russell and the Colab agent execute the *merged* plan with paid-GPU approval; Codex checks the **saved outputs against that plan** and opens a separate **results PR** for Russell to review. This is our current process, not a claim that every past action followed it retroactively.
+
+M0 taught us why review matters: the first notebook's assertions passed, but its diagram placed the PLE table in the wrong decoder layer. Source-code review corrected it, and Codex reran the revised CPU notebook. In M1, the port mismatch and missing external files were also kept visible rather than erased.
+
+Read [Who We Are](../agent-handoff/README.md#who-we-are) for contribution credit, [AGENTS.md](../AGENTS.md) for the working agreement and [the current handoff](../agent-handoff/HANDOFF.md) for the next authorized step. Personal first-person reflections are not invented on Russell's behalf.
+
+## How to follow along safely
+
+1. **Read the saved output first.** Understand the question and outcome before launching anything.
+2. **Run notebook 02 on CPU** to experiment with top-k routing and verify the worksheets yourself.
+3. **Run notebook 03's CPU checks** to understand setup checks; they do not load Qwen4.
+4. **For a paid A100 repeat only:** use the CPU-default notebook and an approved plan, check the current environment and model/build revisions, budget for the ~33 GB model download plus headroom, and capture actual versions, commands and logs. Do **not** use the original A100 export's "Run all" button.
+5. **For M2:** wait for an approved placement plan. Its purpose is to compare a fresh baseline with one explicit CPU-expert-offload condition, with repeated timings and memory evidence. There are no M2 data to show yet.
+
+**About the diagrams:** both SVGs contain self-contained, script-free animation. Some Markdown viewers (including certain GitHub rendering paths) may show only a static frame. The static frame, captions and alt text convey the lesson without motion. Neither animation is instrumented telemetry.
+
+---
 
 ## Notebook guide
 
