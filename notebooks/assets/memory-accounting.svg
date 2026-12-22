@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="430" viewBox="0 0 960 430" role="img" aria-labelledby="m-title m-desc">
+<title id="m-title">How disk size, process RSS, host page cache and GPU VRAM differ</title>
+<desc id="m-desc">A 30.64 GiB GGUF exists as a file on local VM disk. The OS can map and cache file pages, and a server process can have resident file-backed and anonymous pages counted by RSS. GPU VRAM is a separate device measurement containing runtime allocations. Moving dots indicate conceptual access, not measured transfer or exact allocations. The figures cannot be added blindly.</desc>
+<rect width="960" height="430" rx="18" fill="#0f172a"/>
+<g font-family="Arial,sans-serif">
+<text x="32" y="42" font-size="23" font-weight="700" fill="#f8fafc">A model file is not a VRAM allocation</text>
+<text x="32" y="65" font-size="14" fill="#cbd5e1">Three different measurements, with memory mappings and caches in between.</text>
+<rect x="34" y="105" width="245" height="130" rx="12" fill="#24334c" stroke="#667f9f" stroke-width="2"/>
+<text x="53" y="134" font-size="19" font-weight="700" fill="#f8fafc">VM local disk</text>
+<text x="53" y="163" font-size="16" fill="#e0e7ff">GGUF shards</text>
+<text x="53" y="190" font-size="21" font-weight="700" fill="#f8fafc">30.64 GiB</text>
+<text x="53" y="217" font-size="13" fill="#b8c8de">Persistent only while VM lives</text>
+<rect x="355" y="105" width="249" height="130" rx="12" fill="#233e4b" stroke="#6bbab4" stroke-width="2"/>
+<text x="373" y="134" font-size="19" font-weight="700" fill="#f8fafc">Host memory</text>
+<text x="373" y="162" font-size="15" fill="#d1f3ed">Mapped / cached pages</text>
+<text x="373" y="185" font-size="15" fill="#d1f3ed">Process RSS includes</text>
+<text x="373" y="207" font-size="15" fill="#d1f3ed">resident mapped pages</text>
+<rect x="678" y="105" width="248" height="130" rx="12" fill="#283651" stroke="#8ca9ec" stroke-width="2"/>
+<text x="696" y="134" font-size="19" font-weight="700" fill="#f8fafc">GPU device memory</text>
+<text x="696" y="163" font-size="15" fill="#e0e7ff">Weights + cache + runtime</text>
+<text x="696" y="188" font-size="15" fill="#e0e7ff">Sampled via GPU utility</text>
+<text x="696" y="213" font-size="13" fill="#b8c8de">Not per-tensor attribution</text>
+<path d="M281 171 H347" fill="none" stroke="#6bbab4" stroke-width="3"/>
+<path d="M340 164 L350 171 L340 178" fill="none" stroke="#6bbab4" stroke-width="3"/>
+<circle cx="293" cy="171" r="5" fill="#bef0e7">
+<animate attributeName="cx" values="293;337;293" dur="5s" repeatCount="indefinite"/>
+</circle>
+<path d="M606 171 H669" fill="none" stroke="#8ca9ec" stroke-width="3"/>
+<path d="M662 164 L672 171 L662 178" fill="none" stroke="#8ca9ec" stroke-width="3"/>
+<circle cx="616" cy="171" r="5" fill="#d5dcff">
+<animate attributeName="cx" values="616;660;616" dur="5.5s" repeatCount="indefinite"/>
+</circle>
+<rect x="34" y="267" width="892" height="102" rx="12" fill="#1c2b40" stroke="#3e5573"/>
+<text x="53" y="296" font-size="17" font-weight="700" fill="#f8fafc">Read the instrument before adding the numbers</text>
+<text x="53" y="322" font-size="15" fill="#cbd5e1">Disk bytes ≠ RSS ≠ device VRAM. File-backed RSS and OS page cache can overlap.</text>
+<text x="53" y="348" font-size="15" fill="#cbd5e1">Record loading, readiness and generation separately; sampled peaks may miss brief spikes.</text>
+<text x="34" y="403" font-size="13" fill="#a8bbd3">Conceptual connections only. The boxes do not represent measured allocation proportions or transfers.</text>
+</g>
+</svg>

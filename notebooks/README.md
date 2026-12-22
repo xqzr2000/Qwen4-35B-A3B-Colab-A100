@@ -1,28 +1,28 @@
 # Qwen4 on Colab — A Learning and Engineering Walkthrough
 
-**From a first working chat to a measured experiment: what we built, why we chose each tool, what the evidence shows, and what remains unknown.**
+**From a working chat to a controlled memory–speed experiment: architecture fundamentals, engineering decisions, preserved evidence, and limitations.**
 
-**December 22, 2026.** M0 covered toy routing on CPU. M1 verified local inference on A100. In [M2](../results/m2_20261222T194723Z_731d00/README.md) we measured the memory and speed trade-off for two requested expert placements. The comparison is complete. Exact tensor placement remains unverified.
+**December 22, 2026.** M0 introduced sparse MoE computation on CPU, M1 verified A100 inference, and M2 measured the effect of two requested expert placements: **3,354 MiB less sampled VRAM** and **32.3% lower median decoding throughput** in the CPU-requested profile. Final tensor placement remains unverified. [Inspect the original M2 results](../results/m2_20261222T194723Z_731d00/README.md).
 
 [Who We Are](../agent-handoff/README.md#who-we-are) · [Project motivation](../why-and-what.md) · [Architecture study](../docs/ARCHITECTURE_STUDY.md) · [Results index](../results/README.md)
 
 > **A walkthrough you can read without renting a GPU.** We initially envisioned a reproducible, run-along Colab tutorial. But this model needs a large download, significant host storage, and an unusually capable GPU for our tested setup. This README instead walks through the **actual learning and engineering journey**. The preserved notebooks and raw artifacts remain available to inspect. The CPU-only architecture exercise is practical to run; the full A100 inference experiment is an optional, paid reproduction with explicit checks—not a casual "Run all" tutorial.
 
-## Notebook 04 · Reading the M2 comparison
-
-Start with the [CPU export](04_Qwen4_M2_Expert_Placement_CPU.ipynb) for offline checks. Both A and B are profiles in the [A100 export](04_Qwen4_M2_Expert_Placement_A100.ipynb). **View the A100 outputs only.** Its opening status text is stale and `RUN_STAGE_B_GPU = True`. Running all cells can start a large download and paid work. Automatic runtime release is off.
-
-Read the [M2 report](../results/m2_20261222T194723Z_731d00/README.md) alongside the [telemetry](../results/m2_20261222T194723Z_731d00/telemetry/telemetry.csv). Look at the `phase` column. Both profiles reached their highest resident host memory while loading, then the ordering reversed during measured requests. The [original plan](../docs/M2_EXPERIMENT_PLAN.md) explains why the two server commands differ by only one value.
-
 ## Choose your reading path
+
+This guide can be read **without a GPU**. Concepts and architectural sketches are separated from measured observations. The original chat transcripts and run artifacts remain available so readers can audit what happened.
 
 | If you want to… | Start here |
 | --- | --- |
-| Understand the learning progression and decisions | [Journey](#our-journey-so-far), [engineering tradeoffs](#engineering-choices-we-made) |
-| Learn enough theory to interpret the experiment | [MoE routing](#mental-model-1-sparse-compute-does-not-mean-sparse-storage), [memory accounting](#mental-model-2-model-size-is-not-gpu-memory) |
-| Try a no-GPU example | [Notebook 02](02_Qwen4_Architecture_Walkthrough_CPU.ipynb), then [run instructions](#run-the-architecture-walkthrough) |
-| Verify an actual A100 outcome without running it | [M1 measurements](#what-m1-measured-and-what-it-did-not), [original report and files](../results/m1_20261222T062337Z/README.md) |
-| Inspect the first real chat | [Ollama + Gradio demonstration](#first-working-demo--december-20-2026), [two preserved conversations](#work-progress-demo-two-real-conversations) |
+| Understand the whole story in a few minutes | [Journey and milestone table](#our-journey-so-far), then [M2 in one table](#m2--the-memory-and-speed-trade-off) |
+| See a real working self-hosted chat | [First Ollama + Gradio demo](#first-working-demo--december-20-2026) and [the original transcripts](#work-progress-demo-two-real-conversations) |
+| Understand how sparse MoE actually works | [Routing](#mental-model-1-sparse-compute-does-not-mean-sparse-storage), [M2 placement-policy animation](#what-changed-between-a-and-b) |
+| Understand why file size, RAM and VRAM differ | [Memory basics](#mental-model-2-model-size-is-not-gpu-memory), [memory accounting](#why-loading-and-generation-show-different-memory-numbers) |
+| Understand performance measurements | [Prefill versus decode](#prompt-processing-is-not-token-decoding), [measured M2 comparison](#m2--the-memory-and-speed-trade-off) |
+| Reproduce a lesson without paid compute | [CPU architecture exercise](#run-the-architecture-walkthrough), [notebook guide](#notebook-guide) |
+| Review how we work and what we could not verify | [Research lessons](#the-research-lesson--the-limits-are-part-of-the-result), [collaboration and evidence](#how-we-collaborate-and-preserve-evidence) |
+
+**About animated SVGs:** They explain concepts, not recorded model execution or telemetry. Some GitHub display paths show a static frame. Every diagram has a readable static layout, text description and adjacent prose. The actual M2 memory chart is separately labeled as **measured data**.
 
 ## Our journey so far
 
@@ -48,6 +48,33 @@ The original problem was **fitting a large model on an L4 with 24 GB of VRAM**. 
 | **Repeat M1 on GPU** | Available A100-class runtime like our recorded A100-SXM4-40GB; ample CPU RAM, roughly 33 GB for model shards **plus working room**, compatible CUDA build, GPU quota and paid compute | Recreate the live server and one completion **only if hardware, build, model revisions and conditions match** |
 
 Our M1 preflight reported **40,960 MiB GPU capacity, 83.47 GiB host RAM, 252.94 GB free VM disk** and a **9.59 CU/hour** Colab rate (as confirmed by Russell). These are *one allocation's observations*, not prerequisites promised by Colab or a record of total spend. Always inspect your own allocation and free space before downloading or allocating a paid GPU.
+
+## First working demo — December 20, 2026
+
+This was a **self-hosted inference demonstration**, not a training run or a measurement of the model's MoE architecture.
+
+```text
+Colab A100-40GB
+  ↓
+Ollama + Qwen4-35B-A3B (qwen4:35b-a3b)
+  ↓
+Local OpenAI-compatible API (127.0.0.1:11434/v1)
+  ↓
+Gradio streaming ChatInterface
+  ↓
+Russell's interactive conversation
+```
+
+- **Hardware recorded in original notebook:** NVIDIA A100-SXM4-40GB; approximately 83 GiB total system RAM and 199 GB available disk at the preflight check.
+- **What we observed:** the notebook captures environment/setup output and a successful Gradio launch, followed by tunnel shutdown; Russell confirmed he successfully chatted with the model.
+- **Responsiveness:** Russell described it as **“great, fast and smooth.”** We did **not** log measured latency or tokens/second.
+- **How the conversations were preserved:** Gradio messages were **not automatically embedded in the notebook**. The two examples below are transcribed from what Russell separately shared after the session. They are not reconstructed benchmark outputs.
+- **Scope:** the application does not register tools or request live weather data. This does not establish whether the underlying Qwen4 model can perform tool calling in a suitable harness.
+- **Sharing:** the original experiment used a temporary Gradio sharing URL, which was shut down. The revised notebook disables public sharing by default.
+
+## M0 — Learn the architecture before interpreting the benchmark
+
+We began with a CPU-only model of how routing and stored weights differ. It is educational by design: the shapes and arithmetic make sense without pretending to trace live Qwen4 tensors.
 
 ## Mental model 1: sparse compute does not mean sparse storage
 
@@ -82,6 +109,129 @@ Think in separate layers of accounting:
 | **KV and recurrent state** | Generation state that changes with sequence/configuration | A full accounting of allocations, scratch buffers and server policies |
 
 The M0 worksheet estimates, *under stated assumptions*, **60 MiB of recurrent state plus 20 KiB per retained token** for one sequence. This is a theoretical component estimate, **not** the amount of VRAM we measured in M1. The later context study will compare prediction with actual logs. See [the calculations](../docs/ARCHITECTURE_STUDY.md#how-does-the-cache-grow).
+
+## Run the architecture walkthrough
+
+Open [notebook 02](02_Qwen4_Architecture_Walkthrough_CPU.ipynb) in Colab, choose **Runtime → Change runtime type → None** for the hardware accelerator, then **Runtime → Run all**. The notebook uses PyTorch, NumPy, pandas and Matplotlib. It needs no credentials, model files or GPU.
+
+With the saved seed, `The` selects E1 and E6, while `cat` selects E5 and E7. Across all five inputs, the selection counts add up to ten. The router uses random vectors. The [architecture notes](../docs/ARCHITECTURE_STUDY.md) explain how its behavior relates to Qwen4.
+
+## M1 — Get one reproducible A100 completion
+
+Before comparing policies we needed a pinned model, a known server build, recorded setup and one successful request. This was our baseline *method*, not an M2 speed baseline.
+
+## What M1 measured (and what it did not)
+
+| Observation on the single December 22 run | Recorded value | Interpretation |
+| --- | ---: | --- |
+| Local readiness first detected | **9.01 s** after server startup | A real /health pass, not a repeated startup average |
+| Chat request | **HTTP 200, 1.32 s** | One completed local request |
+| Generated answer | **81 tokens** | Intelligible answer to a two-sentence MoE question, not a model-quality benchmark |
+| GPU usage at readiness | **20,696 MiB** | Device-wide snapshot, not isolated model-weight occupancy |
+| Highest sampled GPU usage | **20,726 MiB** (~20.24 GiB) | Highest of eight snapshots; **not** continuous peak VRAM |
+| Server RSS after completion | **1,622.67 MiB** | One host-process snapshot, not total host memory attributable to all model pages |
+| Exit | **Code 0** | Tracked server shut down cleanly |
+
+Here is the question we can now ask that was inaccessible in M0: **why can a 30.64 GiB on-disk model work with a sampled ~20.24 GiB of device memory?** We know the inference stack supports mapped/lazy placement, but **M1 did not identify the exact tensors resident on each device**. An initial result is evidence to investigate, not permission to invent a neat memory breakdown.
+
+The model's own response said all expert weights must be "loaded" into memory. That overstates the requirement: they must be **accessible**, not necessarily simultaneously resident in GPU VRAM. We retain the original answer and correct its interpretation in the [M1 report](../results/m1_20261222T062337Z/README.md#what-the-model-said).
+
+## M2 — The memory and speed trade-off
+
+**Our question:** If we ask the same `llama.cpp` server to put MoE expert weights for its first eight decoder layers on the CPU instead of making no such request, how do sampled device memory, process-resident host memory, and generation speed change?
+
+Our **prediction, written before the experiment**, was lower GPU use and potentially slower decoding with more host-side work. This was not a test of which experts the router *selects for each token*. The router's sparse computation and the **placement policy for its weight tensors** are separate questions.
+
+### One changed setting, not two different deployments
+
+We used one Colab A100-SXM4-40GB allocation, the **same pinned** GGUF weights and CUDA `llama.cpp` build, and identical request settings. The servers ran in sequence, with a fresh launch for each profile. Each served one application warmup and three measured requests.
+
+| Control | A · GPU-first request | B · CPU expert-layer request |
+| --- | --- | --- |
+| Only changed server flag | `--n-cpu-moe 0` | `--n-cpu-moe 8` |
+| Context capacity, concurrency | 4,096 tokens; one slot | Same |
+| Prompt and generation settings | Same 74-token prompt; temperature 0, seed 42; up to 256 output tokens | Same |
+| Sampling and evidence | Server logs, responses, request times, 0.5-second-interval memory telemetry | Same |
+
+This is a **controlled configuration comparison**, not a controlled proof of final per-tensor device residency. The [frozen plan](../docs/M2_EXPERIMENT_PLAN.md), [manifest](../results/m2_20261222T194723Z_731d00/run_manifest.json) and [review](../results/m2_20261222T194723Z_731d00/README.md) show the precise commands and remaining uncertainty.
+
+### What changed between A and B?
+
+![Animated conceptual comparison of two server placement requests. Profile A requests no CPU expert-layer overrides. Profile B requests CPU expert weights for decoder blocks zero through seven. Final tensor locations were not captured.](assets/expert-placement.svg)
+
+[Read the editable placement illustration](assets/expert-placement.svg)
+
+An MoE router chooses **experts to compute for each token**; the server separately decides **where weight tensors are kept or accessed**. The parameter `--n-cpu-moe 8` asks `llama.cpp` to override expert-weight placement for the **first eight of 40 decoder layers**. It does **not** mean “eight experts per token,” nor does it establish that all other layers were necessarily resident on the GPU.
+
+The pinned source maps the B setting to expert-weight patterns in blocks 0–7. B's startup log confirms a CPU override was encountered with `mmap` enabled. Neither standard-verbosity server log records **final per-tensor buffers**. Thus the animation shows our *requests*, not a measured memory map. [Review the placement evidence](../results/m2_20261222T194723Z_731d00/README.md#what-the-logs-establish-about-placement).
+
+### Our measured result
+
+| Measurement (warmup excluded from medians) | A: 0 CPU layers | B: 8 CPU layers | Interpretation |
+| --- | ---: | ---: | --- |
+| Highest **sampled device VRAM** | 20,726 MiB | 17,372 MiB | B was **3,354 MiB lower** |
+| Median **prompt processing** | 474.83 tok/s | 129.15 tok/s | B was **72.8% slower** |
+| Median **decode** (notebook formula) | 106.74 tok/s | 72.27 tok/s | B was **32.3% slower** |
+| Median **request wall time** | 2.567 s | 3.694 s | B took longer; answers differed in length |
+| Highest **server RSS during measured requests** | 1,996.10 MiB | 4,429.40 MiB | B was **2,433.30 MiB higher** |
+
+These are the readings from **one sequential A-then-B experiment**, not multi-run confidence intervals. “Highest sampled” is not a guaranteed physical peak; the half-second polling could miss brief spikes. The figures are reproducible from the saved [telemetry](../results/m2_20261222T194723Z_731d00/telemetry/telemetry.csv), [transcripts](../results/m2_20261222T194723Z_731d00/transcripts/m2_transcripts.jsonl), and [offline verifier](../results/m2_20261222T194723Z_731d00/verify.py).
+
+### Prompt processing is not token decoding
+
+![Animated conceptual timeline: several input tokens are processed during prefill, then new output tokens are generated sequentially in decode. This is not a recording of the M2 server.](assets/prefill-decode.svg)
+
+[Read the editable prefill/decode illustration](assets/prefill-decode.svg)
+
+- **Prefill / prompt processing:** the model ingests the input tokens and builds the state needed to continue. Prompt tok/s describes work on **input** tokens.
+- **Decode / generation:** the model predicts a new token, updates its state and repeats. Decode tok/s describes how rapidly it produces **output** tokens.
+- **Total request latency:** includes both phases and overhead; it is not interchangeable with either throughput. Our non-streaming request timing did **not** measure time to first token.
+
+In M2, the notebook divides **all generated tokens** by recorded generation seconds. The server's reported generation rate counts **one fewer decode step**, since the first token comes from the final prompt batch. That is why the notebook reports 106.74 / 72.27 tok/s while the server reports median 106.33 / 71.95 steps/s. We should always state the denominator before comparing rates. [Timing methodology](../results/m2_20261222T194723Z_731d00/README.md#why-the-answers-had-different-lengths).
+
+Both profiles received the same prompt, yet A generated **256 tokens and ended at the length limit**, while B produced **223 tokens and stopped normally**. B took longer despite fewer output tokens. We can compare *recorded per-token rates*, but unequal generated content limits a clean end-to-end latency claim. We did not collect logits or traces explaining the different text.
+
+### Why loading and generation show different memory numbers
+
+![Animated conceptual accounting of model file size, OS mappings and cache, process RSS, and GPU VRAM. The categories overlap in ways that prohibit naively adding them.](assets/memory-accounting.svg)
+
+[Read the editable memory illustration](assets/memory-accounting.svg)
+
+The **30.64 GiB GGUF on local disk** is not a promise of 30.64 GiB in device memory. `llama.cpp` can use mapped files and lazy loading. Different measurements answer different questions:
+
+| Metric | What it measures | Caution |
+| --- | --- | --- |
+| GGUF file size | Model shard bytes stored on the VM disk | Not allocated GPU VRAM |
+| Device VRAM | GPU-wide allocated/used memory at a sampled time | Includes caches and runtime overhead; not per-expert placement |
+| Server RSS (`VmRSS`) | Resident physical pages mapped into the server process | Can include file-backed pages; not “CPU expert weights” alone |
+| OS cache / host available memory | Broader VM page residency and available capacity | Overlaps with file-backed mappings; don't add blindly to RSS |
+| KV and recurrent state | Model state associated with context processing | Only part of total allocations; depends on engine policy |
+
+**This is the striking M2 result:** both profiles showed their **largest server RSS samples while loading** (A: 20,806.33 MiB; B: 17,350.26 MiB). But **during measured requests**, the ordering reversed: B's server RSS stayed over 4,300 MiB while A's stayed under 2,000 MiB. A headline “peak host memory” number alone would have hidden the runtime behavior we wanted to understand.
+
+**Measured M2 server RSS over time (not an animation):**
+
+![M2 sampled server RSS across loading, readiness, warmup and measured requests. Both profiles peaked while loading, but B had greater RSS during measured requests.](../results/m2_20261222T194723Z_731d00/rss.svg)
+
+[Open the chart and methods](../results/m2_20261222T194723Z_731d00/README.md#why-the-two-memory-readings-tell-different-stories)
+
+One possible contributor is the loader unmapping portions of mapped files after load, but we did **not** collect per-mapping evidence to attribute the drop. RSS does not isolate tensor ownership, and changes to OS page cache can also influence results. The server, VM and GPU have different accounting scopes. Memory measurements must be compared at the **same experiment phase**, with the instrument and units named.
+
+### The research lesson — the limits are part of the result
+
+**What we established:** both requests completed on one A100; requesting eight CPU expert layers coincided with **less sampled device VRAM, more measured-request server RSS, and slower prompt/decode throughput**. Our original direction-of-effect prediction was supported for these settings.
+
+**What we did not establish:** the final home of each tensor, exactly where expert arithmetic executed, the cause of every slowdown, a true continuous GPU peak, a statistically general throughput difference, or model-quality equivalence. A ran before B on a warm machine with substantial OS cache, so order effects remain possible.
+
+We preserved those limits instead of reverse-engineering a confident story from incomplete logs. For **M3**, the [current handoff](../agent-handoff/HANDOFF.md) separates **memory reserved for a larger configured window** from **work caused by a longer actual prompt**, and calls for phase-tagged telemetry and explicit cache-allocation logs *before* committing to GPU time. Our M0 estimate of **20 KiB per retained token** predicts about **80 MiB for 4,096 more tokens** in the relevant cache component; it does **not** predict a total VRAM increase of exactly 80 MiB.
+
+For an engineering portfolio, the transferable practice is as important as the number: **state a hypothesis, change one variable, record provenance, audit the raw evidence, and say where the evidence stops.** [Full results](../results/m2_20261222T194723Z_731d00/README.md) · [learning log](../docs/LEARNING_PROGRESS.md).
+
+## Notebook 04 · Reading the M2 comparison
+
+Start with the [CPU export](04_Qwen4_M2_Expert_Placement_CPU.ipynb) for offline checks. Both A and B are profiles in the [A100 export](04_Qwen4_M2_Expert_Placement_A100.ipynb). **View the A100 outputs only.** Its opening status text is stale and `RUN_STAGE_B_GPU = True`. Running all cells can start a large download and paid work. Automatic runtime release is off.
+
+Read the [M2 report](../results/m2_20261222T194723Z_731d00/README.md) alongside the [telemetry](../results/m2_20261222T194723Z_731d00/telemetry/telemetry.csv). Look at the `phase` column. Both profiles reached their highest resident host memory while loading, then the ordering reversed during measured requests. The [original plan](../docs/M2_EXPERIMENT_PLAN.md) explains why the two server commands differ by only one value.
 
 ## Engineering choices we made
 
@@ -132,22 +282,6 @@ M1's first server attempt failed to bind **port 8080**. We relaunched successful
 
 We also distinguish an **original executed A100 notebook** from a **CPU-default revision** that only passed CPU and simulated-response tests. "Improved code" is not automatically a newly verified A100 result.
 
-## What M1 measured (and what it did not)
-
-| Observation on the single December 22 run | Recorded value | Interpretation |
-| --- | ---: | --- |
-| Local readiness first detected | **9.01 s** after server startup | A real /health pass, not a repeated startup average |
-| Chat request | **HTTP 200, 1.32 s** | One completed local request |
-| Generated answer | **81 tokens** | Intelligible answer to a two-sentence MoE question, not a model-quality benchmark |
-| GPU usage at readiness | **20,696 MiB** | Device-wide snapshot, not isolated model-weight occupancy |
-| Highest sampled GPU usage | **20,726 MiB** (~20.24 GiB) | Highest of eight snapshots; **not** continuous peak VRAM |
-| Server RSS after completion | **1,622.67 MiB** | One host-process snapshot, not total host memory attributable to all model pages |
-| Exit | **Code 0** | Tracked server shut down cleanly |
-
-Here is the question we can now ask that was inaccessible in M0: **why can a 30.64 GiB on-disk model work with a sampled ~20.24 GiB of device memory?** We know the inference stack supports mapped/lazy placement, but **M1 did not identify the exact tensors resident on each device**. An initial result is evidence to investigate, not permission to invent a neat memory breakdown.
-
-The model's own response said all expert weights must be "loaded" into memory. That overstates the requirement: they must be **accessible**, not necessarily simultaneously resident in GPU VRAM. We retain the original answer and correct its interpretation in the [M1 report](../results/m1_20261222T062337Z/README.md#what-the-model-said).
-
 ## How we collaborate and preserve evidence
 
 Russell directs the learning questions and approves each experiment; ChatGPT helps discuss and draft a plan; Codex checks it and opens a **plan PR**; Russell and the Colab agent execute the *merged* plan with paid-GPU approval; Codex checks the **saved outputs against that plan** and opens a separate **results PR** for Russell to review. This is our current process, not a claim that every past action followed it retroactively.
@@ -186,34 +320,9 @@ Read [Who We Are](../agent-handoff/README.md#who-we-are) for contribution credit
 
 Use the [CPU-default edition](03_Qwen4_Inference_CPU.ipynb) for new runs. **Run all** starts with offline configuration checks. For an approved GPU repeat, inspect the A100 preflight before confirming the build and 32.90 GB download. Keep the API on loopback. Save the notebook with its outputs and release the paid runtime after saving the evidence.
 
-## Run the architecture walkthrough
+## Appendix — Original chat transcripts
 
-Open [notebook 02](02_Qwen4_Architecture_Walkthrough_CPU.ipynb) in Colab, choose **Runtime → Change runtime type → None** for the hardware accelerator, then **Runtime → Run all**. The notebook uses PyTorch, NumPy, pandas and Matplotlib. It needs no credentials, model files or GPU.
-
-With the saved seed, `The` selects E1 and E6, while `cat` selects E5 and E7. Across all five inputs, the selection counts add up to ten. The router uses random vectors. The [architecture notes](../docs/ARCHITECTURE_STUDY.md) explain how its behavior relates to Qwen4.
-
-## First working demo — December 20, 2026
-
-This was a **self-hosted inference demonstration**, not a training run or a measurement of the model's MoE architecture.
-
-```text
-Colab A100-40GB
-  ↓
-Ollama + Qwen4-35B-A3B (qwen4:35b-a3b)
-  ↓
-Local OpenAI-compatible API (127.0.0.1:11434/v1)
-  ↓
-Gradio streaming ChatInterface
-  ↓
-Russell's interactive conversation
-```
-
-- **Hardware recorded in original notebook:** NVIDIA A100-SXM4-40GB; approximately 83 GiB total system RAM and 199 GB available disk at the preflight check.
-- **What we observed:** the notebook captures environment/setup output and a successful Gradio launch, followed by tunnel shutdown; Russell confirmed he successfully chatted with the model.
-- **Responsiveness:** Russell described it as **“great, fast and smooth.”** We did **not** log measured latency or tokens/second.
-- **How the conversations were preserved:** Gradio messages were **not automatically embedded in the notebook**. The two examples below are transcribed from what Russell separately shared after the session. They are not reconstructed benchmark outputs.
-- **Scope:** the application does not register tools or request live weather data. This does not establish whether the underlying Qwen4 model can perform tool calling in a suitable harness.
-- **Sharing:** the original experiment used a temporary Gradio sharing URL, which was shut down. The revised notebook disables public sharing by default.
+The following transcript text was supplied by Russell after the first interactive Ollama + Gradio session. We preserve it for provenance. It is not the measured M2 workload, and any pre-answer text is not independently verified internal reasoning.
 
 ## Work progress demo: two real conversations
 
