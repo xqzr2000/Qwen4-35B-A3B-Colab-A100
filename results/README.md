@@ -9,7 +9,7 @@ Each folder records one run. Start with its **README** for the question, outcome
 | Run | Question | Outcome |
 | --- | --- | --- |
 | [`m1_20261222T062337Z`](m1_20261222T062337Z/README.md) | Could the pinned CUDA build of `llama.cpp` serve Qwen4 Q4_K_M on a Colab A100-40GB? | **Passed.** The local API returned a two-sentence answer and the server shut down cleanly. This was a single smoke test. |
-| [`m2_20261222T194723Z_731d00`](m2_20261222T194723Z_731d00/README.md) | What changed between `--n-cpu-moe 0` and `8`? | B used 3,354 MiB less sampled VRAM and decoded more slowly. Exact placement remains open. |
+| [`m2_20261222T194723Z_731d00`](m2_20261222T194723Z_731d00/README.md) | What changed between `--n-cpu-moe 0` and `8`? | B used 3,354 MiB less sampled VRAM and decoded more slowly. Comparison complete. Exact placement unverified. |
 
 ## How to read a folder name
 

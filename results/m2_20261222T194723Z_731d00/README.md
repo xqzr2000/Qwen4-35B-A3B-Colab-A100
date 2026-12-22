@@ -2,7 +2,7 @@
 
 **December 22, 2026 UTC · A100-SXM4-40GB · Placement unverified**
 
-With `--n-cpu-moe 8`, the highest sampled GPU memory was **3,354 MiB lower** and median decode throughput was **32.3% lower** than with `--n-cpu-moe 0`. Both configurations served all four requests. We completed the configuration comparison and left M2 open for evidence of exactly which tensors occupied each device.
+With `--n-cpu-moe 8`, the highest sampled GPU memory was **3,354 MiB lower** and median decode throughput was **32.3% lower** than with `--n-cpu-moe 0`. Both configurations served all four requests. Russell accepted the configuration comparison in [PR #14](https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100/pull/14). The [follow-up review](../../docs/LEARNING_PROGRESS.md#december-22-2026-utc--what-we-will-carry-into-m3) found no additional records identifying final tensor placement.
 
 [Who We Are](../../agent-handoff/README.md#who-we-are) · [Plan as merged](https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100/blob/4d05225e8c628d112ddec77fa021152d40917208/docs/M2_EXPERIMENT_PLAN.md) · [CPU preparation](../../notebooks/04_Qwen4_M2_Expert_Placement_CPU.ipynb) · [A100 outputs](../../notebooks/04_Qwen4_M2_Expert_Placement_A100.ipynb) · [Results index](../README.md)
 

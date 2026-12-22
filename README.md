@@ -72,11 +72,11 @@ The largest server RSS readings came during loading. During generation, the serv
 | --- | --- | --- |
 | M0 · Architecture (Study 0) | Complete on CPU | Toy routing, expert and cache calculations, four-stream shape checks |
 | M1 · A100 setup | Passed | [Pinned build, Q4_K_M shards, health check and completion](results/m1_20261222T062337Z/README.md) |
-| M2 · Placement (Study 1) | Comparison recorded, placement verification open | [A100 results and limitations](results/m2_20261222T194723Z_731d00/README.md) · [Plan](docs/M2_EXPERIMENT_PLAN.md) |
-| M3 · Context (Study 2) | Planned | Compare 4K, 8K and, if feasible, 16K with measured prompt lengths |
+| M2 · Placement (Study 1) | Complete for the requested settings. Exact placement unverified. | [A100 results and limitations](results/m2_20261222T194723Z_731d00/README.md) · [Plan](docs/M2_EXPERIMENT_PLAN.md) |
+| M3 · Context (Study 2) | [Planning discussion](agent-handoff/HANDOFF.md) | Compare 4K, 8K and, if feasible, 16K with measured prompt lengths |
 | M4 · Synthesis | Planned | Recheck reproducibility and report limitations |
 
-[Study 3](docs/EXPERIMENTS.md) on MTP speculative decoding remains optional. The [current handoff](agent-handoff/HANDOFF.md) asks for existing M2 records only. Further paid work requires Russell’s approval.
+[Study 3](docs/EXPERIMENTS.md) on MTP speculative decoding remains optional. The [current handoff](agent-handoff/HANDOFF.md) opens the M3 planning discussion with ChatGPT. Further paid work requires Russell’s approval.
 
 ## Prompts for each agent
 
@@ -172,8 +172,8 @@ Use the [M1 build and model revisions](results/m1_20261222T062337Z/README.md) as
 
 ## Remaining research goals
 
-1. Check whether additional M2 logs identify the exact expert buffers and other placement changes.
-2. Plan the context study with measured prompt lengths and a fixed placement policy.
+1. Separate the cost of reserving a larger context window from the cost of processing more tokens.
+2. Compare observed cache allocations with the M0 estimates and track total VRAM separately.
 3. Publish reproducible observations and explain how they compare with the CPU predictions.
 
 ## Sources and credits
