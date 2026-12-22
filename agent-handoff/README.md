@@ -10,6 +10,17 @@ Our work develops through discussion and revision. We use **“we”** for share
 
 Personal experiences and reflections belong to Russell: we use **“I”** only for words he has provided or reviewed and adopted as his own. AI-drafted documentation and experimental claims should be transparent and supported by actual work, not presented as firsthand AI experience.
 
+## How we work together
+
+Russell carries the work between three chats. Each begins with the [standing instructions](../AGENTS.md) and the [current handoff](HANDOFF.md) on GitHub. The [prompts for each agent](../README.md#prompts-for-each-agent) show what Russell asks at each step.
+
+| Stage | Who does what | What moves to the next step |
+| --- | --- | --- |
+| Choose the experiment | Russell discusses progress with ChatGPT in Hosting-Qwen and decides what to test. ChatGPT drafts the plan. | Russell gives Codex the agreed draft. |
+| Publish the plan | Codex checks the draft against the protocol and opens a plan PR. Russell reviews and merges it. | The Colab agent reads both files at the merged commit. |
+| Run the experiment | Russell and the Colab agent prepare the notebook, run the agreed test and preserve the outputs, including failures. | Russell gives Codex one executed notebook containing the run details. |
+| Review the evidence | Codex checks the notebook against the plan and opens a results PR. Russell decides what to merge. | The updated handoff and learning log inform the next Hosting-Qwen discussion. |
+
 ## Who did what in M0
 
 | Contributor | What they did during the CPU walkthrough |
@@ -24,11 +35,6 @@ The first walkthrough passed its assertions, yet the diagram showed the n-gram t
 
 The [published notebook](../notebooks/02_Qwen4_Architecture_Walkthrough_CPU.ipynb) shows the corrected CPU rerun. The [learning log](../docs/LEARNING_PROGRESS.md) distinguishes it from Russell’s original Colab run.
 
-## Continuing the work
+## Where to find the record
 
-We keep [one current handoff](HANDOFF.md) for the next session. When a result or decision changes the next step, we update that file in place. The [learning log](../docs/LEARNING_PROGRESS.md) records the observations over time, and [pull requests](https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100/pulls?q=is%3Apr+is%3Amerged) show how the repository changed.
-
-- **In Codex**, start from the repository’s [agent instructions](../AGENTS.md) and compare the handoff with the current branch.
-- **In Colab**, share the handoff and the relevant notebook with the agent. After a run, save the executed notebook and record who ran it, the runtime and versions, what passed or failed, and what remains uncertain. Review outputs for credentials and private data before sharing them.
-
-Our [writing conventions](../docs/WRITING_CONVENTIONS.md) explain how we credit contributions and separate measurements from predictions.
+The [current handoff](HANDOFF.md) changes in place. The [learning log](../docs/LEARNING_PROGRESS.md) preserves dated observations. The [merged PRs](https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100/pulls?q=is%3Apr+is%3Amerged) show how the plan and results changed. Our [writing conventions](../docs/WRITING_CONVENTIONS.md) explain how we credit each contribution.

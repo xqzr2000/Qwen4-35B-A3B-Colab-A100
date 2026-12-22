@@ -6,7 +6,9 @@
 
 Can we serve the Q4_K_M model through a pinned CUDA build of `llama.cpp` on the A100 that Colab assigns and get a real answer from the local API?
 
-**Next action.** Prepare the M1 notebook on CPU. The [project plan](../docs/PROJECT_PLAN.md) proposes `notebooks/03_Qwen4_A100_Inference.ipynb`. The server build, GGUF revision and supported flags still need verification. Check [open PRs](https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100/pulls) and `main` for work since this update.
+**Next action.** Russell and ChatGPT will draft the M1 plan in Hosting-Qwen. Codex will open the plan PR. After Russell merges it, the Colab agent can begin preparing the notebook on CPU. The M1 plan PR and run are both pending.
+
+**Notebook.** The [project plan](../docs/PROJECT_PLAN.md) proposes `notebooks/03_Qwen4_A100_Inference.ipynb`. The server build, GGUF revision and supported flags still need verification. Check [open PRs](https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100/pulls) and `main` for work since this update.
 
 ## Evidence we have
 
@@ -25,8 +27,10 @@ Neither run measured Qwen4 expert placement, peak VRAM or throughput with `llama
 
 The [experiment protocol](../docs/EXPERIMENTS.md) covers M2 expert placement and M3 context length. Those comparisons follow a working M1 setup.
 
-## Start a new chat
+## Continue in a new chat
 
-> Continue work on https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100. Read AGENTS.md and agent-handoff/HANDOFF.md, then check the latest main branch and open PRs. Summarize what we have verified and propose the next step we can prepare on CPU.
+Use the [prompts for each agent](../README.md#prompts-for-each-agent), starting with ChatGPT in Hosting-Qwen. For M1, the question to settle before the plan PR is which short prompt and completion criteria will demonstrate that the local server can generate a usable response.
 
-When the next step changes, replace the current status and action here. Link the relevant PR, notebook and [dated observations](../docs/LEARNING_PROGRESS.md). Keep this file short enough to share with the Colab agent.
+Return **one executed notebook** to Codex. Include the [run details](../AGENTS.md#working-with-russell-chatgpt-and-the-colab-agent), the M1 checks above and any failures in its saved cells. Remove credentials and private links before sharing.
+
+In the results PR, update this handoff with the verified outcome, remaining uncertainty and next action. Link the plan PR, the notebook and the [dated observations](../docs/LEARNING_PROGRESS.md).
