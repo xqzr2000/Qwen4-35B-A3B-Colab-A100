@@ -20,7 +20,7 @@ The folder name matches the run ID in the [M1 manifest](m1_20261222T062337Z/run_
 | `20261222` | Calendar date in `YYYYMMDD` order |
 | `T062337Z` | `T` separates date and time. `062337` gives hours, minutes and seconds. `Z` means UTC. |
 
-The timestamp identifies the start of the run. Individual events have their own timestamps. For example, the [M1 telemetry](m1_20261222T062337Z/telemetry.csv) places the completed request at 06:54:10 UTC. The revised [notebook 03](../notebooks/03_Qwen4_A100_Inference.ipynb) also appends eight random hexadecimal characters to keep new run IDs unique.
+The timestamp identifies the start of the run. Individual events have their own timestamps. For example, the [M1 telemetry](m1_20261222T062337Z/telemetry.csv) places the completed request at 06:54:10 UTC. The revised [notebook 03 (CPU)](../notebooks/03_Qwen4_Inference_CPU.ipynb) also appends eight random hexadecimal characters to keep new run IDs unique.
 
 ## How future results will appear
 
@@ -28,4 +28,4 @@ The timestamp identifies the start of the run. Individual events have their own 
 - **Each report explains what happened.** It links the approved plan and notebook, identifies the hardware, model and software revisions, and reports measurements with units. Failed or incomplete runs include the last successful step and any available error output.
 - **Comparisons link back to the runs.** For example, the planned M2 report will show GPU-first and partial CPU expert placement side by side, with VRAM use and decode speed for each setting. Readers will be able to distinguish warmups, measured repeats and summary values.
 
-The [original M1 notebook](../notebooks/03_Qwen4_A100_Inference_tested.ipynb) is in `notebooks/` for viewing saved outputs. The run folder holds the report and supporting files, including the [server log](m1_20261222T062337Z/llama_server.log), [API response](m1_20261222T062337Z/m1_transcripts.jsonl) and [file checksums](m1_20261222T062337Z/SHA256SUMS). For runnable code, use the [notebook guide](../notebooks/README.md).
+The [original M1 notebook](../notebooks/03_Qwen4_Inference_A100.ipynb) is in `notebooks/` for viewing saved outputs. The run folder holds the report and supporting files, including the [server log](m1_20261222T062337Z/llama_server.log), [API response](m1_20261222T062337Z/m1_transcripts.jsonl) and [file checksums](m1_20261222T062337Z/SHA256SUMS). For runnable code, use the [notebook guide](../notebooks/README.md).

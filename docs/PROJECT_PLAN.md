@@ -83,8 +83,8 @@ The [M1 report](../results/m1_20261222T062337Z/README.md) records the tested mod
       00_Qwen4_Ollama_Gradio_Original.ipynb       # first run, archived
       01_Qwen4_Ollama_Gradio_Reproducible.ipynb   # cleaned, not rerun
       02_Qwen4_Architecture_Walkthrough_CPU.ipynb  # M0, executed on CPU
-      03_Qwen4_A100_Inference.ipynb               # M1, CPU default
-      03_Qwen4_A100_Inference_tested.ipynb        # M1, original A100 run
+      03_Qwen4_Inference_CPU.ipynb                # M1, CPU default
+      03_Qwen4_Inference_A100.ipynb               # M1, original A100 run
     scripts/
       inspect_hardware.py                   # planned
       run_experiments.py                   # planned
