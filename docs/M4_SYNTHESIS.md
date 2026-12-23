@@ -4,13 +4,13 @@
 
 [Illustrated walkthrough](../notebooks/README.md) · [Executed CPU analysis](../notebooks/06_Qwen4_M4_Synthesis_CPU.ipynb) · [Evidence and corrections](../results/m4_review/README.md) · [Contributors](../agent-handoff/README.md#who-we-are)
 
-Our [CS336 Track 3 model](https://github.com/xqzr2000/Stanford-CS336-Llama-Adaptation/tree/69186a4f95a440869909fa10032595bb7fcada05) had 1.38 billion parameters. We trained it from scratch, fine-tuned it and ran a chat on a T4. For Qwen4 we wanted to follow a token through a different architecture. Which weights does it use? Which earlier tokens can influence it? Where does all that information live?
+The [CS336 Track 3 model](https://github.com/xqzr2000/Stanford-CS336-Llama-Adaptation/tree/69186a4f95a440869909fa10032595bb7fcada05) had 1.38 billion parameters. We trained it from scratch, fine-tuned it and ran a chat on a T4. After that project, I wanted to follow a token through Qwen4's different architecture. Which weights does it use? Which earlier tokens can influence it? Where does all that information live? Together, we turned those questions into architecture exercises and A100 experiments.
 
 Three measurements made those questions concrete. Requesting eight layers of CPU experts saved **3,354 MiB** of sampled GPU memory and cost **32.3%** of median decode throughput. Doubling context capacity added **100 MiB** at readiness and changed short-prompt prefill by **less than a millisecond**. In a separate exploration, moving from Q4_K_M to Q8_0 increased disk space by **49%** and the highest sampled GPU memory by **73%**. Each comparison has its own controls.
 
 ## 1 · Which network processes the token?
 
-Russell first encountered *dense* in TensorFlow 2. When we called Track 3 a dense model, he wondered whether that meant the same thing. The word describes two different choices.
+I first encountered *dense* in TensorFlow 2. When we described Track 3 as a dense model, I wanted to understand whether the word meant the same thing. The word describes two different choices.
 
 | Question | Meaning | Example |
 | --- | --- | --- |
@@ -75,8 +75,8 @@ Tensors have different sizes. Counting tensors alone cannot predict bytes. The [
 
 ## 5 · A walkthrough readers can actually follow
 
-Russell wanted readers to have the same chance to experiment that they had with Track 3. A 33 GB download and uncertain A100 availability made that a poor starting point. We made the [notebooks README](../notebooks/README.md) the lesson itself, with diagrams, predictions and links from claims to saved measurements.
+I wanted readers to have the same opportunity to experiment that I had with Track 3. A 33 GB download and uncertain A100 availability made that a poor starting point. We made the [notebooks README](../notebooks/README.md) the lesson itself, with diagrams, predictions and links from claims to saved measurements.
 
 Try it in three steps. Pick the 299-token prompt, predict which memory reading should change at 8K, then check the [two launch logs](../results/m3_20261223T024704Z_cf433b/logs/) before opening the [CPU reconstruction](../notebooks/06_Qwen4_M4_Synthesis_CPU.ipynb). That sequence lets a reader test the explanation without buying GPU time.
 
-Russell directed the study and supplied the learning reflections. ChatGPT helped plan M4. The **Colab agent, powered by Gemini**, worked with Russell on Colab and produced the original CPU synthesis. Codex checked the archives, corrected the notebook, reran it on CPU and prepared this report. [Review status and scope](../agent-handoff/HANDOFF.md)
+I set the learning questions, made the study decisions, and supplied the personal reflections. ChatGPT helped me plan M4. The **Colab agent, powered by Gemini**, worked with me on Colab and produced the original CPU synthesis. Codex independently checked the archives, corrected the notebook, reran the revised edition on CPU, and prepared this report. We kept those different roles and the corrections visible in the evidence. [Review status and scope](../agent-handoff/HANDOFF.md)
