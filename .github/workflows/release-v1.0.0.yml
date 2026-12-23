@@ -1,0 +1,52 @@
+name: Verify archived evidence and publish v1.0.0
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    paths:
+      - "docs/releases/v1.0.0.md"
+      - ".github/workflows/release-v1.0.0.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify the frozen study archives
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify M1–M3 and bonus artifacts (CPU only)
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd results/m1_20261222T062337Z && sha256sum -c SHA256SUMS)
+          python3 results/m2_20261222T194723Z_731d00/verify.py
+          python3 results/m3_20261223T024704Z_cf433b/verify.py
+          python3 results/bonus_a100_80gb_20261223T031653Z/verify.py
+
+  publish:
+    name: Publish the v1.0.0 GitHub Release
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create release once after verification
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          if gh release view v1.0.0 >/dev/null 2>&1; then
+            echo "v1.0.0 already exists; no changes to the release."
+          else
+            gh release create v1.0.0 \
+              --target "${GITHUB_SHA}" \
+              --title "v1.0.0 — Qwen4 architecture and A100 inference study" \
+              --notes-file docs/releases/v1.0.0.md
+          fi
