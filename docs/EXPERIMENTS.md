@@ -1,6 +1,6 @@
 # Focused A100 Inference Experiments
 
-**Study 0 complete on CPU.** M1 verified one live A100 completion. [M2 compared two requested configurations](../results/m2_20261222T194723Z_731d00/README.md). [M3 compared capacity and prompt work](../results/m3_20261223T024704Z_cf433b/README.md) with a prompt-length deviation. The detailed M3 plan governs where this overview differs. The separate [bonus A100-80GB run](../results/bonus_a100_80gb_20261223T031653Z/README.md) used different controls. [M4](M4_SYNTHESIS.md) used archived evidence on CPU. Russell’s acceptance is pending.
+**Study 0 complete on CPU.** M1 verified one live A100 completion. [M2 compared two requested configurations](../results/m2_20261222T194723Z_731d00/README.md). [M3 compared capacity and prompt work](../results/m3_20261223T024704Z_cf433b/README.md) with a prompt-length deviation. The detailed M3 plan governs where this overview differs. The separate [bonus A100-80GB run](../results/bonus_a100_80gb_20261223T031653Z/README.md) used different controls. [M4](M4_SYNTHESIS.md) used archived evidence on CPU, passed independent verification and was accepted. The study is complete.
 
 [Who We Are](../agent-handoff/README.md#who-we-are)
 
@@ -78,7 +78,7 @@ The [merged protocol](M2_EXPERIMENT_PLAN.md) specified zero optional MoE GPU cac
 
 ## M4 — CPU evidence review
 
-The Colab agent, powered by Gemini, executed the original synthesis under the [merged protocol](M4_SYNTHESIS_PLAN.md). Codex independently verified the four archives and reran the [corrected notebook](../notebooks/06_Qwen4_M4_Synthesis_CPU.ipynb) on CPU. The [review](../results/m4_review/README.md) separates the two executions. See the [current handoff](../agent-handoff/HANDOFF.md) for the acceptance decision.
+The Colab agent, powered by Gemini, executed the original synthesis under the [merged protocol](M4_SYNTHESIS_PLAN.md). Codex independently verified the four archives and reran the [corrected notebook](../notebooks/06_Qwen4_M4_Synthesis_CPU.ipynb) on CPU. The [review](../results/m4_review/README.md) separates the two executions. The [closure handoff](../agent-handoff/HANDOFF.md) records completion and identifies separately proposed future studies.
 
 ## Optional Study 3 — MTP speculative decoding (deferred beyond M4)
 
@@ -109,4 +109,4 @@ Only if a separate post-M4 research proposal is approved and server support is v
 - Stop on insufficient resources or repeated compatibility failure; record the issue instead of changing model quantization without review.
 - Deliver a memory table, context comparison, source-backed architecture explanation, complete logs and a learning reflection. No fabricated benchmark values.
 
-For current M4 acceptance, use [M4_SYNTHESIS_PLAN.md](M4_SYNTHESIS_PLAN.md). The stop conditions above describe historical and future **GPU** studies, not permission to start a paid run now. See [PROJECT_PLAN.md](PROJECT_PLAN.md) and [LEARNING_PROGRESS.md](LEARNING_PROGRESS.md).
+For the historical M4 acceptance criteria, see the frozen [M4_SYNTHESIS_PLAN.md](M4_SYNTHESIS_PLAN.md). The stop conditions above describe historical and future **GPU** studies, not permission to start a paid run now. See [PROJECT_PLAN.md](PROJECT_PLAN.md) and [LEARNING_PROGRESS.md](LEARNING_PROGRESS.md).
