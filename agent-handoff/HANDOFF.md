@@ -1,17 +1,28 @@
-# M4 · Results ready for Russell’s review
+# Completed Qwen4 architecture study · v1.0.0 handoff
 
-**December 23, 2026 UTC** · CPU execution and independent review finished. Acceptance and merge are pending. No release tag or further GPU work is proposed.
+**December 23, 2026 UTC** · M0–M4 accepted; architecture-focused phase complete. No additional GPU work is authorized.
 
-[Who We Are](README.md#who-we-are) · [Frozen plan](../docs/M4_SYNTHESIS_PLAN.md) · [Results index](../results/README.md) · [Learning log](../docs/LEARNING_PROGRESS.md)
+[Who We Are](README.md#who-we-are) · [Evidence synthesis](../docs/M4_SYNTHESIS.md) · [Independent review](../results/m4_review/README.md) · [Release notes](../docs/releases/v1.0.0.md)
 
-## What changed
+## Completion decision
 
-[PR #22](https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100/pull/22) merged the plan at `e354c90b7e1ed7d945c55d13435e0577193540fb`. The **Colab agent, powered by Gemini**, prepared and ran the [original export](../notebooks/06_Qwen4_M4_Colab_Original.ipynb) for Russell. View that file only. Its bootstrap can change a local checkout.
+Russell accepted the M4 CPU synthesis after [PR #23](https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100/pull/23) merged. The Colab agent, powered by Gemini, produced the original CPU synthesis notebook; Codex independently verified the four prior archives, corrected analysis mistakes and executed the [reviewed edition](../notebooks/06_Qwen4_M4_Synthesis_CPU.ipynb). The [review record](../results/m4_review/README.md) documents **119 successful file-digest checks** and the distinction between the original and corrected notebooks.
 
-Codex verified the archives, reproduced the reported error and executed the [corrected notebook](../notebooks/06_Qwen4_M4_Synthesis_CPU.ipynb) on CPU. The [review](../results/m4_review/README.md) records all 119 digest checks, the original file hash, runtime metadata differences, corrected cache counts and the distinction between unified KV and recurrent allocations. Historical notebooks and run directories remain unchanged.
+M0 architecture, M1 live inference, M2 placement comparison, M3 context comparison, bonus A100-80GB exploration and M4 synthesis are now complete **within their recorded evidence limits**. The archival run folders, original notebooks and frozen milestone plans remain unchanged.
 
-## Decision for Russell
+## Publication
 
-1. Read [the synthesis](../docs/M4_SYNTHESIS.md) and [illustrated walkthrough](../notebooks/README.md). Check the connection to CS336 Track 3, the distinction between a dense layer and a dense model, and the explanation of quantization.
-2. Review notebook 06 and the [evidence limits](../results/m4_review/README.md). The M2 comparison leaves final placement unresolved. M3 missed its minimum by 61 tokens. Bonus launches used four slots and at most 1,841 prompt tokens. Two questions provide limited quality evidence.
-3. Accept and merge the results PR if satisfied, or request revisions. Record completion only after acceptance. Any new hardware experiments or release decision are separate.
+The [v1.0.0 notes](../docs/releases/v1.0.0.md) define the release's scope and reproducibility instructions. A one-time GitHub Actions publication workflow verifies the four archives and publishes v1.0.0 once the closure PR is merged to main. If the workflow cannot publish due to repository Actions permissions, Russell can create the same GitHub Release using the prepared notes. Verify the published release rather than assuming the workflow succeeded.
+
+## Questions we intentionally leave open
+
+- **M2:** exact device assignment of routed expert tensors was not traced.
+- **M3:** the longer prompt missed the planned 4,800-token minimum by 61 tokens.
+- **Bonus:** a configured 128K context was exercised only with short prompts; lazy-read timing was confounded by prompt reuse; two Q4/Q8 answers cannot establish quality parity.
+- **Telemetry:** GPU readings are highest sampled values, not continuously captured true peaks.
+
+These are transparent limitations, not incomplete acceptance gates. Any future experiment needs its own question, protocol, approval and evidence review. **Do not run saved A100 notebooks or start paid Colab jobs as part of release verification.**
+
+## For a reader or future collaborator
+
+Start with the [illustrated walkthrough](../notebooks/README.md), then [M4's synthesis](../docs/M4_SYNTHESIS.md), then the [results index](../results/README.md). To reproduce our archive checks without Qwen4 weights, follow the [offline verification guide](../results/m4_review/README.md#repeat-the-review). Retain the project's [human–AI authorship convention](README.md#who-we-are).
