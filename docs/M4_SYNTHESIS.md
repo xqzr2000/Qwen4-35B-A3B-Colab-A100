@@ -10,7 +10,7 @@ Three measurements made those questions concrete. Requesting eight layers of CPU
 
 ## 1 · Which network processes the token?
 
-I first encountered *dense* in TensorFlow 2. When we described Track 3 as a dense model, I wanted to understand whether the word meant the same thing. The word describes two different choices.
+I first encountered the word *dense* through TensorFlow 2. When we later called Track 3 a dense Transformer, I wondered whether it meant the same thing. It turns out the word describes two different choices.
 
 | Question | Meaning | Example |
 | --- | --- | --- |
@@ -75,8 +75,8 @@ Tensors have different sizes. Counting tensors alone cannot predict bytes. The [
 
 ## 5 · A walkthrough readers can actually follow
 
-I wanted readers to have the same opportunity to experiment that I had with Track 3. A 33 GB download and uncertain A100 availability made that a poor starting point. We made the [notebooks README](../notebooks/README.md) the lesson itself, with diagrams, predictions and links from claims to saved measurements.
+Track 3 had a Colab T4 notebook readers could try themselves. I hoped to offer something similar for Qwen4, but a 33 GB download and uncertain A100 availability made that impractical. Instead, we turned the [notebooks README](../notebooks/README.md) into a walkthrough with diagrams, predictions, and links from claims to saved measurements.
 
 Try it in three steps. Pick the 299-token prompt, predict which memory reading should change at 8K, then check the [two launch logs](../results/m3_20261223T024704Z_cf433b/logs/) before opening the [CPU reconstruction](../notebooks/06_Qwen4_M4_Synthesis_CPU.ipynb). That sequence lets a reader test the explanation without buying GPU time.
 
-I set the learning questions, made the study decisions, and supplied the personal reflections. ChatGPT helped me plan M4. The **Colab agent, powered by Gemini**, worked with me on Colab and produced the original CPU synthesis. Codex independently checked the archives, corrected the notebook, reran the revised edition on CPU, and prepared this report. We kept those different roles and the corrections visible in the evidence. [Review status and scope](../agent-handoff/HANDOFF.md)
+I chose the learning questions and made the study decisions. ChatGPT helped me plan M4, the **Colab agent, powered by Gemini**, worked with me on Colab and produced the original CPU synthesis, and Codex independently checked the archives, corrected the notebook, reran the revised edition on CPU, and prepared this report. We made those contributions and corrections visible in the evidence. [Review status and scope](../agent-handoff/HANDOFF.md)
