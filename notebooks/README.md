@@ -328,7 +328,7 @@ The choices behind the setup, such as local storage, `llama.cpp` over Ollama, an
 
 ## Who did what
 
-I chose the questions, approved each experiment and its GPU budget, and decided which results to accept. **ChatGPT** helped plan the studies. The **Colab agent, powered by Gemini**, worked with me on the Colab runs. **Codex** checked the evidence and corrected the analysis. After the release, **Claude** did the memory breakdown and drafted this version of the walkthrough. [How we work together](../agent-handoff/README.md#who-we-are)
+I chose the questions, approved each experiment and its GPU budget, and decided which results to accept. **ChatGPT** helped plan the studies. The **Colab agent, powered by Gemini**, worked with me on the Colab runs. **Codex** checked the evidence and corrected the analysis. After the release, **Claude** reviewed the earlier walkthrough, rewrote it as this page, drew the new diagrams, and did the memory breakdown in Part 6. Claude did not plan, run or review the M0–M4 experiments, and no second agent has reviewed its work yet. [Who worked on each part](../agent-handoff/README.md#who-worked-on-each-part)
 
 ## Notebook guide
 

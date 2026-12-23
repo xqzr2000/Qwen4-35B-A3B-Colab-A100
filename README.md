@@ -2,7 +2,7 @@
 
 After training a 1.38B-parameter Transformer in [CS336 Track 3](https://github.com/xqzr2000/Stanford-CS336-Llama-Adaptation), I wanted to understand what changes when each token selects its own experts and different layers handle context in different ways.
 
-Working with ChatGPT, the Colab agent (powered by Gemini), and Codex, we turned that curiosity into a structured investigation of Qwen4's architecture. We planned experiments, tested predictions on Colab A100s, independently reviewed the results, and preserved both our findings and their limitations. My goal was to learn how this model works; our shared work made that learning process reproducible and useful to others.
+Working with ChatGPT, the Colab agent (powered by Gemini), and Codex, we turned that curiosity into a structured investigation of Qwen4's architecture. After v1.0.0, Claude reviewed and rewrote the walkthrough. [See who did what](agent-handoff/README.md#who-we-are). We planned experiments, tested predictions on Colab A100s, independently reviewed the results, and preserved both our findings and their limitations. My goal was to learn how this model works; our shared work made that learning process reproducible and useful to others.
 
 ## Want to learn this project in detail? Start here
 
@@ -219,7 +219,7 @@ I started this project to understand a model architecture, not merely to demonst
 
 ## Sources and credits
 
-I chose what I wanted to learn and made the decisions about experiments, GPU use, and which results to accept. The technical work was collaborative: ChatGPT helped with research, planning, interpretation, and writing; the **Colab agent, powered by Gemini**, worked with me on Colab and produced the original CPU synthesis; and Codex independently checked the evidence, corrected and reran the revised CPU analysis, and prepared results for review. After v1.0.0, Claude did the memory breakdown and drafted the current walkthrough. We credit those contributions rather than presenting the work as mine alone.
+I chose what I wanted to learn and made the decisions about experiments, GPU use, and which results to accept. The technical work was collaborative: ChatGPT helped with research, planning, interpretation, and writing; the **Colab agent, powered by Gemini**, worked with me on Colab and produced the original CPU synthesis; and Codex independently checked the evidence, corrected and reran the revised CPU analysis, and prepared results for review. After v1.0.0, **Claude** reviewed and rewrote the walkthrough, edited this page to match, and did the memory breakdown. Claude did not plan, run or review the M0–M4 experiments. We credit those contributions rather than presenting the work as mine alone. [Who worked on each part](agent-handoff/README.md#who-worked-on-each-part)
 
 - [Qwen4-35B-A3B official model card](https://huggingface.co/Qwen/Qwen4-35B-A3B) and [Hugging Face release / architecture explanation](https://huggingface.co/blog/qwen4).
 - [ggml-org Qwen4 GGUF](https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF) and [llama.cpp](https://github.com/ggml-org/llama.cpp).
