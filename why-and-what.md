@@ -1,24 +1,24 @@
 # Why this project changed: from fitting a model to understanding it
 
-> Current rationale, December 20, 2026. Supersedes the original L4-oriented version of this document. The two earlier L4 planning documents remain in this repository as historical context.
+> Rationale updated after M4 acceptance, December 23, 2026. Supersedes the original L4-oriented version of this document. The two earlier L4 planning documents remain in this repository as historical context.
 
 [Who We Are](agent-handoff/README.md#who-we-are)
 
 ## Original idea (December 6, 2026)
 
-The initial project targeted Qwen4-35B-A3B on one Colab L4 GPU with approximately 24 GB nominal VRAM. A sophisticated memory problem was the attraction: use GGUF quantization, lazy PLE access, partial CPU expert offloading, fallback launch profiles, and benchmarks to run a model larger than the GPU's available VRAM.
+I began with the question of whether I could run Qwen4-35B-A3B on a single Colab L4 GPU with approximately 24 GB nominal VRAM. The attraction was the memory problem: a model larger than the available VRAM forces us to think about quantization, storage, and CPU/GPU placement.
 
-That was a reasonable learning proposal when the focus was **self-hosting under tight hardware constraints**. It was not yet an executed result.
+Together, we drafted a plan to use GGUF quantization, lazy PLE access, partial CPU expert offloading, fallback launch profiles, and benchmarks. This was a learning proposal about **self-hosting under tight hardware constraints**, not yet an executed result.
 
 ## What changed on December 20
 
-The [CS336 Track 3](https://github.com/xqzr2000/Stanford-CS336-Llama-Adaptation) project is now complete. The model was pretrained from random weights to a GPT-2 XL-level CORE milestone, then SFT- and DPO-post-trained; the released weights can be downloaded and used through the [Track 3 Colab T4 chat notebook](https://github.com/xqzr2000/Stanford-CS336-Llama-Adaptation/blob/main/notebooks/Track3_Chat.ipynb). That notebook already verifies exported artifacts, loads both models on Colab, samples answers, and tests multi-turn chat.
+In our [CS336 Track 3](https://github.com/xqzr2000/Stanford-CS336-Llama-Adaptation) work, we trained a 1.38B-parameter model from scratch to a GPT-2 XL-level CORE milestone, then applied SFT and DPO. We released both chat-model weights and demonstrated them through a [Colab T4 chat notebook](https://github.com/xqzr2000/Stanford-CS336-Llama-Adaptation/blob/main/notebooks/Track3_Chat.ipynb).
 
-This covers much of the **original L4 project's basic hosting/interaction workflow**: obtaining weights, loading them onto available GPU hardware, and generating responses from a released model. It does **not** cover GPU/CPU MoE placement, production-style model serving, or Qwen's hybrid architecture. Those are still distinct subjects; we should not overclaim overlap.
+That experience covered much of what I originally wanted from the L4 project: downloading weights, loading a model on a GPU, and interacting with it. It did **not** cover GPU/CPU MoE placement, production-style model serving, or Qwen4's hybrid architecture. Those remained distinct questions worth studying.
 
-We also decided to target whichever A100 Colab makes available rather than the 24 GB L4. With more VRAM, making Q4_K_M fit becomes a less distinctive core challenge. The model architecture itself becomes the better learning target.
+After discussing the tradeoffs with ChatGPT, I chose to target whichever A100 Colab allocates instead of the 24 GB L4. With more VRAM, simply making Q4_K_M fit was a less distinctive challenge. I wanted to understand the model architecture; together, we changed the experiments to serve that learning goal.
 
-## Current research question
+## Research question
 
 **How does a modern hybrid-attention sparse MoE language model work, and how do its memory and inference behaviors differ from the dense Llama model we built in CS336?**
 
@@ -26,14 +26,16 @@ Qwen4 is useful for this because its decoder combines 256-expert top-8 MoE routi
 
 ## What has happened since the plan revision
 
-Russell has now run a **first self-hosted chat** with Ollama and Gradio on Colab A100-40GB. He confirmed two successful conversations and characterized the speed as fast and smooth. We preserved his [first notebook](notebooks/00_Qwen4_Ollama_Gradio_Original.ipynb), added an [untested reproducible edition](notebooks/01_Qwen4_Ollama_Gradio_Reproducible.ipynb), and documented the examples in [our hosting report](docs/FIRST_HOSTING_MILESTONE.md). This establishes the initial interface/serving workflow, **not** MoE routing, memory-placement or hybrid-attention findings.
+I began with a **first self-hosted chat** using Ollama and Gradio on Colab A100-40GB. I confirmed two successful conversations and described the speed as fast and smooth. We preserved the [original notebook](notebooks/00_Qwen4_Ollama_Gradio_Original.ipynb), added a [reproducible edition that has not yet been retested](notebooks/01_Qwen4_Ollama_Gradio_Reproducible.ipynb), and documented the transcripts in our [hosting report](docs/FIRST_HOSTING_MILESTONE.md). That milestone demonstrated the interface and serving workflow; it did **not** establish MoE routing, memory placement, or hybrid-attention behavior.
+
+Next, we completed an M0 CPU architecture walkthrough, the M1 A100 inference smoke test, the M2 CPU expert placement-request comparison, and the M3 context-capacity experiment. The M4 CPU synthesis and independent review brought the architecture-focused study to a documented, accepted conclusion. The evidence still has boundaries: exact M2 tensor placement was not established, and the M3 long prompt missed its planned length minimum by 61 tokens.
 
 ## How the studies fit together
 
-1. **Completed on CPU.** We built a toy top-k MoE router and compared Qwen4 with the dense feed-forward layers in CS336 Track 3.
-2. One reproducible Q4_K_M A100 inference server, with a small memory-placement experiment.
-3. One controlled context-length experiment to understand hybrid attention's memory and latency implications.
-4. A short learning log tying hypotheses, observed measurements, limitations, and revised understanding together.
+1. **M0 · Architecture on CPU.** We built a toy top-k MoE router and compared Qwen4's expert and cache behavior with the dense feed-forward model from CS336 Track 3. [CPU walkthrough](notebooks/02_Qwen4_Architecture_Walkthrough_CPU.ipynb).
+2. **M1–M2 · Inference and placement on A100.** We established a reproducible Q4_K_M serving baseline and compared requested CPU expert placement with GPU-first settings, recording a memory/throughput tradeoff without claiming exact tensor residency. [M1 evidence](results/m1_20261222T062337Z/README.md) · [M2 evidence](results/m2_20261222T194723Z_731d00/README.md).
+3. **M3 · Context capacity versus prompt work.** We compared 4K and 8K settings with the same short input and recorded a separate longer-prompt observation, including its deviation from plan. [M3 evidence](results/m3_20261223T024704Z_cf433b/README.md).
+4. **M4 · Synthesis and review.** We reconstructed the archived results on CPU, checked the underlying evidence, corrected accounting and interpretation errors, and separated established findings from open questions. [M4 synthesis](docs/M4_SYNTHESIS.md) · [Independent review](results/m4_review/README.md).
 
 ## Deliberate omissions
 
@@ -41,8 +43,10 @@ No fine-tuning, no agent integration, no multiquant benchmark sweep, no broad co
 
 ## The portfolio story
 
-Track 3 documents how we **built, trained, post-trained, evaluated, and released** a dense language model. This repository is our next learning step: we will **read, reason about, and experimentally investigate** the design of a much larger modern MoE model. It is a continuation of the learning journey, not another downloaded-model demo.
+Track 3 documents how we **built, trained, post-trained, evaluated, and released** a dense language model. I began this Qwen4 study because I wanted to learn how a much larger sparse MoE model works, not simply repeat a downloaded-model demonstration. Working with AI collaborators, we read the architecture, made predictions, ran controlled tests, and checked the evidence before accepting conclusions.
 
-**Progress.** We documented the first A100 Ollama/Gradio chat and completed the [M0 CPU walkthrough](notebooks/02_Qwen4_Architecture_Walkthrough_CPU.ipynb). The [M1 `llama.cpp` smoke test](results/m1_20261222T062337Z/README.md) passed. We completed the [M2 configuration comparison](results/m2_20261222T194723Z_731d00/README.md) with exact placement unverified. Context length is the next question.
+This is my learning journey and our collaborative engineering record. I set the goals and make the project decisions; ChatGPT helps with planning and research, the Colab agent (powered by Gemini) assists with execution, and Codex independently reviews evidence and prepares repository changes. Our [Who We Are convention](agent-handoff/README.md#who-we-are) distinguishes shared work from individual contributions.
 
-Next: [README](README.md) | [Detailed plan](docs/PROJECT_PLAN.md) | [Experiments](docs/EXPERIMENTS.md)
+**Status.** M0–M4 are complete and accepted as an architecture-focused study, with the recorded limitations intact. We did not verify exact M2 tensor placement, stress-test context retrieval near the advertised limit, or establish quantization quality. Those would require separate future studies rather than retroactive claims about the completed work.
+
+Further reading: [README](README.md) | [Detailed plan](docs/PROJECT_PLAN.md) | [Experiments](docs/EXPERIMENTS.md)
