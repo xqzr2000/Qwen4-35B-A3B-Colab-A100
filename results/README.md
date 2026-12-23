@@ -14,12 +14,13 @@ This directory is the evidence index for our Qwen4-35B-A3B architecture and infe
 | [M1 · A100 inference](m1_20261222T062337Z/README.md) | Can pinned CUDA `llama.cpp` serve Q4_K_M on an A100-40GB? | Health check, one chat completion and clean shutdown passed; highest sampled device memory was **20,726 MiB**. | One request is a smoke test, not a throughput benchmark or a tensor-residency map. |
 | [M2 · CPU expert request](m2_20261222T194723Z_731d00/README.md) | What changes between `--n-cpu-moe 0` and `8`? | The eight-layer request used **3,354 MiB less highest sampled VRAM**, while median notebook decode fell from **106.74 to 72.27 tokens/s**. | Final tensor placement and the cause of every timing difference remain unverified. |
 | [M3 · Context and input length](m3_20261223T024704Z_cf433b/README.md) | Is reserving more context the same as processing more prompt tokens? | With the **same 299-token input**, 4K to 8K increased ready VRAM **100 MiB**, with median prefill **218.5 vs 219.4 ms**. On 8K, **4,739 input tokens** took **1,436.8 ms** median prefill. | The long input was **61 tokens short** of the frozen protocol's 4,800-token minimum. These are not full-window tests. |
+| **[M4 · CPU synthesis](../docs/M4_SYNTHESIS.md)** | Can we reconstruct the findings offline? | [119 digests verified and corrected notebook executed](m4_review/README.md). Awaiting acceptance. | No new inference or weight verification. |
 
 M1 and M2 ran on an **A100-SXM4-40GB**; M3 used an **A100-SXM4-80GB**. Compare conditions **within** their documented runs, not as if all three shared identical hardware or experimental controls.
 
 ## Additional A100-80GB exploration — not part of M3
 
-Russell received an uncommon high-memory Colab allocation and approved a separate bonus exploration. The Colab agent designed and ran it; Codex reviewed the archived evidence offline. Its scope and controls differed from the planned M3 matrix.
+Russell received an uncommon high-memory Colab allocation and approved a separate bonus exploration. The Colab agent, powered by Gemini, designed and ran it. Codex reviewed the archived evidence offline. Its scope and controls differed from the planned M3 matrix.
 
 [Read the bonus report](bonus_a100_80gb_20261223T031653Z/README.md) · [Raw evidence and offline verifier](bonus_a100_80gb_20261223T031653Z/)
 
@@ -50,7 +51,7 @@ Each experiment gets its **own immutable run folder**, including a repeat of a p
 | Evidence | Why it matters |
 | --- | --- |
 | [Plans and protocol](../docs/EXPERIMENTS.md) | Questions, predictions, controls, measurement definitions and stop conditions; see the milestone-specific frozen plans for M2 and M3. |
-| [Saved notebooks](../notebooks/README.md) | The Colab agent's actual code and executed outputs, including failures and deviations. |
+| [Saved notebooks](../notebooks/README.md) | Colab records from Russell and the Colab agent, powered by Gemini, alongside separately identified CPU reviews. |
 | Run manifests and raw logs | Hardware, model/build versions, server flags, timing fields and source observations. |
 | `SHA256SUMS` or `checksums.txt` | The archived file-integrity records; model weights are not stored here. |
 | Run-local `verify.py` | Codex's independent **offline** consistency checks. These do not constitute a fresh GPU inference rerun. |
@@ -59,21 +60,20 @@ Each experiment gets its **own immutable run folder**, including a repeat of a p
 To check an archive locally from the repository root:
 
 ```bash
+(cd results/m1_20261222T062337Z && sha256sum -c SHA256SUMS)
 python3 results/m2_20261222T194723Z_731d00/verify.py
 python3 results/m3_20261223T024704Z_cf433b/verify.py
 python3 results/bonus_a100_80gb_20261223T031653Z/verify.py
 ```
 
-M2, M3 and bonus verifiers respectively check **12**, **37** and **64** original file digests, in addition to their documented consistency checks. See each run README for the exact coverage and limitations.
+The M1, M2, M3 and bonus checks cover **6**, **12**, **37** and **64** original file digests, in addition to their documented consistency checks. See each run README for the exact coverage and limitations.
 
 ### Reading a run ID
 
 For example, `m1_20261222T062337Z` means **Milestone 1, December 22, 2026 at 06:23:37 UTC**. `T` separates the date from time; `Z` means UTC. M2 and M3 append short random suffixes to avoid collisions. Folder timestamps mark the run start; individual events have their own timestamps. The [M1 telemetry](m1_20261222T062337Z/telemetry.csv), for example, records the completed request at 06:54:10 UTC.
 
-## M4 — CPU-only synthesis planned; not executed
+## M4 — CPU synthesis under review
 
-Russell approved the [M4 synthesis plan](../docs/M4_SYNTHESIS_PLAN.md). The next Colab task is to audit and synthesize these archived results in a **new CPU-only notebook**, not to run a new GPU experiment. The [current handoff](../agent-handoff/HANDOFF.md) requires the plan to be merged before the Colab agent starts. A separate Codex review and Russell's acceptance are required before M4 can be marked complete.
-
-Open questions include final per-tensor expert placement in M2; behavior on **actually long** context inputs; and any performance/quality comparison that would require more repeated, matched requests. These are **not** silently promoted to established results, nor do they automatically justify another experiment. Russell may decide whether they merit a separate future plan. The M4 notebook is **not yet available** and no final synthesis or release has been claimed. See the [current handoff](../agent-handoff/HANDOFF.md).
+Read [the findings](../docs/M4_SYNTHESIS.md), inspect the [corrected CPU notebook](../notebooks/06_Qwen4_M4_Synthesis_CPU.ipynb) or follow the [reproduction instructions](m4_review/README.md#repeat-the-review). The [review record](m4_review/README.md) distinguishes the original Colab output from the independent rerun. Russell’s acceptance remains pending. No additional inference was performed.
 
 The [original M1 A100 notebook](../notebooks/03_Qwen4_Inference_A100.ipynb) is preserved for its saved outputs, and the [notebook guide](../notebooks/README.md) explains the learning journey and engineering choices. This results directory is the evidence trail, not a substitute for either.

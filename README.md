@@ -1,16 +1,18 @@
 # Qwen4-35B-A3B on Colab A100
 
-**Understanding a modern Mixture-of-Experts LLM through architecture study and focused inference experiments.**
+After training a 1.38B-parameter Transformer in [CS336 Track 3](https://github.com/xqzr2000/Stanford-CS336-Llama-Adaptation), we wanted to understand what changes when each token selects its own experts and different layers remember context in different ways. We studied Qwen4’s architecture, then tested specific predictions on Colab A100s.
 
-**Current stage — M4 evidence synthesis (planned, CPU only).** Russell approved a final learning/engineering synthesis using existing M0–M3 and bonus evidence. The next Colab task is a **CPU-only notebook**, not a new paid inference run. Read the [M4 plan](docs/M4_SYNTHESIS_PLAN.md) and [copyable Colab handoff](agent-handoff/HANDOFF.md). **Merge the M4 plan PR before asking the Colab agent to start.**
+**[Read the illustrated walkthrough](notebooks/README.md)** · [What does one token cost?](docs/M4_SYNTHESIS.md) · [Run the CPU analysis](notebooks/06_Qwen4_M4_Synthesis_CPU.ipynb)
 
-**December 23, 2026 · [M3 results](results/m3_20261223T024704Z_cf433b/README.md).** Doubling context capacity added 100 MiB at readiness on a Colab A100-80GB. With the same short prompt, median prefill changed by less than 1 ms. [See the illustrated comparison](notebooks/README.md#m3--capacity-and-prompt-work).
+| Question | What we observed |
+| --- | --- |
+| [Can CPU experts save GPU memory?](results/m2_20261222T194723Z_731d00/README.md) | Requesting eight layers saved 3,354 MiB of sampled GPU memory. Median decode fell from 106.74 to 72.27 tokens/s. Exact placement remains open. |
+| [Does doubling capacity slow a short prompt?](results/m3_20261223T024704Z_cf433b/README.md) | At 299 tokens, 4K → 8K added 100 MiB at readiness. Median prefill changed by 0.947 ms. |
+| [Does Q8 take twice the memory of Q4?](docs/M4_SYNTHESIS.md#4--why-didnt-q8-double-the-footprint) | In the separate 4K bonus comparison, Q8_0 used 1.49× the disk space and 1.73× the highest sampled GPU memory of Q4_K_M. |
 
-**December 22, 2026 · [M2 results](results/m2_20261222T194723Z_731d00/README.md).** On one Colab A100, requesting CPU expert weights for eight layers reduced the highest sampled GPU memory by 3,354 MiB. Median decode fell from 106.74 to 72.27 tokens/s. **Exact placement remains unverified.**
+**M4 · December 23, 2026** · The CPU synthesis and [independent review](results/m4_review/README.md) are ready for Russell’s acceptance. No A100 or model download is needed to follow the evidence.
 
 [Who We Are](agent-handoff/README.md#who-we-are) · [Prompts for each agent](#prompts-for-each-agent) · [Current handoff](agent-handoff/HANDOFF.md)
-
-**Separate A100-80GB exploration · December 23, 2026.** Russell requested extra tests after receiving a high-RAM allocation. The Colab agent tried 16K–128K windows, lazy reads and Q8_0. The largest actual input was 1,841 tokens. [See the observations and their limits](results/bonus_a100_80gb_20261223T031653Z/README.md).
 
 ## First hands-on milestone — December 20, 2026
 
@@ -50,11 +52,11 @@ In the [executed notebook](notebooks/02_Qwen4_Architecture_Walkthrough_CPU.ipynb
 
 The Qwen4 worksheet applies the same distinction to the published model dimensions. Across 40 layers, eight selected experts and one shared expert per layer account for **1.13B active expert weights out of 32.34B stored**. These figures cover expert matrices only. The M1 run below gives us device-wide readings for one configuration.
 
-Russell ran the original on Colab CPU with help from the Colab agent. Codex checked the sources and reran the revised notebook on CPU. See the [run notes](docs/LEARNING_PROGRESS.md) and [architecture comparison](docs/ARCHITECTURE_STUDY.md).
+Russell ran the original on Colab CPU with help from the Colab agent, powered by Gemini. Codex checked the sources and reran the revised notebook on CPU. See the [run notes](docs/LEARNING_PROGRESS.md) and [architecture comparison](docs/ARCHITECTURE_STUDY.md).
 
 ## M1 · What happened on the A100
 
-Russell and the Colab agent loaded the three Q4_K_M shards on local SSD. The server could not bind port 8080, so they used `127.0.0.1:8081`. The health check returned HTTP 200 after 9.01 seconds. A separate chat request returned a two-sentence answer in 1.32 seconds. The server exited cleanly.
+Russell and the Colab agent, powered by Gemini, loaded the three Q4_K_M shards on local SSD. The server could not bind port 8080, so they used `127.0.0.1:8081`. The health check returned HTTP 200 after 9.01 seconds. A separate chat request returned a two-sentence answer in 1.32 seconds. The server exited cleanly.
 
 The GGUF occupied **30.64 GiB on disk**. Device VRAM use went from 6 MiB before launch to **20,696 MiB after readiness**, then 20,726 MiB after the answer and 6 MiB after shutdown. The samples show why file size alone cannot predict GPU usage. They cannot tell us which experts or pages were resident, or how high memory use rose between samples.
 
@@ -84,15 +86,15 @@ We sent the same 299-token input at 4K and 8K. The larger window reserved anothe
 | M1 · A100 setup | Passed | [Pinned build, Q4_K_M shards, health check and completion](results/m1_20261222T062337Z/README.md) |
 | M2 · Placement (Study 1) | Complete for the requested settings. Exact placement unverified. | [A100 results and limitations](results/m2_20261222T194723Z_731d00/README.md) · [Plan](docs/M2_EXPERIMENT_PLAN.md) |
 | M3 · Context (Study 2) | Complete with a prompt-length deviation | [4K/8K capacity and prompt work](results/m3_20261223T024704Z_cf433b/README.md) · [Plan](docs/M3_EXPERIMENT_PLAN.md) |
-| M4 · Synthesis | **Plan drafted; execution pending** | [CPU-only synthesis protocol and acceptance gates](docs/M4_SYNTHESIS_PLAN.md) · [Colab handoff](agent-handoff/HANDOFF.md). No GPU run authorized. |
+| M4 · Synthesis | CPU review finished, acceptance pending | [Synthesis](docs/M4_SYNTHESIS.md) · [Review and corrections](results/m4_review/README.md) · [Frozen plan](docs/M4_SYNTHESIS_PLAN.md) |
 
-[Study 3](docs/EXPERIMENTS.md) on MTP speculative decoding remains optional and **outside M4**. The [current handoff](agent-handoff/HANDOFF.md) is ready for Russell to pass to the Colab agent **after this plan PR merges**.
+[Study 3](docs/EXPERIMENTS.md) on MTP speculative decoding remains optional and outside M4.
 
 ## Prompts for each agent
 
-Russell chooses the research question with ChatGPT, works through the notebook with the Colab agent and reviews separate plan and results pull requests. **The plan PR must merge before Colab starts; the results PR follows an executed notebook and independent evidence review.** Our default convention uses Codex for both PRs, but at Russell's request ChatGPT prepared the [M2 plan](docs/M2_EXPERIMENT_PLAN.md) and [M3 plan](docs/M3_EXPERIMENT_PLAN.md) directly. We adopted this evidence-first workflow after [M0](agent-handoff/README.md#who-did-what-in-m0), when a source review caught a diagram error that the notebook tests missed.
+Russell chooses the research question with ChatGPT, works through the notebook with the Colab agent (powered by Gemini) and reviews separate plan and results pull requests. **The plan PR must merge before Colab starts; the results PR follows an executed notebook and independent evidence review.** Our default convention uses Codex for both PRs, but at Russell's request ChatGPT prepared the [M2 plan](docs/M2_EXPERIMENT_PLAN.md) and [M3 plan](docs/M3_EXPERIMENT_PLAN.md) directly. We adopted this evidence-first workflow after [M0](agent-handoff/README.md#who-did-what-in-m0), when a source review caught a diagram error that the notebook tests missed.
 
-Use these general prompts for future GPU experiments alongside [AGENTS.md](AGENTS.md). **For the current M4 task, use the specific CPU-only [Colab handoff](agent-handoff/HANDOFF.md#copy-to-the-colab-agent-after-the-plan-pr-merges) and the [frozen synthesis plan](docs/M4_SYNTHESIS_PLAN.md) instead.**
+These prompts describe the process for future studies. For the current review, see the [handoff](agent-handoff/HANDOFF.md).
 
 ### 1. ChatGPT · Plan in Hosting-Qwen
 
@@ -118,7 +120,7 @@ Include any agreed changes to AGENTS.md. Open a plan PR for my review.
 Leave it unmerged and do not start a run.
 ```
 
-### 3. Colab agent · Prepare and run the notebook
+### 3. Colab agent, powered by Gemini · Prepare and run the notebook
 
 Russell merges the plan PR before starting this step. The notebook is the only file he brings back to Codex.
 
@@ -169,10 +171,10 @@ For an **independently approved future GPU study**, use the [M1 build and model 
 | [M2 experiment plan](docs/M2_EXPERIMENT_PLAN.md) | Controls, evidence requirements and stop conditions for the [recorded comparison](results/m2_20261222T194723Z_731d00/README.md) |
 | [M3 experiment plan](docs/M3_EXPERIMENT_PLAN.md) | Original controls and predictions for the [measured comparison](results/m3_20261223T024704Z_cf433b/README.md) |
 | [M4 CPU-only synthesis plan](docs/M4_SYNTHESIS_PLAN.md) | Frozen inputs, offline checks, notebook 06 specification and evidence-review gates |
-| [Current Colab-agent handoff](agent-handoff/HANDOFF.md) | Copyable agent prompt and required merge/GPU-approval gates |
-| [Learning progress](docs/LEARNING_PROGRESS.md) | Hosting history, M0–M3 evidence and limitations |
+| [Current handoff](agent-handoff/HANDOFF.md) | Evidence, outstanding questions and acceptance decision |
+| [Learning progress](docs/LEARNING_PROGRESS.md) | Hosting history, M0–M4 evidence and limitations |
 | [First A100 hosting milestone](docs/FIRST_HOSTING_MILESTONE.md) | Actual hardware evidence, user-reported successful chat, two transcripts, limitations and next steps |
-| [Illustrated Colab learning walkthrough](notebooks/README.md) | Chronological M0–M3 journey, illustrated measurements, saved outputs and two original chat examples |
+| [Illustrated Colab learning walkthrough](notebooks/README.md) | Chronological M0–M4 journey, illustrated measurements, saved outputs and two original chat examples |
 | [Original Ollama + Gradio Colab](notebooks/00_Qwen4_Ollama_Gradio_Original.ipynb) | Unmodified seven-cell first-run record, including observed output and shutdown |
 | [Reproducible Ollama + Gradio Colab](notebooks/01_Qwen4_Ollama_Gradio_Reproducible.ipynb) | Cleaned notebook with safer sharing defaults and a live completion check; **not yet rerun** |
 | [CPU architecture walkthrough](notebooks/02_Qwen4_Architecture_Walkthrough_CPU.ipynb) | Executed M0 notebook with five figures and worked examples |
@@ -181,19 +183,18 @@ For an **independently approved future GPU study**, use the [M1 build and model 
 | [04 · CPU preparation](notebooks/04_Qwen4_M2_Expert_Placement_CPU.ipynb) and [A100 export](notebooks/04_Qwen4_M2_Expert_Placement_A100.ipynb) | Executed M2 records. View saved A100 outputs only. GPU work is enabled. |
 | [05 · CPU checks](notebooks/05_Qwen4_M3_Context_CPU.ipynb) and [A100 export](notebooks/05_Qwen4_M3_Context_A100.ipynb) | M3 context study. View saved A100 outputs only. GPU work is enabled. |
 | [A100-80GB bonus report](results/bonus_a100_80gb_20261223T031653Z/README.md) | Exploratory 16K–128K settings, PLE lazy modes and Q8_0, separate from M3 |
+| [06 · M4 CPU synthesis](notebooks/06_Qwen4_M4_Synthesis_CPU.ipynb) | Executed offline review, corrected counts and figures. [Original export and changes](results/m4_review/README.md). |
 | [Experiment results](results/README.md) | Evidence index with key measurements, limitations and links to original run folders |
 | [M1 run record](results/m1_20261222T062337Z/README.md) | Original export, full response, resource snapshots and discrepancies |
 | [Archived L4 plan v1](docs/archive/qwen4_35b_a3b_on_colab_l4_deployment_github_plan.md) / [v2](docs/archive/qwen4_35b_a3b_on_colab_l4_deployment_github_plan_v2.md) | Superseded December 6 plans, retained in `docs/archive/` as project history |
 
-## M4 · Turning measurements into a defensible conclusion
+## M4 · What we can reproduce without an A100
 
-We have enough evidence to write the final synthesis **without renting another GPU**. Russell and the Colab agent will create the **planned** `notebooks/06_Qwen4_M4_Synthesis_CPU.ipynb`, verify the stored M1–M3 and bonus evidence on CPU, reconstruct selected comparisons from saved data, and explain what we learned. Codex will independently review the executed notebook in a **separate results PR**. Only then will we mark M4 complete or consider a release tag.
-
-**Next action:** Russell merges the [M4 plan PR](docs/M4_SYNTHESIS_PLAN.md), then copies the [M4-specific prompt](agent-handoff/HANDOFF.md#copy-to-the-colab-agent-after-the-plan-pr-merges) to the Colab agent. The agent returns one executed CPU-only notebook with saved output. An unmerged plan is not authorization to begin.
-
-**Future research is optional:** exact per-tensor expert placement, genuinely near-limit context inputs, and representative quantization-quality evaluation remain open. None is required to publish an honest final synthesis.
+The [reviewed notebook](notebooks/06_Qwen4_M4_Synthesis_CPU.ipynb) reconstructs the reported comparisons from saved inputs and verifies 119 file digests. It keeps the A100-40GB studies, A100-80GB context experiment and [bonus exploration](results/bonus_a100_80gb_20261223T031653Z/README.md) separate. The largest bonus prompt was 1,841 tokens even at 128K capacity. Testing retrieval near the limit, tracing tensor placement and scoring quantization quality would each need a new plan.
 
 ## Sources and credits
+
+Russell led the project. ChatGPT helped plan the studies. The **Colab agent, powered by Gemini**, worked with Russell on Colab and produced the original CPU synthesis. Codex independently checked the evidence, reran the revised analysis on CPU and prepared the results for review.
 
 - [Qwen4-35B-A3B official model card](https://huggingface.co/Qwen/Qwen4-35B-A3B) and [Hugging Face release / architecture explanation](https://huggingface.co/blog/qwen4).
 - [ggml-org Qwen4 GGUF](https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF) and [llama.cpp](https://github.com/ggml-org/llama.cpp).

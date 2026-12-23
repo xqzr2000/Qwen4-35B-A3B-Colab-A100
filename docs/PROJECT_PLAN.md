@@ -1,6 +1,6 @@
-# A100 Architecture-Focused Project Plan (v4 · M4 synthesis handoff)
+# A100 Architecture-Focused Project Plan (v4 · M4 results review)
 
-**Updated December 23, 2026** · M0 complete on CPU; [M1 passed on A100](../results/m1_20261222T062337Z/README.md); [M2 completed its configuration comparison](../results/m2_20261222T194723Z_731d00/README.md) with exact placement unverified. [M3 completed with a prompt-length deviation](../results/m3_20261223T024704Z_cf433b/README.md). [M4 CPU-only synthesis](M4_SYNTHESIS_PLAN.md) is now planned, not executed; no additional paid A100 run is approved.
+**Updated December 23, 2026** · M0 complete on CPU; [M1 passed on A100](../results/m1_20261222T062337Z/README.md); [M2 completed its configuration comparison](../results/m2_20261222T194723Z_731d00/README.md) with exact placement unverified. [M3 completed with a prompt-length deviation](../results/m3_20261223T024704Z_cf433b/README.md). [M4 CPU synthesis](M4_SYNTHESIS.md) has been executed and independently reviewed. Russell’s acceptance is pending.
 
 [Who We Are](../agent-handoff/README.md#who-we-are)
 
@@ -46,7 +46,7 @@ On December 20 Russell tested Qwen4 through **Ollama + Gradio** on Colab A100-40
 | **M1 · A100 setup (passed)** | Pinned `llama.cpp` and Q4_K_M, one slot, 4,096 context | [Successful health check, generation, resource snapshots and clean exit](../results/m1_20261222T062337Z/README.md) |
 | **M2 · Placement** | [First eight layers requested on CPU](M2_EXPERIMENT_PLAN.md) versus a fresh GPU-first baseline at 4K | [One warmup and three measured calls per profile](../results/m2_20261222T194723Z_731d00/README.md). Comparison complete. Exact placement unverified. |
 | **M3 · Context** | [Three-condition design](M3_EXPERIMENT_PLAN.md) with two context sizes | [Completed](../results/m3_20261223T024704Z_cf433b/README.md). C reached 4,739 tokens, 61 below target. Request sampling covered boundaries. |
-| **M4 · CPU-only synthesis (planned)** | [Verify archived evidence offline, compare predictions with observations, explain trade-offs and limitations](M4_SYNTHESIS_PLAN.md) | New **executed** `notebooks/06_Qwen4_M4_Synthesis_CPU.ipynb`, independent Codex results PR, final synthesis/status after Russell's review. No GPU or release before verification. |
+| **M4 · CPU synthesis** | [Frozen plan](M4_SYNTHESIS_PLAN.md) · [Synthesis](M4_SYNTHESIS.md) | [Executed notebook](../notebooks/06_Qwen4_M4_Synthesis_CPU.ipynb) and [review](../results/m4_review/README.md) ready for Russell. |
 
 ## Historical A100 runtime policy (for future approved studies, not M4)
 
@@ -84,6 +84,7 @@ The [M1 report](../results/m1_20261222T062337Z/README.md) records the tested mod
       LEARNING_PROGRESS.md
       M2_EXPERIMENT_PLAN.md               # completed and evidence-linked
       M3_EXPERIMENT_PLAN.md               # M3 protocol and link to review
+      M4_SYNTHESIS.md                     # findings and limitations
       M4_SYNTHESIS_PLAN.md                # active CPU-only plan and acceptance gates
     notebooks/
       00_Qwen4_Ollama_Gradio_Original.ipynb       # first run, archived
@@ -95,16 +96,18 @@ The [M1 report](../results/m1_20261222T062337Z/README.md) records the tested mod
       04_Qwen4_M2_Expert_Placement_A100.ipynb  # M2, view saved outputs only
       05_Qwen4_M3_Context_CPU.ipynb       # offline checks executed
       05_Qwen4_M3_Context_A100.ipynb      # view saved outputs only
-      06_Qwen4_M4_Synthesis_CPU.ipynb     # PLANNED; Colab agent delivers executed CPU-only file
+      06_Qwen4_M4_Colab_Original.ipynb   # unchanged Colab export, view only
+      06_Qwen4_M4_Synthesis_CPU.ipynb     # reviewed CPU execution
     scripts/
       inspect_hardware.py                   # planned
       run_experiments.py                   # planned
+    results/m4_review/                    # CPU review and corrections
     results/m1_20261222T062337Z/          # M1 report and supporting files
     results/m2_20261222T194723Z_731d00/  # M2 comparison and original artifacts
     results/m3_20261223T024704Z_cf433b/  # M3 evidence and offline verification
     results/bonus_a100_80gb_20261223T031653Z/  # separate exploration and offline verifier
 
-The two historical `scripts/` examples remain unimplemented and are **not** M4 dependencies. The [illustrated guide](../notebooks/README.md) covers M0–M3 and the bonus exploration; M4 will add an executed CPU synthesis notebook after review.
+The two historical `scripts/` examples remain unimplemented and are **not** M4 dependencies. The [illustrated guide](../notebooks/README.md) covers M0–M4 and the separate bonus exploration.
 
 ## Five questions that define success
 

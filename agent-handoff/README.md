@@ -4,7 +4,7 @@
 
 ## Who We Are
 
-We are Russell and the AI agents he works with. **Russell directs the learning and makes project decisions**: he sets the goals, asks and evaluates questions, chooses the experiments, and reviews the results. **AI agents assist with research, technical explanations, planning, coding, troubleshooting, and much of the writing.**
+We are Russell and the AI agents he works with. The **Colab agent, powered by Gemini**, assists Russell with Colab runs. ChatGPT helps plan the studies. Codex independently reviews the saved evidence and prepares repository changes. **Russell directs the learning and makes project decisions**: he sets the goals, asks and evaluates questions, chooses the experiments, and reviews the results. **AI agents assist with research, technical explanations, planning, coding, troubleshooting, and much of the writing.**
 
 Our work develops through discussion and revision. We use **“we”** for shared planning, investigation, and project work, without implying that every contributor performed every action. When the distinction matters, we identify who ran an experiment, verified a result, made a decision, or drafted a particular artifact. We name individual AI agents when their contribution is relevant.
 
@@ -21,16 +21,16 @@ Russell carries the work between three chats. Each begins with the [standing ins
 | Execute the agreed work | Russell and the Colab agent prepare the notebook, perform the **authorized** test or offline synthesis, and preserve outputs and failures. | Russell gives Codex one executed notebook containing provenance and results. |
 | Review the evidence | Codex checks the notebook against the plan and opens a results PR. Russell decides what to merge. | The updated handoff and learning log inform the next Hosting-Qwen discussion. |
 
-## What is different for M4
+## Who did what in M4
 
-Russell approved a CPU-only evidence synthesis after the M3 and bonus reviews. This plan PR was prepared by ChatGPT as the planning collaborator. **The M4 notebook does not yet exist**: after Russell merges the plan, the Colab agent will create and execute it on CPU from existing archives, without enabling paid GPU stages. Codex then performs an independent review in a separate results PR. Do not present the proposal or its documentation as an executed result or attribute future CPU checks to an agent before they happen.
+Russell set the learning goals and provided his reflections on Track 3, quantization and teaching without an A100. ChatGPT prepared the [plan](../docs/M4_SYNTHESIS_PLAN.md). The **Colab agent, powered by Gemini**, built and executed the [original CPU synthesis](../notebooks/06_Qwen4_M4_Colab_Original.ipynb). Codex preserved that export, checked the archives, corrected the notebook and ran the [reviewed edition](../notebooks/06_Qwen4_M4_Synthesis_CPU.ipynb) on CPU. Russell decides whether to accept the results.
 
 ## Who did what in M0
 
 | Contributor | What they did during the CPU walkthrough |
 | --- | --- |
-| Russell | Ran the original notebook on Colab CPU with the Colab agent, chose to publish the corrected edition and merged PR #4. |
-| Colab agent | Helped Russell run the notebook and prepared a handoff summarizing the saved outputs and proposed next steps. |
+| Russell | Ran the original notebook on Colab CPU with the Colab agent (powered by Gemini), chose to publish the corrected edition and merged PR #4. |
+| Colab agent, powered by Gemini | Helped Russell run the notebook and prepared a handoff summarizing the saved outputs and proposed next steps. |
 | Codex | Checked the export against the source code, reproduced the calculations on CPU, corrected the notebook and opened [PR #4](https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100/pull/4). |
 
 ## How a correction travels from Colab to GitHub
@@ -41,7 +41,7 @@ The [published notebook](../notebooks/02_Qwen4_Architecture_Walkthrough_CPU.ipyn
 
 ## How we reviewed M1
 
-Russell and ChatGPT chose a local inference test. [PR #7](https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100/pull/7) recorded the plan. Russell operated Colab with the Colab agent’s help. The export sent some records to Drive, so Russell also supplied the original manifest, transcript, help output, telemetry and server log.
+Russell and ChatGPT chose a local inference test. [PR #7](https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100/pull/7) recorded the plan. Russell operated Colab with help from the Colab agent, powered by Gemini. The export sent some records to Drive, so Russell also supplied the original manifest, transcript, help output, telemetry and server log.
 
 Codex matched the API fingerprint to the pinned checkout and checked the successful launch on port 8081 against two stale 8080 settings. Russell accepted the [combined evidence](../results/m1_20261222T062337Z/README.md) for M1. The [corrected notebook](../notebooks/03_Qwen4_Inference_CPU.ipynb) keeps CPU checks separate from paid execution and records the actual command at launch.
 
