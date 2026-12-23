@@ -2,7 +2,7 @@
 
 **Why does a model that uses only a few experts at a time still need a 33 GB download?** My starting point was a model we trained in [CS336 Track 3](https://github.com/xqzr2000/Stanford-CS336-Llama-Adaptation). This time, I wanted to understand sparse expert routing and hybrid attention in a much larger model.
 
-I initially wanted a Colab notebook readers could run alongside us. The Qwen4 weights are large, and even a paid session may not offer the A100 we used. We made this page the walkthrough. Read the diagrams, predict what should change, then compare your answer with an actual log. You can follow the whole story here without renting a GPU.
+At first, I hoped readers could run a Colab notebook alongside me, as they could with Track 3. But the Qwen4 weights are large, and even a paid session may not offer the A100 we used. We made this page the walkthrough instead. Read the diagrams, predict what should change, then compare your answer with an actual log. You can follow the whole story here without renting a GPU.
 
 **Two places to try the ideas on CPU** · [Route a toy token in notebook 02](02_Qwen4_Architecture_Walkthrough_CPU.ipynb) · [Rebuild the measurements in notebook 06](06_Qwen4_M4_Synthesis_CPU.ipynb)
 
@@ -35,13 +35,13 @@ The original problem was **fitting a large model on an L4 with 24 GB of VRAM**. 
 | --- | --- | --- |
 | **December 6 — proposal** | Planned a constrained L4 hosting exercise involving quantization, offloading and model serving. | An interesting memory-fit challenge, but **not an executed L4 result**. [Old proposals are archived](../docs/archive/). |
 | **December 20 — revised goal** | Chose an A100 architecture-focused study, grounded in the completed [CS336 Track 3](https://github.com/xqzr2000/Stanford-CS336-Llama-Adaptation) work. | Hosting should serve questions about **MoE routing, hybrid attention, PLE, caches and expert placement**. |
-| **December 20 — first chat** | I ran **Ollama + Gradio** on A100-40GB and shared two successful conversation transcripts. | The end-to-end interface worked and felt responsive; this was **qualitative**, not a speed benchmark. [Evidence](../docs/FIRST_HOSTING_MILESTONE.md). |
+| **December 20 — first chat** | I tried two prompts with **Ollama + Gradio** on A100-40GB: London weather and Charles Dickens. | The end-to-end interface worked and felt responsive; this was **qualitative**, not a speed benchmark. [Evidence](../docs/FIRST_HOSTING_MILESTONE.md). |
 | **December 22 — M0** | With the Colab agent, powered by Gemini, I ran a CPU toy router; Codex checked and reran a corrected version. | Top-k routing changes work *per token*, but the entire expert set must remain accessible. [Notebook 02](02_Qwen4_Architecture_Walkthrough_CPU.ipynb). |
 | **December 22 — M1** | Ran pinned CUDA `llama.cpp`, a Q4_K_M GGUF and a single successful local API completion on A100-40GB. | We now have a **working, instrumented starting configuration**, not yet a repeated placement/speed comparison. [Run report](../results/m1_20261222T062337Z/README.md). |
 | **December 22 — M2** | Compared two settings on one A100. | [Lower sampled VRAM and slower decode](../results/m2_20261222T194723Z_731d00/README.md) with eight layers requested on CPU. Exact placement remains unverified. |
 | **December 23 — M3** | Measured 4K and 8K with the same 299 tokens, then 4,739 tokens at 8K. | [Results](../results/m3_20261223T024704Z_cf433b/README.md) with the missed prompt target disclosed. |
 | **December 23 — separate bonus exploration** | Used an A100-80GB to try 16K–128K configurations, lazy modes and Q8_0. | [New questions, not a controlled M3 extension](../results/bonus_a100_80gb_20261223T031653Z/README.md): only 1,841 actual input tokens at most; two model-quality prompts. |
-| **December 23 — M4** | Rebuilt the comparisons on CPU and checked 119 digests. | [Review](../results/m4_review/README.md) caught a token-count error and a cache interpretation error. I accepted the completed M4 study after PR #23 merged. |
+| **December 23 — M4** | Rebuilt the comparisons on CPU and checked 119 digests. | [Review](../results/m4_review/README.md) caught a token-count error and a cache interpretation error. After PR #23 merged, we closed the study at M4. |
 
 ### What a reader needs (and what they do not)
 
@@ -53,7 +53,7 @@ The original problem was **fitting a large model on an L4 with 24 GB of VRAM**. 
 | **[M4 CPU review](06_Qwen4_M4_Synthesis_CPU.ipynb)** | Full Git checkout and [local Python environment](../results/m4_review/README.md#repeat-the-review) | Check the evidence and reproduce the tables and charts |
 | **Repeat M1 on GPU** | Available A100-class runtime like our recorded A100-SXM4-40GB; ample CPU RAM, roughly 33 GB for model shards **plus working room**, compatible CUDA build, GPU quota and paid compute | Recreate the live server and one completion **only if hardware, build, model revisions and conditions match** |
 
-Our M1 preflight reported **40,960 MiB GPU capacity, 83.47 GiB host RAM, 252.94 GB free VM disk** and a **9.59 CU/hour** Colab rate (which I confirmed). These are *one allocation's observations*, not prerequisites promised by Colab or a record of total spend. Always inspect your own allocation and free space before downloading or allocating a paid GPU.
+Our M1 records show **40,960 MiB GPU capacity, 83.47 GiB host RAM, 252.94 GB free VM disk** and the **9.59 CU/hour** Colab rate I checked for that session. These are *one allocation's observations*, not prerequisites promised by Colab or a record of total spend. Always inspect your own allocation and free space before downloading or allocating a paid GPU.
 
 ## First working demo — December 20, 2026
 
@@ -72,9 +72,9 @@ My interactive conversation
 ```
 
 - **Hardware recorded in original notebook:** NVIDIA A100-SXM4-40GB; approximately 83 GiB total system RAM and 199 GB available disk at the preflight check.
-- **What we observed:** the notebook captures environment/setup output and a successful Gradio launch, followed by tunnel shutdown; I confirmed that I successfully chatted with the model.
-- **Responsiveness:** I described it as **“great, fast and smooth.”** We did **not** log measured latency or tokens/second.
-- **How the conversations were preserved:** Gradio messages were **not automatically embedded in the notebook**. The two examples below are transcribed from what I separately shared after the session. They are not reconstructed benchmark outputs.
+- **What I tried:** I used the Gradio interface to chat with the model. The notebook captures the environment/setup output and Gradio launch and shutdown, but not those chat messages.
+- **Responsiveness:** The replies felt **fast and smooth** to me. We did **not** measure latency or tokens/second, so this is a personal impression, not a benchmark.
+- **How we kept the conversations:** Gradio did **not automatically save the messages in the notebook**. I kept two exchanges from the session, reproduced below; they are not reconstructed benchmark outputs.
 - **Scope:** the application does not register tools or request live weather data. This does not establish whether the underlying Qwen4 model can perform tool calling in a suitable harness.
 - **Sharing:** the original experiment used a temporary Gradio sharing URL, which was shut down. The revised notebook disables public sharing by default.
 
@@ -318,7 +318,7 @@ This is an **engineering rationale, not a measured Drive-versus-local throughput
 
 ### 2. Persist the experiment's evidence to Drive, then publish a curated record
 
-Colab's runtime can disappear while a research notebook is still useful weeks later. Logs, telemetry, request/response records and configuration manifests are much smaller than the model weights, so **durability outweighs their infrequent mounted-Drive writes**. The M1 export used Drive for some supporting evidence. I supplied additional files when the exported notebook alone proved insufficient; Codex checked the combined set, and we kept the originals with checksums under [the M1 results folder](../results/m1_20261222T062337Z/).
+Colab's runtime can disappear while a research notebook is still useful weeks later. Logs, telemetry, request/response records and configuration manifests are much smaller than the model weights, so **durability outweighs their infrequent mounted-Drive writes**. The M1 export used Drive for some supporting evidence. The notebook alone was not sufficient for review, so I provided the remaining supporting files. Codex checked the combined set, and we kept the originals with checksums under [the M1 results folder](../results/m1_20261222T062337Z/).
 
 The general rule is **large, frequently accessed model data stays local; comparatively small, valuable evidence is copied to persistent storage and verified before shutdown**. In M1, the original build log and separate shard-checksum file were not among the supplied review files. That gap remains documented; the report does not pretend the notebook was fully self-contained.
 
@@ -344,7 +344,7 @@ We also distinguish an **original executed A100 notebook** from a **CPU-default 
 
 ## Separate exploration on the 80 GB A100
 
-After M3, I received an uncommon A100-80GB allocation and approved a separate exploratory session. The Colab agent, powered by Gemini, designed and ran three additional investigations: configured windows through 128K, PLE lazy reads, and Q4_K_M versus Q8_0. Codex checked their archived evidence offline. **These observations are not additional controlled M3 conditions.**
+After M3, Colab allocated an A100-80GB, a configuration I rarely get. I chose to use that opportunity for a separate bonus session. The Colab agent, powered by Gemini, designed and ran three additional investigations: configured windows through 128K, PLE lazy reads, and Q4_K_M versus Q8_0. Codex checked their archived evidence offline. **These observations are not additional controlled M3 conditions.**
 
 ### Lesson 3 · A 128K setting is not a 128K prompt
 
@@ -426,7 +426,7 @@ I direct the learning questions and approve each experiment. ChatGPT helps me di
 
 M0 taught us why review matters: the first notebook's assertions passed, but its diagram placed the PLE table in the wrong decoder layer. Source-code review corrected it, and Codex reran the revised CPU notebook. In M1, the port mismatch and missing external files were also kept visible rather than erased.
 
-Read [Who We Are](../agent-handoff/README.md#who-we-are) for contribution credit, [AGENTS.md](../AGENTS.md) for the working agreement and [the current handoff](../agent-handoff/HANDOFF.md) for the next authorized step. Personal first-person reflections are included only when I have supplied or adopted them; we do not invent experiences on my behalf.
+Read [Who We Are](../agent-handoff/README.md#who-we-are) for contribution credit, [AGENTS.md](../AGENTS.md) for the working agreement and [the current handoff](../agent-handoff/HANDOFF.md) for the next authorized step. We distinguish firsthand experiences I have shared from the technical interpretations and drafts produced with AI assistance.
 
 ## How to follow along safely
 
@@ -446,7 +446,7 @@ Read [Who We Are](../agent-handoff/README.md#who-we-are) for contribution credit
 
 | Notebook | Role | Validation status |
 | --- | --- | --- |
-| [00 · Original Ollama + Gradio run](00_Qwen4_Ollama_Gradio_Original.ipynb) | Preserved first seven-cell Colab notebook: hardware check, Ollama setup, model load, OpenAI-compatible chat interface and Gradio launch. Includes original execution outputs. | **Executed**; I reported successful interactive chats, with transcripts reproduced below. |
+| [00 · Original Ollama + Gradio run](00_Qwen4_Ollama_Gradio_Original.ipynb) | Preserved first seven-cell Colab notebook: hardware check, Ollama setup, model load, OpenAI-compatible chat interface and Gradio launch. Includes original execution outputs. | **Executed**; I chatted successfully through the interface, with two exchanges reproduced below (not captured as notebook chat outputs). |
 | [01 · Cleaned reproducible edition](01_Qwen4_Ollama_Gradio_Reproducible.ipynb) | Better documentation, hardware/disk diagnostics, version checks, local inference smoke test, and public-link sharing **off by default**. | **Not yet rerun on A100**. Treat as an improved implementation to verify, not additional experimental evidence. |
 | [02 · Architecture walkthrough](02_Qwen4_Architecture_Walkthrough_CPU.ipynb) | CPU-only top-2 router, expert and cache worksheets, hybrid attention and four residual streams. | I ran the original with the Colab agent. Codex reran the corrected edition on CPU. All five code cells passed. |
 | [03 · Qwen4 inference (CPU)](03_Qwen4_Inference_CPU.ipynb) | Run CPU checks by default or prepare an A100 repeat. | Codex ran the CPU checks and tested simulated server responses. The revised GPU path is untested on hardware. |
@@ -468,17 +468,17 @@ Use the [CPU-default edition](03_Qwen4_Inference_CPU.ipynb) for new runs. **Run 
 
 ## Appendix — Original chat transcripts
 
-I supplied the following transcript text after the first interactive Ollama + Gradio session. We preserve it for provenance. It is not the measured M2 workload, and any pre-answer text is not independently verified internal reasoning.
+I kept two examples from the first interactive Ollama + Gradio session. We reproduce the conversation text as shared, separate from the notebook's saved setup and launch outputs. These are not the measured M2 requests, and the pre-answer text is not verified internal reasoning.
 
 ## Work progress demo: two real conversations
 
-These are **the actual example prompts and responses I shared**. We keep the pre-answer text separately from the final response because both appeared in the conversation I pasted. We have not established whether the pre-answer passages came from a distinct reasoning API field, from response formatting, or from another UI path. We preserve the wording to document what the first interface displayed, not to claim validated internal model reasoning.
+Below are the prompts and replies I saw. We keep the pre-answer text separate from the final response because both appeared in the conversation I shared. We cannot determine whether the pre-answer passages came from a separate reasoning API field, response formatting, or another UI path. We preserve the wording as evidence of what appeared in the interface, not as proof of the model's internal reasoning.
 
 ## Conversation 1 — Weather in London
 
 **My prompt:** `what's the weather like in London?`
 
-**Pre-answer text shown in the transcript I shared:**
+**Pre-answer text shown in the transcript:**
 
 > The user is asking about the weather in London. I don't have access to real-time data, so I can't tell them the current weather. I should be clear about this and suggest where they could check. I should be concise per my instructions.
 >
@@ -486,7 +486,7 @@ These are **the actual example prompts and responses I shared**. We keep the pre
 >
 > Keep it short and helpful.
 
-**Final model answer, as I shared it:**
+**Final model answer:**
 
 > I don't have access to real-time data, so I can't tell you the current conditions. For up-to-date London weather, try:
 >
@@ -502,11 +502,11 @@ These are **the actual example prompts and responses I shared**. We keep the pre
 
 **My prompt:** `who is Charles Dickens, what are his works?`
 
-**Pre-answer text shown in the transcript I shared:**
+**Pre-answer text shown in the transcript:**
 
 > The user asks about Charles Dickens and his works. Provide a concise but informative answer.
 
-**Final model answer, as I shared it:**
+**Final model answer:**
 
 > **Charles Dickens (1812–1870)** was an English novelist, arguably the most famous of the Victorian era. Born in Portsmouth, he had a harsh childhood — his father was imprisoned for debt, and at 12 he was forced to work in a blacking factory after his family's financial collapse. That experience of poverty and social injustice shaped his writing for life.
 >
