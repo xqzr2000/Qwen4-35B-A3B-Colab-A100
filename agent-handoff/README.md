@@ -9,29 +9,30 @@ We are Russell and the four AI agents he works with: ChatGPT, the Colab agent (p
 | Team member | Role | What they did here | What they did not do |
 | --- | --- | --- | --- |
 | **Russell** | Learner and decision-maker | Set the questions, approved GPU budgets, operated Colab, accepted results, and reviewed and merged the pull requests | Write every document or line of code himself |
-| **ChatGPT** | Planning partner | Helped choose and plan the studies, prepared the M2, M3 and M4 plans, and helped with research, interpretation and writing | Run the experiments |
+| **ChatGPT** | Planning partner | Helped choose and plan the studies, prepared the M2, M3 and M4 plans, and helped with research and interpretation. Wrote the final text of the v1.0.0 release and first-person voice edits from Russell's detailed input | Run the experiments |
 | **Colab agent, powered by Gemini** | Notebook partner | Worked with Russell on the Colab runs, designed and ran the bonus A100-80GB tests, and built the original M4 notebook | Review its own results independently |
 | **Codex** | Evidence reviewer | Checked the M0–M4 and bonus records, corrected and reran the CPU notebooks, and prepared results for review | Rerun Qwen4 on a GPU |
-| **Claude** | Walkthrough reviewer and editor, after v1.0.0 | Reviewed and rewrote the walkthrough, drew four diagrams and corrected one, and analyzed where the 33 GB go | Plan, run or review the M0–M4 experiments |
+| **Claude** | Walkthrough reviewer and editor | Joined early planning discussions. After v1.0.0, reviewed and rewrote the walkthrough, drew four diagrams and corrected one, and analyzed where the 33 GB go | Plan, run or review the M0–M4 experiments |
 
 ### Who worked on each part
 
 | Part | Planned or chosen by | Carried out by | Checked by |
 | --- | --- | --- | --- |
-| First chat, December 20 | Russell | Russell | Not a measured experiment |
+| First chat, December 20 | Russell, after discussing early drafts with ChatGPT and Claude | Russell | Not a measured experiment |
 | M0 · Architecture | Russell | Russell with the Colab agent | Codex |
 | M1 · First pinned run | Russell and ChatGPT | Russell with the Colab agent | Codex |
 | M2 · Experts on the CPU | Russell and ChatGPT | Russell with the Colab agent | Codex |
 | M3 · Context window | Russell and ChatGPT | Russell with the Colab agent | Codex |
 | Bonus · A100-80GB | Russell, with tests designed by the Colab agent | The Colab agent, with Russell's approval | Codex |
 | M4 · Synthesis | Russell and ChatGPT | The Colab agent, then a corrected edition by Codex | Codex |
-| Walkthrough rewrite and memory breakdown | Russell, from Claude's review | Claude | Claude's own checks. **No second agent has reviewed it yet.** |
+| v1.0.0 release and voice edits, PRs [#24](https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100/pull/24)–[#28](https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100/pull/28) | Russell and ChatGPT | ChatGPT wrote the final text from Russell's detailed input | Russell |
+| Walkthrough rewrite and memory breakdown | Russell, from Claude's review | Claude | Claude's own checks. This is post-review work on the walkthrough and knowledge notes, outside Codex's evidence review. |
 
 Russell made the final decision on every part.
 
 ### What Claude changed
 
-Claude joined after v1.0.0. Its first contribution was [PR #29](https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100/pull/29), which Russell merged on December 23, 2026.
+Claude took part in Russell's early planning discussions. Its first recorded change to this repository came after v1.0.0, in [PR #29](https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100/pull/29), which Russell merged on December 23, 2026.
 
 - **Reviewed** the walkthrough against notebook 02, the Track 3 code, the Transformers source and the saved logs.
 - **Rewrote** the [walkthrough](../notebooks/README.md), and edited the main README, results index, learning log and handoff to match.
