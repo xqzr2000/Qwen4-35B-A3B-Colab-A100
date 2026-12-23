@@ -18,7 +18,7 @@ Working with ChatGPT, the Colab agent (powered by Gemini), and Codex, we turned 
 
 ## First hands-on milestone — December 20, 2026
 
-I ran [our original Colab notebook](notebooks/00_Qwen4_Ollama_Gradio_Original.ipynb) on an **NVIDIA A100-SXM4-40GB** with **Ollama**, the model tag `qwen4:35b-a3b`, a localhost **OpenAI-compatible chat API**, and a **Gradio streaming chat interface**. The notebook preserves the environment check and Gradio launch/closure outputs. I later confirmed that the model answered questions successfully and shared two example conversations: one about London weather and one about Charles Dickens. I described the responses as **fast and smooth**.
+I ran [our original Colab notebook](notebooks/00_Qwen4_Ollama_Gradio_Original.ipynb) on an **NVIDIA A100-SXM4-40GB** with **Ollama**, the model tag `qwen4:35b-a3b`, a localhost **OpenAI-compatible chat API**, and a **Gradio streaming chat interface**. The notebook preserves the environment check and Gradio launch/closure outputs. I later confirmed that the model answered questions successfully and shared two example conversations: one about London weather and one about Charles Dickens. The responses felt **fast and smooth** to me.
 
 This is our **first qualitative self-hosting milestone**, not a speed benchmark or a completed MoE study. The weather example lacked live data because the application has **no weather tool or tool-calling integration**; we did not establish whether the underlying model supports tool calling. We have **no measured tokens/s, peak VRAM, CPU-offload figures or context-length comparison** from this attempt.
 
