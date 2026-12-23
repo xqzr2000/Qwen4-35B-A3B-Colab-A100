@@ -2,6 +2,8 @@
 
 **Understanding a modern Mixture-of-Experts LLM through architecture study and focused inference experiments.**
 
+**Current stage — M4 evidence synthesis (planned, CPU only).** Russell approved a final learning/engineering synthesis using existing M0–M3 and bonus evidence. The next Colab task is a **CPU-only notebook**, not a new paid inference run. Read the [M4 plan](docs/M4_SYNTHESIS_PLAN.md) and [copyable Colab handoff](agent-handoff/HANDOFF.md). **Merge the M4 plan PR before asking the Colab agent to start.**
+
 **December 23, 2026 · [M3 results](results/m3_20261223T024704Z_cf433b/README.md).** Doubling context capacity added 100 MiB at readiness on a Colab A100-80GB. With the same short prompt, median prefill changed by less than 1 ms. [See the illustrated comparison](notebooks/README.md#m3--capacity-and-prompt-work).
 
 **December 22, 2026 · [M2 results](results/m2_20261222T194723Z_731d00/README.md).** On one Colab A100, requesting CPU expert weights for eight layers reduced the highest sampled GPU memory by 3,354 MiB. Median decode fell from 106.74 to 72.27 tokens/s. **Exact placement remains unverified.**
@@ -82,15 +84,15 @@ We sent the same 299-token input at 4K and 8K. The larger window reserved anothe
 | M1 · A100 setup | Passed | [Pinned build, Q4_K_M shards, health check and completion](results/m1_20261222T062337Z/README.md) |
 | M2 · Placement (Study 1) | Complete for the requested settings. Exact placement unverified. | [A100 results and limitations](results/m2_20261222T194723Z_731d00/README.md) · [Plan](docs/M2_EXPERIMENT_PLAN.md) |
 | M3 · Context (Study 2) | Complete with a prompt-length deviation | [4K/8K capacity and prompt work](results/m3_20261223T024704Z_cf433b/README.md) · [Plan](docs/M3_EXPERIMENT_PLAN.md) |
-| M4 · Synthesis | Planned | Recheck reproducibility and report limitations |
+| M4 · Synthesis | **Plan drafted; execution pending** | [CPU-only synthesis protocol and acceptance gates](docs/M4_SYNTHESIS_PLAN.md) · [Colab handoff](agent-handoff/HANDOFF.md). No GPU run authorized. |
 
-[Study 3](docs/EXPERIMENTS.md) on MTP speculative decoding remains optional. The [current handoff](agent-handoff/HANDOFF.md) returns to Russell for the next research decision.
+[Study 3](docs/EXPERIMENTS.md) on MTP speculative decoding remains optional and **outside M4**. The [current handoff](agent-handoff/HANDOFF.md) is ready for Russell to pass to the Colab agent **after this plan PR merges**.
 
 ## Prompts for each agent
 
 Russell chooses the research question with ChatGPT, works through the notebook with the Colab agent and reviews separate plan and results pull requests. **The plan PR must merge before Colab starts; the results PR follows an executed notebook and independent evidence review.** Our default convention uses Codex for both PRs, but at Russell's request ChatGPT prepared the [M2 plan](docs/M2_EXPERIMENT_PLAN.md) and [M3 plan](docs/M3_EXPERIMENT_PLAN.md) directly. We adopted this evidence-first workflow after [M0](agent-handoff/README.md#who-did-what-in-m0), when a source review caught a diagram error that the notebook tests missed.
 
-Use these prompts for future experiments alongside [AGENTS.md](AGENTS.md) and the [current handoff](agent-handoff/HANDOFF.md).
+Use these general prompts for future GPU experiments alongside [AGENTS.md](AGENTS.md). **For the current M4 task, use the specific CPU-only [Colab handoff](agent-handoff/HANDOFF.md#copy-to-the-colab-agent-after-the-plan-pr-merges) and the [frozen synthesis plan](docs/M4_SYNTHESIS_PLAN.md) instead.**
 
 ### 1. ChatGPT · Plan in Hosting-Qwen
 
@@ -146,9 +148,9 @@ Update the notebook record, learning log, handoff and relevant status pages.
 Open a separate results PR for my review and leave it unmerged.
 ```
 
-## Hardware and method for the next studies
+## Historical GPU experiment method (not required for M4)
 
-Use the [M1 build and model revisions](results/m1_20261222T062337Z/README.md) as the starting point. The earlier Ollama chat and the single M1 request serve different purposes. M2 used its own repeated baseline.
+For an **independently approved future GPU study**, use the [M1 build and model revisions](results/m1_20261222T062337Z/README.md) as a starting point. The earlier Ollama chat and the single M1 request serve different purposes. M2 used its own repeated baseline. **M4 does not execute any of these GPU steps**.
 
 - **GPU:** whichever A100 configuration Colab actually allocates; detect VRAM, host RAM, disk, and current CU/hour rather than assuming capacity.
 - **Controlled studies use one quantization:** [ggml-org Q4_K_M GGUF](https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF), listed at approximately **32.9 GB on disk** as of December 20, 2026. Disk bytes do not equal live GPU VRAM; the large PLE table can be read lazily.
@@ -166,6 +168,7 @@ Use the [M1 build and model revisions](results/m1_20261222T062337Z/README.md) as
 | [Experiment protocol](docs/EXPERIMENTS.md) | Hypotheses, controlled variables, measurements and failure-handling |
 | [M2 experiment plan](docs/M2_EXPERIMENT_PLAN.md) | Controls, evidence requirements and stop conditions for the [recorded comparison](results/m2_20261222T194723Z_731d00/README.md) |
 | [M3 experiment plan](docs/M3_EXPERIMENT_PLAN.md) | Original controls and predictions for the [measured comparison](results/m3_20261223T024704Z_cf433b/README.md) |
+| [M4 CPU-only synthesis plan](docs/M4_SYNTHESIS_PLAN.md) | Frozen inputs, offline checks, notebook 06 specification and evidence-review gates |
 | [Current Colab-agent handoff](agent-handoff/HANDOFF.md) | Copyable agent prompt and required merge/GPU-approval gates |
 | [Learning progress](docs/LEARNING_PROGRESS.md) | Hosting history, M0–M3 evidence and limitations |
 | [First A100 hosting milestone](docs/FIRST_HOSTING_MILESTONE.md) | Actual hardware evidence, user-reported successful chat, two transcripts, limitations and next steps |
@@ -177,14 +180,18 @@ Use the [M1 build and model revisions](results/m1_20261222T062337Z/README.md) as
 | [03 · Qwen4 inference (A100)](notebooks/03_Qwen4_Inference_A100.ipynb) | View the saved Colab outputs only. GPU work is enabled. |
 | [04 · CPU preparation](notebooks/04_Qwen4_M2_Expert_Placement_CPU.ipynb) and [A100 export](notebooks/04_Qwen4_M2_Expert_Placement_A100.ipynb) | Executed M2 records. View saved A100 outputs only. GPU work is enabled. |
 | [05 · CPU checks](notebooks/05_Qwen4_M3_Context_CPU.ipynb) and [A100 export](notebooks/05_Qwen4_M3_Context_A100.ipynb) | M3 context study. View saved A100 outputs only. GPU work is enabled. |
-| [Experiment results](results/README.md) | Run index, folder names and how to read the evidence |
+| [A100-80GB bonus report](results/bonus_a100_80gb_20261223T031653Z/README.md) | Exploratory 16K–128K settings, PLE lazy modes and Q8_0, separate from M3 |
+| [Experiment results](results/README.md) | Evidence index with key measurements, limitations and links to original run folders |
 | [M1 run record](results/m1_20261222T062337Z/README.md) | Original export, full response, resource snapshots and discrepancies |
 | [Archived L4 plan v1](docs/archive/qwen4_35b_a3b_on_colab_l4_deployment_github_plan.md) / [v2](docs/archive/qwen4_35b_a3b_on_colab_l4_deployment_github_plan_v2.md) | Superseded December 6 plans, retained in `docs/archive/` as project history |
 
-## Remaining research goals
+## M4 · Turning measurements into a defensible conclusion
 
-1. Bring the M0 predictions and M1–M3 observations together in M4, including unresolved placement and sampling limits.
-2. Review the [M3 evidence](results/m3_20261223T024704Z_cf433b/README.md) offline before deciding whether a new controlled experiment would change our conclusions.
+We have enough evidence to write the final synthesis **without renting another GPU**. Russell and the Colab agent will create the **planned** `notebooks/06_Qwen4_M4_Synthesis_CPU.ipynb`, verify the stored M1–M3 and bonus evidence on CPU, reconstruct selected comparisons from saved data, and explain what we learned. Codex will independently review the executed notebook in a **separate results PR**. Only then will we mark M4 complete or consider a release tag.
+
+**Next action:** Russell merges the [M4 plan PR](docs/M4_SYNTHESIS_PLAN.md), then copies the [M4-specific prompt](agent-handoff/HANDOFF.md#copy-to-the-colab-agent-after-the-plan-pr-merges) to the Colab agent. The agent returns one executed CPU-only notebook with saved output. An unmerged plan is not authorization to begin.
+
+**Future research is optional:** exact per-tensor expert placement, genuinely near-limit context inputs, and representative quantization-quality evaluation remain open. None is required to publish an honest final synthesis.
 
 ## Sources and credits
 

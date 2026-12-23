@@ -6,9 +6,13 @@ Start with the [current handoff](agent-handoff/HANDOFF.md). Check the latest `ma
 
 Keep standing guidance here and experiment-specific details in `agent-handoff/HANDOFF.md`. See the [prompts for each agent](README.md#prompts-for-each-agent).
 
-1. **Plan.** Russell and ChatGPT agree on a draft in Hosting-Qwen. Codex checks it against the protocol and opens a plan PR. Russell reviews and merges the plan before Colab starts.
+1. **Plan.** Russell and ChatGPT agree on a draft in Hosting-Qwen. Codex normally checks and opens the plan PR; ChatGPT may prepare it directly at Russell's request, as for M2/M3 and M4. Russell reviews and merges the plan before Colab starts.
 2. **Run.** Read both files at the same merged commit. Russell and the Colab agent return one executed notebook. Include the plan commit, operator, date, runtime, versions, settings, commands, outputs, units, deviations and failures inside it.
 3. **Review.** Codex compares the notebook with the recorded plan and checks for changes since that commit. If evidence is missing, state what remains unverified. Preserve original outputs separately from any rerun and open a results PR for Russell to review and merge.
+
+## Current stage: M4 synthesis on CPU only
+
+The active [M4 plan](docs/M4_SYNTHESIS_PLAN.md) calls for one **new CPU-only executed synthesis notebook** from saved archives. It does **not** require an A100, a GGUF download, a fresh model inference run, or a new research budget. The Colab agent must first confirm that the M4 plan PR is merged into `main`, record its SHA, and follow the [M4 handoff](agent-handoff/HANDOFF.md). Do not execute historical GPU-enabled A100 exports. Run offline verifiers, preserve stdout/stderr and limitations, and leave all original run folders unchanged. M4 is **not complete** until the later independent Codex results PR is reviewed and accepted by Russell.
 
 ## Before handing work to the Colab agent
 

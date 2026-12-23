@@ -1,6 +1,6 @@
 # Learning Progress — Qwen4 A100 Inference Lab
 
-**M0–M3 have results.** Exact M2 placement remains unverified. [M3 completed with a prompt-length deviation](../results/m3_20261223T024704Z_cf433b/README.md). [Current handoff](../agent-handoff/HANDOFF.md).
+**M0–M3 have results. M4 is planned for CPU-only synthesis, not executed.** Exact M2 placement remains unverified. [M3 completed with a prompt-length deviation](../results/m3_20261223T024704Z_cf433b/README.md). [Current handoff](../agent-handoff/HANDOFF.md).
 
 [Who We Are](../agent-handoff/README.md#who-we-are)
 
@@ -108,12 +108,20 @@ Russell rarely receives this allocation and requested additional testing while i
 
 The server configured 128K, though our largest input was 1,841 tokens. Lazy reads were visible in the logs and the repeated requests reused 68 of 72 tokens. Q8_0 served both questions and reached 36,264 MiB sampled. We keep these observations separate from M3 because the server selected four slots and we had one trial per setting.
 
+## December 23, 2026 UTC — M4 synthesis decision and handoff (plan only)
+
+Russell agreed with ChatGPT to end this phase of the Qwen4 study by synthesizing the **existing** architecture and experimental evidence, rather than scheduling another paid GPU test. The [M4 synthesis plan](M4_SYNTHESIS_PLAN.md) specifies a new **CPU-only** notebook, offline verification of the original M1–M3 and bonus archives, cross-study learning lessons, clear caveats and a separate Codex review. [The handoff](../agent-handoff/HANDOFF.md) is written for Russell to bring to the Colab agent **after the plan PR merges**.
+
+**Status:** not executed, not an M4 result, no GPU use approved. Historical files are frozen. Final conclusions and a release decision must wait for the executed CPU notebook, independent evidence review and Russell's acceptance.
+
 ## Open questions
 
 - Which measurements would survive a change of allocation or a reversal of the request order?
 - What might denser memory sampling show between request boundaries?
 
 ## Results and evidence status
+
+**M4 status:** Plan drafted and handoff prepared. The proposed `06_Qwen4_M4_Synthesis_CPU.ipynb` has **not** run or been published. No final M4 report or release is claimed.
 
 **First hosting demonstration:** Russell confirms interactive inference succeeded using Ollama + Gradio on A100 and provided two transcripts; the original notebook records setup and interface launch/closure. This is **not** a quantitative verification of speed or memory behavior.
 
