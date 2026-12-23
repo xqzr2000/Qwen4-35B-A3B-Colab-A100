@@ -1,31 +1,35 @@
 # Writing and Authorship Convention
 
-**Scope:** current project READMEs, plans, architecture studies, experiment reports, and learning journals. The original December 6 L4 plans remain historical documents; their headers point readers to our current narrative.
+**Scope:** Reader-facing README files, illustrated guides, educational explanations, project motivations, and reflections. Formal experiment reports, provenance logs, release records, agent instructions, and historical archived plans may use neutral or third-person attribution when it improves auditability. Preserve the original archived evidence rather than rewriting its authorial voice.
 
 [Who We Are](../agent-handoff/README.md#who-we-are)
 
 ## Perspective
 
+**One narrator, honest collaboration:** In educational and reflective writing, tell the learning journey from my perspective. “I” identifies the human learner; “we” identifies genuine shared work with AI collaborators. Do not switch into referring to me as “Russell” halfway through that first-person narrative.
+
 | Context | Voice | Example |
 | --- | --- | --- |
-| Shared research direction, plans, code, investigations, decisions and documented project results | **We / our** | “We revised the L4 plan after completing Track 3.” |
-| Personal motivation, emotional reactions or learning reflections authored or adopted by Russell | **I / my**, clearly labeled as Russell’s words | “Russell’s reflection: I initially thought…” |
-| Individual action or ownership that affects attribution | Identify the actual contributor | “Russell renamed the repository after our discussion.” |
-| AI-assisted drafting or implementation | Disclose AI contribution without pretending the AI experienced the work | “AI agents prepared the draft and code; Russell reviewed the plan.” |
-| General technical facts | Neutral factual voice is fine; do not force every sentence to use ‘we’ | “The decoder contains alternating attention mechanisms.” |
+| My curiosity, learning goals, experiences, decisions and reflections | **I / my** | “I wanted to understand why sparse compute still requires access to many weights.” |
+| Shared research, experiment design, coding, troubleshooting, testing, review and documentation | **We / our** | “We compared requested CPU expert placement against the GPU-first baseline.” |
+| Specific agent contribution | **Name the agent** | “Codex checked the archived logs and corrected the worksheet.” |
+| My individual action in a first-person guide | **I**, with collaborator credit where applicable | “I ran the Colab notebook with help from the Colab agent.” |
+| Formal evidence logs and independent reviews | **Neutral or explicit third-person provenance** | “Russell approved the run; Codex checked the archive.” |
+| General technical explanations | **Neutral factual voice** | “The decoder alternates attention and recurrent layers.” |
 
 ## Attribution and evidence
 
-1. **“We” means collaborative process**, not equal authorship or joint physical execution of every action.
-2. Russell sets goals, supplies questions and constraints, makes decisions, and reviews or performs experiments. Do not invent the person who performed a task; when unknown, describe the artifact or process neutrally.
-3. AI agents write substantial documentation and may contribute research, code, analysis and debugging. Name a specific agent only when that identification adds relevant provenance; otherwise say “AI agents.”
-4. AI-drafted first-person reflections must be reviewed and adopted by Russell before being published as his personal experience. Otherwise use collaborative or attributed language.
-5. Do not claim experiments have run merely because they are planned or code has been generated. Report model revisions, hardware, commands, logs and limitations where possible.
-6. Do not refer to Russell as “the owner” or toggle between third-person “Russell” and first-person “I” in the same collective narrative.
-7. In new guides, reports and notebooks, link to the shared statement in `agent-handoff/README.md#who-we-are`. Credit specific contributions alongside the work.
+1. **“We” describes actual collaboration**, not equal authorship, identical roles, or joint physical execution of every action.
+2. I set the learning goals, select or approve the experiments, make budget and publication decisions, and review the results. We should not portray those personal choices as decisions made by AI agents on my behalf.
+3. AI agents contribute substantially to research, code, technical explanations, debugging, evidence review, and writing. Credit specific agents when their role matters; do not imply that I independently wrote or verified their work.
+4. **First person does not authorize invented experience.** Only use “I” for personal observations or reflections I supplied, confirmed, or subsequently reviewed and adopted. If uncertain, state the artifact or measurable fact without guessing how I felt.
+5. Describe measurements, assumptions, deviations, and limitations accurately. A plan is not a completed experiment, a smoke test is not a benchmark, and an independent CPU rerun is not an A100 rerun.
+6. In reader-facing documents, keep **I** for the personal story and **we** for shared work throughout. Formal logs, preserved transcripts, frozen releases, handoffs, and audit reports can retain third-person names for provenance; do not silently rewrite historical records.
+7. Link major guides and reports to [Who We Are](../agent-handoff/README.md#who-we-are), and identify contributor-specific actions close to the evidence.
+8. Use ordinary dates in prose. Preserve machine-generated UTC timestamps, commit identifiers, folder names, and log metadata exactly as recorded; do not add UTC to every narrative date.
 
 ## Relationship to the existing CS336 work
 
-Track 3 provides the already-completed training, SFT/DPO and Colab T4 chat baseline. Our Qwen A100 project shifts to MoE architecture and focused inference investigation. Maintain that distinction, and describe performed work and planned work accurately.
+Track 3 provides the already-completed training, SFT/DPO and Colab T4 chat baseline. In this Qwen4 project, I wanted to learn a different architecture, and we worked together to investigate MoE design and inference behavior. Keep that motivation distinct from the evidence we gathered.
 
-See [README](../README.md), [Why this project changed](../why-and-what.md), and [CS336 Track 3](https://github.com/xqzr2000/Stanford-CS336-Llama-Adaptation).
+See [README](../README.md), [Why this project changed](../why-and-what.md), [Illustrated walkthrough](../notebooks/README.md), and [CS336 Track 3](https://github.com/xqzr2000/Stanford-CS336-Llama-Adaptation).

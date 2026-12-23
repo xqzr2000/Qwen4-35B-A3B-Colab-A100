@@ -4,11 +4,11 @@
 
 [Who We Are](agent-handoff/README.md#who-we-are)
 
-## Why we are doing this
+## Why I began this study
 
-This project is a follow-up to [Stanford CS336 Llama Adaptation](https://github.com/xqzr2000/Stanford-CS336-Llama-Adaptation), especially [Track 3 Chat](https://github.com/xqzr2000/Stanford-CS336-Llama-Adaptation/blob/main/notebooks/Track3_Chat.ipynb). Track 3 already trained a 1.38B-parameter Llama-style model, applied SFT and DPO, released models to Hugging Face, and demonstrated loading and local generation in Colab. Repeating a download-and-chat notebook with Qwen 4 would not add much learning.
+I started this project after our [Stanford CS336 Llama Adaptation](https://github.com/xqzr2000/Stanford-CS336-Llama-Adaptation) work, especially [Track 3 Chat](https://github.com/xqzr2000/Stanford-CS336-Llama-Adaptation/blob/main/notebooks/Track3_Chat.ipynb). In Track 3, we trained a 1.38B-parameter Llama-style model, applied SFT and DPO, released the resulting chat models to Hugging Face, and demonstrated local generation in Colab. I wanted the next project to teach me something different from another download-and-chat notebook.
 
-The new question is how a modern sparse MoE model is organized and how its architectural choices appear in an inference system. An A100 is a laboratory rather than the target of a hardware-fitting contest.
+My new question was how a modern sparse MoE model is organized and how those architecture choices appear in inference. Working with AI collaborators, we chose the A100 as a laboratory rather than treating the hardware-fitting challenge as the achievement.
 
 ## Model and files
 
@@ -19,7 +19,7 @@ The new question is how a modern sparse MoE model is organized and how its archi
 | [llama.cpp](https://github.com/ggml-org/llama.cpp) | CUDA inference, local HTTP service, memory/offload controls |
 | [Hugging Face architecture walkthrough](https://huggingface.co/blog/qwen4) | Explanation of hybrid attention, MoE, PLE and residual streams |
 
-As of December 20, 2026, the GGUF listing describes Q4_K_M as about **32.9 GB on disk**. This number is **not** the model's GPU VRAM requirement. The GGUF contains mixed quantization and a very large PLE table which the reference llama.cpp configuration can access lazily from disk. We will record actual weights, runtime caches, CPU RSS, file-cache behavior, and VRAM separately. Do not hardcode earlier estimates.
+As of December 20, 2026, the GGUF listing describes Q4_K_M as about **32.9 GB on disk**. This number is **not** the model's GPU VRAM requirement. The GGUF contains mixed quantization and a very large PLE table which the reference llama.cpp configuration can access lazily from disk. Our experiments separate reported weight storage, runtime caches, sampled CPU RSS, and GPU VRAM where the archived evidence allows; file-cache details and precise tensor placement remain uncertain. Do not treat earlier estimates as measurements.
 
 ## What is architecturally new?
 
@@ -35,7 +35,7 @@ The official model card uses approximately 35B main model parameters, approximat
 
 Colab GPU type, VRAM, system RAM, disk space, and compute-unit rate vary. The notebook must detect the actual allocation; it must not assume 40 GB, 80 GB, high RAM, a fixed disk quota, or a fixed CU/hour rate. If an A100 is unavailable, stop before downloading large files; do not silently substitute an L4 or H100.
 
-An A100 may allow most compute-intensive tensors to stay on GPU and shifts the project away from multi-tier recovery. We will still examine **one** selected CPU MoE offload setting to see how placement changes memory and speed. A model-loading success alone is not the learning objective.
+An A100 may allow most compute-intensive tensors to stay on GPU and shifts the project away from multi-tier recovery. We therefore examined **one** selected CPU MoE offload setting in [M2](results/m2_20261222T194723Z_731d00/README.md) to observe how the requested placement configuration changes memory and speed. A model-loading success alone was not my learning objective; exact per-tensor placement remained unverified.
 
 ## Operational boundaries
 

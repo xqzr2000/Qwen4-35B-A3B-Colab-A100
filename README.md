@@ -12,17 +12,17 @@ Working with ChatGPT, the Colab agent (powered by Gemini), and Codex, we turned 
 | [Does doubling capacity slow a short prompt?](results/m3_20261223T024704Z_cf433b/README.md) | At 299 tokens, 4K → 8K added 100 MiB at readiness. Median prefill changed by 0.947 ms. |
 | [Does Q8 take twice the memory of Q4?](docs/M4_SYNTHESIS.md#4--why-didnt-q8-double-the-footprint) | In the separate 4K bonus comparison, Q8_0 used 1.49× the disk space and 1.73× the highest sampled GPU memory of Q4_K_M. |
 
-**M4 accepted · December 23, 2026.** The CPU synthesis and [independent review](results/m4_review/README.md) passed offline checks; Russell accepted the completed architecture-focused study following merged [PR #23](https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100/pull/23). [v1.0.0 release notes](docs/releases/v1.0.0.md) document the scope and limitations. No A100 or model download is needed to follow the evidence.
+**M4 accepted · December 23, 2026.** The CPU synthesis and [independent review](results/m4_review/README.md) passed offline checks; I accepted the completed architecture-focused study following merged [PR #23](https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100/pull/23). [v1.0.0 release notes](docs/releases/v1.0.0.md) document the scope and limitations. No A100 or model download is needed to follow the evidence.
 
 [Who We Are](agent-handoff/README.md#who-we-are) · [Prompts for each agent](#prompts-for-each-agent) · [Current handoff](agent-handoff/HANDOFF.md)
 
 ## First hands-on milestone — December 20, 2026
 
-Russell ran [our original Colab notebook](notebooks/00_Qwen4_Ollama_Gradio_Original.ipynb) on an **NVIDIA A100-SXM4-40GB** with **Ollama**, the model tag `qwen4:35b-a3b`, a localhost **OpenAI-compatible chat API**, and a **Gradio streaming chat interface**. The notebook preserves the environment check and Gradio launch/closure outputs. Russell subsequently confirmed that the model answered questions successfully and supplied two example conversations: one about London weather and one about Charles Dickens. He described the responses as **fast and smooth**.
+I ran [our original Colab notebook](notebooks/00_Qwen4_Ollama_Gradio_Original.ipynb) on an **NVIDIA A100-SXM4-40GB** with **Ollama**, the model tag `qwen4:35b-a3b`, a localhost **OpenAI-compatible chat API**, and a **Gradio streaming chat interface**. The notebook preserves the environment check and Gradio launch/closure outputs. I later confirmed that the model answered questions successfully and shared two example conversations: one about London weather and one about Charles Dickens. I described the responses as **fast and smooth**.
 
 This is our **first qualitative self-hosting milestone**, not a speed benchmark or a completed MoE study. The weather example lacked live data because the application has **no weather tool or tool-calling integration**; we did not establish whether the underlying model supports tool calling. We have **no measured tokens/s, peak VRAM, CPU-offload figures or context-length comparison** from this attempt.
 
-We preserved the original notebook and added a [reproducible edition](notebooks/01_Qwen4_Ollama_Gradio_Reproducible.ipynb) with safer localhost/share defaults, setup checks and a completion smoke test. **Notebook 01 still needs an A100 retest.** See the [first hosting milestone report, including Russell's two conversation transcripts](docs/FIRST_HOSTING_MILESTONE.md).
+We preserved the original notebook and added a [reproducible edition](notebooks/01_Qwen4_Ollama_Gradio_Reproducible.ipynb) with safer localhost/share defaults, setup checks and a completion smoke test. **Notebook 01 still needs an A100 retest.** See the [first hosting milestone report, including my two conversation transcripts](docs/FIRST_HOSTING_MILESTONE.md).
 
 ## Why this project exists
 
@@ -54,15 +54,15 @@ In the [executed notebook](notebooks/02_Qwen4_Architecture_Walkthrough_CPU.ipynb
 
 The Qwen4 worksheet applies the same distinction to the published model dimensions. Across 40 layers, eight selected experts and one shared expert per layer account for **1.13B active expert weights out of 32.34B stored**. These figures cover expert matrices only. The M1 run below gives us device-wide readings for one configuration.
 
-Russell ran the original on Colab CPU with help from the Colab agent, powered by Gemini. Codex checked the sources and reran the revised notebook on CPU. See the [run notes](docs/LEARNING_PROGRESS.md) and [architecture comparison](docs/ARCHITECTURE_STUDY.md).
+I ran the original on Colab CPU with help from the Colab agent, powered by Gemini. Codex checked the sources and reran the revised notebook on CPU. See the [run notes](docs/LEARNING_PROGRESS.md) and [architecture comparison](docs/ARCHITECTURE_STUDY.md).
 
 ## M1 · What happened on the A100
 
-Russell and the Colab agent, powered by Gemini, loaded the three Q4_K_M shards on local SSD. The server could not bind port 8080, so they used `127.0.0.1:8081`. The health check returned HTTP 200 after 9.01 seconds. A separate chat request returned a two-sentence answer in 1.32 seconds. The server exited cleanly.
+With help from the Colab agent, powered by Gemini, I loaded the three Q4_K_M shards on local SSD. The server could not bind port 8080, so they used `127.0.0.1:8081`. The health check returned HTTP 200 after 9.01 seconds. A separate chat request returned a two-sentence answer in 1.32 seconds. The server exited cleanly.
 
 The GGUF occupied **30.64 GiB on disk**. Device VRAM use went from 6 MiB before launch to **20,696 MiB after readiness**, then 20,726 MiB after the answer and 6 MiB after shutdown. The samples show why file size alone cannot predict GPU usage. They cannot tell us which experts or pages were resident, or how high memory use rose between samples.
 
-[Read the prompt, answer, telemetry and evidence review](results/m1_20261222T062337Z/README.md). Russell accepted the original notebook and accompanying run files together. The response was a smoke test.
+[Read the prompt, answer, telemetry and evidence review](results/m1_20261222T062337Z/README.md). I accepted the original notebook and accompanying run files together. The response was a smoke test.
 
 ## M2 · What changed with CPU expert placement?
 
@@ -94,7 +94,7 @@ We sent the same 299-token input at 4K and 8K. The larger window reserved anothe
 
 ## Prompts for each agent
 
-Russell chooses the research question with ChatGPT, works through the notebook with the Colab agent (powered by Gemini) and reviews separate plan and results pull requests. **The plan PR must merge before Colab starts; the results PR follows an executed notebook and independent evidence review.** Our default convention uses Codex for both PRs, but at Russell's request ChatGPT prepared the [M2 plan](docs/M2_EXPERIMENT_PLAN.md) and [M3 plan](docs/M3_EXPERIMENT_PLAN.md) directly. We adopted this evidence-first workflow after [M0](agent-handoff/README.md#who-did-what-in-m0), when a source review caught a diagram error that the notebook tests missed.
+I choose the research question with ChatGPT, work through the notebook with the Colab agent (powered by Gemini), and review separate plan and results pull requests. **The plan PR must merge before Colab starts; the results PR follows an executed notebook and independent evidence review.** Our default convention uses Codex for both PRs, but at my request ChatGPT prepared the [M2 plan](docs/M2_EXPERIMENT_PLAN.md) and [M3 plan](docs/M3_EXPERIMENT_PLAN.md) directly. We adopted this evidence-first workflow after [M0](agent-handoff/README.md#who-did-what-in-m0), when a source review caught a diagram error that the notebook tests missed.
 
 These prompts describe the process for future studies. For the current review, see the [handoff](agent-handoff/HANDOFF.md).
 
@@ -111,7 +111,7 @@ Suggest changes to AGENTS.md only if our working agreements have changed.
 
 ### 2. Codex · Open the plan PR
 
-Russell brings the agreed ChatGPT draft to Codex.
+I bring the agreed ChatGPT draft to Codex.
 
 ```text
 Use https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100
@@ -124,7 +124,7 @@ Leave it unmerged and do not start a run.
 
 ### 3. Colab agent, powered by Gemini · Prepare and run the notebook
 
-Russell merges the plan PR before starting this step. The notebook is the only file he brings back to Codex.
+I merge the plan PR before starting this step. The executed notebook is the only file I bring back to Codex.
 
 ```text
 Read AGENTS.md and agent-handoff/HANDOFF.md from the same merged main commit at
@@ -140,7 +140,7 @@ Return only the executed .ipynb with its outputs saved.
 
 ### 4. Codex · Analyze the run and open the results PR
 
-Russell attaches the executed notebook to a new or continuing Codex chat.
+I attach the executed notebook to a new or continuing Codex chat.
 
 ```text
 Use https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100
@@ -200,7 +200,7 @@ I started this project to understand a model architecture, not merely to demonst
 
 ## Sources and credits
 
-Russell led the project. ChatGPT helped plan the studies. The **Colab agent, powered by Gemini**, worked with Russell on Colab and produced the original CPU synthesis. Codex independently checked the evidence, reran the revised analysis on CPU and prepared the results for review.
+I set the learning goals, chose the studies, operated the Colab sessions with AI assistance, and reviewed the evidence before accepting the results. ChatGPT collaborated with me on research, planning, interpretation, and writing. The **Colab agent, powered by Gemini**, helped with Colab experiments and produced the original CPU synthesis. Codex independently checked the saved evidence, corrected and reran the revised CPU analysis, and prepared results for review. We document specific contributions and limitations rather than treating shared work as solely mine.
 
 - [Qwen4-35B-A3B official model card](https://huggingface.co/Qwen/Qwen4-35B-A3B) and [Hugging Face release / architecture explanation](https://huggingface.co/blog/qwen4).
 - [ggml-org Qwen4 GGUF](https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF) and [llama.cpp](https://github.com/ggml-org/llama.cpp).
