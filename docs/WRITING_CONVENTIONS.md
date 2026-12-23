@@ -27,6 +27,7 @@
 6. In reader-facing documents, keep **I** for the personal story and **we** for shared work throughout. Formal logs, preserved transcripts, frozen releases, handoffs, and audit reports can retain third-person names for provenance; do not silently rewrite historical records.
 7. Link major guides and reports to [Who We Are](../agent-handoff/README.md#who-we-are), and identify contributor-specific actions close to the evidence.
 8. Use ordinary dates in prose. Preserve machine-generated UTC timestamps, commit identifiers, folder names, and log metadata exactly as recorded; do not add UTC to every narrative date.
+9. **Describe the lived event, not a later report about the event.** In the learning narrative, prefer “I asked two questions, and the replies felt fast and smooth to me” over “I later confirmed that the model answered successfully and described it as fast.” Keep how that claim was verified or preserved in a separate evidence link or technical record. Do not upgrade a subjective impression into a measured result.
 
 ## Relationship to the existing CS336 work
 
