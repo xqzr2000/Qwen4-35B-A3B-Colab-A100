@@ -36,7 +36,7 @@ Track 3 uses a 2,048-token context. Its cache reserves space across all 24 layer
 
 For Qwen4, assume one sequence, FP32 recurrent matrices and BF16 keys and values. Thirty Gated DeltaNet layers hold **60 MiB** of recurrent matrices. Ten Qwen Sparse Attention layers add **20 KiB per token** if all historical keys and values are retained. An indexer selects groups of tokens to read at each step. The number read can be smaller than the number stored.
 
-At 4,096 tokens the worksheet gives `60 + 80 = 140 MiB`. At 8,192 it gives `60 + 160 = 220 MiB`. The hypothetical 40-layer GQA reference adds 80 KiB per token. Neither formula includes weights, convolution state, indexer buffers, scratch space or server allocation policy. M3 will compare these predictions with logs from the actual server.
+At 4,096 tokens the worksheet gives `60 + 80 = 140 MiB`. At 8,192 it gives `60 + 160 = 220 MiB`. The hypothetical 40-layer GQA reference adds 80 KiB per token. Neither formula includes weights, convolution state, indexer buffers, scratch space or server allocation policy. [M3](../results/m3_20261223T024704Z_cf433b/README.md) measured 80 and 160 MiB in the main f16 KV buffer, plus 20 and 40 MiB in a separate key-only buffer. Recurrent state totaled 63.09 MiB at both capacities.
 
 ## Where do the embeddings and residuals go?
 

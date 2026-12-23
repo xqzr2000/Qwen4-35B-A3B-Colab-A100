@@ -1,8 +1,10 @@
 # M3 · Context capacity versus actual prompt length on Colab A100
 
+> **Historical plan.** [December 23 results and deviations](../results/m3_20261223T024704Z_cf433b/README.md) · [Original instructions at the merged revision](https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100/blob/f46f74e4eb8422147b5d6c68df6483bc226ec8d3/agent-handoff/HANDOFF.md). The following text records the pre-run decisions.
+
 **Plan prepared December 22, 2026 · status: proposed, not executed.** We are building on the accepted [M2 comparison](../results/m2_20261222T194723Z_731d00/README.md). This plan becomes actionable **only after Russell reviews and merges the plan PR**. CPU-only preparation may then begin; **paid Colab compute requires separate, explicit approval** at the GPU gate. No M3 result, notebook, benchmark or A100 run is claimed here.
 
-[Who We Are](../agent-handoff/README.md#who-we-are) · [Current Colab handoff](../agent-handoff/HANDOFF.md) · [Standing protocol](EXPERIMENTS.md) · [Project gates](PROJECT_PLAN.md#milestone-gates) · [M0 estimate](ARCHITECTURE_STUDY.md#how-does-the-cache-grow)
+[Who We Are](../agent-handoff/README.md#who-we-are) · [Original Colab handoff](https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100/blob/f46f74e4eb8422147b5d6c68df6483bc226ec8d3/agent-handoff/HANDOFF.md) · [Standing protocol](EXPERIMENTS.md) · [Project gates](PROJECT_PLAN.md#milestone-gates) · [M0 estimate](ARCHITECTURE_STUDY.md#how-does-the-cache-grow)
 
 ## 1. Questions, predictions and what we can actually infer
 
@@ -126,4 +128,4 @@ Do **not** add 16K in this run. A separate, reviewed extension is justified only
 
 Russell asked ChatGPT in Hosting-Qwen to update the repository's M3 plan and handoff directly. This **plan PR is therefore ChatGPT-prepared**, an explicit exception to the usual Codex-authored plan PR recorded in [AGENTS.md](../AGENTS.md); Russell reviews and merges it. The Colab agent prepares/runs the notebook with Russell. Codex independently examines the saved evidence and drafts the **results PR**, rather than duplicating the already-approved M3 plan.
 
-**Copyable handoff:** see [agent-handoff/HANDOFF.md](../agent-handoff/HANDOFF.md#copy-this-to-the-colab-agent-after-merging-the-plan-pr). The source of truth for experiment-specific decisions is **this plan at the merged main commit**.
+**Copyable handoff:** see [agent-handoff/HANDOFF.md](https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100/blob/f46f74e4eb8422147b5d6c68df6483bc226ec8d3/agent-handoff/HANDOFF.md#copy-this-to-the-colab-agent-after-merging-the-plan-pr). The source of truth for experiment-specific decisions is **this plan at the merged main commit**.

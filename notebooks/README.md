@@ -2,6 +2,8 @@
 
 **From a working chat to a controlled memory–speed experiment: architecture fundamentals, engineering decisions, preserved evidence, and limitations.**
 
+**December 23, 2026.** [M3](#m3--capacity-and-prompt-work) connects the M0 cache estimate to actual allocations on an A100-80GB.
+
 **December 22, 2026.** M0 introduced sparse MoE computation on CPU, M1 verified A100 inference, and M2 measured the effect of two requested expert placements: **3,354 MiB less sampled VRAM** and **32.3% lower median decoding throughput** in the CPU-requested profile. Final tensor placement remains unverified. [Inspect the original M2 results](../results/m2_20261222T194723Z_731d00/README.md).
 
 [Who We Are](../agent-handoff/README.md#who-we-are) · [Project motivation](../why-and-what.md) · [Architecture study](../docs/ARCHITECTURE_STUDY.md) · [Results index](../results/README.md)
@@ -21,7 +23,7 @@ This guide can be read **without a GPU**. Concepts and architectural sketches ar
 | Understand performance measurements | [Prefill versus decode](#prompt-processing-is-not-token-decoding), [measured M2 comparison](#m2--the-memory-and-speed-trade-off) |
 | Reproduce a lesson without paid compute | [CPU architecture exercise](#run-the-architecture-walkthrough), [notebook guide](#notebook-guide) |
 | Review how we work and what we could not verify | [Research lessons](#the-research-lesson--the-limits-are-part-of-the-result), [collaboration and evidence](#how-we-collaborate-and-preserve-evidence) |
-| See what we are testing next | [M3 conceptual preview](#m3-preview--context-reservation-versus-tokens-processed), [M3 protocol](../docs/M3_EXPERIMENT_PLAN.md) |
+| Compare a larger window with a longer prompt | [M3 measurements](#m3--capacity-and-prompt-work) · [M3 protocol](../docs/M3_EXPERIMENT_PLAN.md) |
 
 **About animated SVGs:** They explain concepts, not recorded model execution or telemetry. Some GitHub display paths show a static frame. Every diagram has a readable static layout, text description and adjacent prose. The actual M2 memory chart is separately labeled as **measured data**.
 
@@ -37,7 +39,7 @@ The original problem was **fitting a large model on an L4 with 24 GB of VRAM**. 
 | **December 22 — M0** | Russell and the Colab agent ran a CPU toy router; Codex checked and reran a corrected version. | Top-k routing changes work *per token*, but the entire expert set must remain accessible. [Notebook 02](02_Qwen4_Architecture_Walkthrough_CPU.ipynb). |
 | **December 22 — M1** | Ran pinned CUDA `llama.cpp`, a Q4_K_M GGUF and a single successful local API completion on A100-40GB. | We now have a **working, instrumented starting configuration**, not yet a repeated placement/speed comparison. [Run report](../results/m1_20261222T062337Z/README.md). |
 | **December 22 — M2** | Compared two settings on one A100. | [Lower sampled VRAM and slower decode](../results/m2_20261222T194723Z_731d00/README.md) with eight layers requested on CPU. Exact placement remains unverified. |
-| **Next — M3** | Three-condition 4K/S, 8K/S, 8K/L study **planned, not run**. | [M3 protocol](../docs/M3_EXPERIMENT_PLAN.md): compare configured capacity separately from actual prompt work. |
+| **December 23 — M3** | Measured 4K and 8K with the same 299 tokens, then 4,739 tokens at 8K. | [Results](../results/m3_20261223T024704Z_cf433b/README.md) with the missed prompt target disclosed. |
 
 ### What a reader needs (and what they do not)
 
@@ -224,21 +226,23 @@ One possible contributor is the loader unmapping portions of mapped files after 
 
 **What we did not establish:** the final home of each tensor, exactly where expert arithmetic executed, the cause of every slowdown, a true continuous GPU peak, a statistically general throughput difference, or model-quality equivalence. A ran before B on a warm machine with substantial OS cache, so order effects remain possible.
 
-We preserved those limits instead of reverse-engineering a confident story from incomplete logs. For **M3**, the [current handoff](../agent-handoff/HANDOFF.md) separates **memory reserved for a larger configured window** from **work caused by a longer actual prompt**, and calls for phase-tagged telemetry and explicit cache-allocation logs *before* committing to GPU time. Our M0 estimate of **20 KiB per retained token** predicts about **80 MiB for 4,096 more tokens** in the relevant cache component; it does **not** predict a total VRAM increase of exactly 80 MiB.
+We carried that lesson into M3 by saving the cache allocations before application warmup.
 
 For an engineering portfolio, the transferable practice is as important as the number: **state a hypothesis, change one variable, record provenance, audit the raw evidence, and say where the evidence stops.** [Full results](../results/m2_20261222T194723Z_731d00/README.md) · [learning log](../docs/LEARNING_PROGRESS.md).
 
-## M3 preview — context reservation versus tokens processed
+## M3 · Capacity and prompt work
 
-**This is a planned experiment and a conceptual animation, not a new measured result.** After M2, our next question is whether the memory reserved for an **8K configured context window** is visible even when the prompt is short, and what additional work occurs when we actually supply a long prompt. A configuration limit and actual prompt length are **not the same quantity**.
+Suppose you want room for a longer conversation. Will a short message become slower as soon as you enlarge the window? We tested the two changes separately on one A100-80GB.
 
-![Animated educational diagram of A: 4K short, B: 8K same short, C: 8K longer. It describes the planned experiment, not measured VRAM.](assets/context-capacity.svg)
+![Logged 4K and 8K allocations and measured prefill time for short and long prompts.](assets/m3-measured.svg)
 
-[View the SVG source](assets/context-capacity.svg) · [Read the M3 plan and predictions](../docs/M3_EXPERIMENT_PLAN.md) · [Copy the Colab-agent handoff](../agent-handoff/HANDOFF.md)
+**Read the top bars first.** M0 predicted 20 KiB per retained position. Multiplying by 4,096 extra positions gives 80 MiB. That matches the teal increase. The gold segment adds another 20 MiB of key-only storage. The recurrent state stays fixed. Device-wide memory rose 100 MiB before we sent the same 299 tokens to each server. Prefill took 218.5 and 219.4 ms.
 
-**A vs B** holds the input fixed to study the larger window; **B vs C** holds the 8K server fixed to study actual input work. The M0 calculation predicts **80 MiB of additional theoretical KV for 4,096 more retained tokens**, but real allocation can differ. We'll save the effective capacity, cache-allocation logs if present, phase-tagged device/host memory and actual token counts before interpreting the result.
+**Now read the lower bars.** We left the 8K process running and sent 4,739 tokens. The server processed more tokens per second, yet the input grew enough that prefill took 6.55 times as long. The long prompt fell 61 tokens below the target. We report what the server actually processed.
 
-The CPU and A100 notebook 05 editions are **planned files**, not current notebooks. Do not infer any A100 measurement from the animation or the planning table. We will extend this walkthrough with results only after the Colab export and independent evidence review.
+[Original design animation](assets/context-capacity.svg) · [Measured SVG](assets/m3-measured.svg) · [Full report and limitations](../results/m3_20261223T024704Z_cf433b/README.md) · [Recalculate offline](../results/m3_20261223T024704Z_cf433b/verify.py)
+
+**Try reading the evidence.** Find both `CUDA0 KV buffer size` lines in the [4K log](../results/m3_20261223T024704Z_cf433b/logs/server_A.log) and [8K log](../results/m3_20261223T024704Z_cf433b/logs/server_B.log). Next compare `predicted_per_second` with 128 divided by decode seconds in [C3](../results/m3_20261223T024704Z_cf433b/raw_responses/C_3.json). The server times 127 steps because the first token comes from prefill.
 
 ## Notebook 04 · Reading the M2 comparison
 
@@ -311,7 +315,9 @@ Read [Who We Are](../agent-handoff/README.md#who-we-are) for contribution credit
 4. **For a paid A100 repeat only:** use the CPU-default notebook and an approved plan, check the current environment and model/build revisions, budget for the ~33 GB model download plus headroom, and capture actual versions, commands and logs. Do **not** use the original A100 export's "Run all" button.
 5. **For M2**, compare the [saved responses](../results/m2_20261222T194723Z_731d00/transcripts/m2_transcripts.md) with the [review](../results/m2_20261222T194723Z_731d00/README.md). The A100 notebook has GPU work enabled.
 
-**About the diagrams:** both SVGs contain self-contained, script-free animation. Some Markdown viewers (including certain GitHub rendering paths) may show only a static frame. The static frame, captions and alt text convey the lesson without motion. Neither animation is instrumented telemetry.
+6. **For M3**, use the [offline verifier](../results/m3_20261223T024704Z_cf433b/verify.py) to compare the two decode rates without loading weights.
+
+**About the diagrams.** The animations illustrate concepts. The M3 chart uses logged buffers and measured prefill times. Captions and alt text carry the main findings in static viewers.
 
 ---
 
@@ -326,6 +332,8 @@ Read [Who We Are](../agent-handoff/README.md#who-we-are) for contribution credit
 | [03 · Qwen4 inference (A100)](03_Qwen4_Inference_A100.ipynb) | **View saved outputs only.** | Russell ran M1 with the Colab agent on an A100-40GB. See the [run report](../results/m1_20261222T062337Z/README.md) for the full evidence. |
 | [04 · M2 preparation (CPU)](04_Qwen4_M2_Expert_Placement_CPU.ipynb) | Offline command, serialization and summary checks. | Nine executed code cells. Paid work disabled. |
 | [04 · M2 comparison (A100)](04_Qwen4_M2_Expert_Placement_A100.ipynb) | **View saved outputs only.** | Both profiles generated. See the [report](../results/m2_20261222T194723Z_731d00/README.md) and companion files. |
+| [05 · M3 CPU](05_Qwen4_M3_Context_CPU.ipynb) | Offline checks and prompt generation. | Paid stages skipped. |
+| [05 · M3 A100](05_Qwen4_M3_Context_A100.ipynb) | **View saved outputs only.** GPU and download flags are enabled. | Three conditions. Automatic release is off. |
 
 ## Inspect M1 or prepare a repeat
 

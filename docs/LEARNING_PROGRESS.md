@@ -1,6 +1,6 @@
 # Learning Progress — Qwen4 A100 Inference Lab
 
-**M0–M2 complete.** The [M2 comparison](../results/m2_20261222T194723Z_731d00/README.md) covers requested settings; exact tensor placement remains unverified. [M3 is planned](M3_EXPERIMENT_PLAN.md) as two questions—context capacity and actual input length—but **has no measurements yet**. [Current Colab handoff](../agent-handoff/HANDOFF.md).
+**M0–M3 have results.** Exact M2 placement remains unverified. [M3 completed with a prompt-length deviation](../results/m3_20261223T024704Z_cf433b/README.md). [Current handoff](../agent-handoff/HANDOFF.md).
 
 [Who We Are](../agent-handoff/README.md#who-we-are)
 
@@ -68,7 +68,7 @@ The predicted trade-off appeared. B’s highest sampled device memory fell by 3,
 
 Russell merged [PR #14](https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100/pull/14) and accepted the configuration comparison under the [M2 outcome criteria](M2_EXPERIMENT_PLAN.md#4--success-and-failure-criteria). The Colab agent found no additional captures in the prior chat or shutdown inventory. Codex checked the notebook, logs and transcripts directly. Neither review accessed the ended VM or live Drive. We closed the search with exact placement unverified.
 
-We learned to check whether the saved logs can answer the question before committing to a full run. For M3, that means looking for cache allocations at readiness, recording actual prompt and output lengths, and separating memory samples by phase. A larger window may reserve memory before a longer prompt arrives. The [handoff](../agent-handoff/HANDOFF.md) offers two ways to test that distinction.
+We learned to check whether the saved logs can answer the question before committing to a full run. For M3, that means looking for cache allocations at readiness, recording actual prompt and output lengths, and separating memory samples by phase. A larger window may reserve memory before a longer prompt arrives. The [handoff](https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100/blob/f46f74e4eb8422147b5d6c68df6483bc226ec8d3/agent-handoff/HANDOFF.md) offers two ways to test that distinction.
 
 ## December 22, 2026 (UTC) — M3 design prepared, not executed
 
@@ -78,7 +78,13 @@ We learned to check whether the saved logs can answer the question before commit
 
 **Method change after M2.** Save readiness-phase allocation evidence **before warmup**; mark memory samples by loading/ready/warmup/measured/shutdown; count real input/output tokens; verify evidence export before releasing the runtime. We explicitly exclude 16K and new expert-placement settings until another plan is approved.
 
-**Status/roles.** [M3 protocol](M3_EXPERIMENT_PLAN.md) and [handoff](../agent-handoff/HANDOFF.md) are proposed documentation, not proof of a run or permission to spend. Russell reviews and merges the plan PR, and separately approves any GPU allocation. The Colab agent prepares and runs after authorization; Codex reviews saved evidence in a later results PR. **No M3 notebook outputs, hardware metrics or benchmark results exist at this stage.**
+**Status/roles.** [M3 protocol](M3_EXPERIMENT_PLAN.md) and [handoff](https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100/blob/f46f74e4eb8422147b5d6c68df6483bc226ec8d3/agent-handoff/HANDOFF.md) are proposed documentation, not proof of a run or permission to spend. Russell reviews and merges the plan PR, and separately approves any GPU allocation. The Colab agent prepares and runs after authorization; Codex reviews saved evidence in a later results PR. **No M3 notebook outputs, hardware metrics or benchmark results exist at this stage.**
+
+## December 23, 2026 UTC — M3 on the 80 GB A100
+
+We predicted 80 MiB of additional KV storage. The [two startup logs](../results/m3_20261223T024704Z_cf433b/logs) show that increase plus 20 MiB for keys alone. Recurrent state stayed at 63.09 MiB. This is why we check individual allocations as well as total VRAM.
+
+On the same 8K process, 299 and 4,739 tokens took 219 and 1,437 ms to prefill. Russell accepted the [comparison](../results/m3_20261223T024704Z_cf433b/README.md) with the below-target count disclosed. The notebook printed a warning and kept running. For future runs, enforce the pause, check the formatted request and sample throughout generation. Codex verified saved evidence offline and separated the two decode conventions.
 
 ## Study log template
 
@@ -98,13 +104,12 @@ We learned to check whether the saved logs can answer the question before commit
 
 ## Open questions
 
-- How might our recorded 40 GB A100 allocation differ from a future Colab allocation (40 or 80 GB), especially under different initial GPU availability?
-- How much memory does the server reserve at startup, and how much changes as the prompt grows?
-- How do page-cache and memory statistics actually look under this VM?
+- Which measurements would survive a change of allocation or a reversal of the request order?
+- What might denser memory sampling show between request boundaries?
 
 ## Results and evidence status
 
 **First hosting demonstration:** Russell confirms interactive inference succeeded using Ollama + Gradio on A100 and provided two transcripts; the original notebook records setup and interface launch/closure. This is **not** a quantitative verification of speed or memory behavior.
 
-**M0** covers a CPU teaching example and analytical estimates. **M1** verifies one A100 generation. **M2** compares requested placement settings; exact placement remains unresolved. **M3 is a proposed plan and has no measurements yet.**
+**M0** covers a CPU teaching example and analytical estimates. **M1** verifies one A100 generation. **M2** compares requested placement settings; exact placement remains unresolved. **M3** distinguishes capacity from actual prompt work on one A100-80GB.
 
