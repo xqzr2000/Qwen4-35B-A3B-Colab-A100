@@ -1,6 +1,6 @@
 # Learning Progress — Qwen4 A100 Inference Lab
 
-**M0–M3 have results. M4 is planned for CPU-only synthesis, not executed.** Exact M2 placement remains unverified. [M3 completed with a prompt-length deviation](../results/m3_20261223T024704Z_cf433b/README.md). [Current handoff](../agent-handoff/HANDOFF.md).
+**M4 CPU analysis and review are ready for Russell’s acceptance.** Exact M2 placement remains unverified. [M3 completed with a prompt-length deviation](../results/m3_20261223T024704Z_cf433b/README.md). [Current handoff](../agent-handoff/HANDOFF.md).
 
 [Who We Are](../agent-handoff/README.md#who-we-are)
 
@@ -31,7 +31,7 @@
 
 | Run | Environment | Evidence |
 | --- | --- | --- |
-| Russell with help from the Colab agent, original export | Colab CPU, Python 3.13.18, PyTorch 2.14.1+cpu | Five sequential code cells and five figures. No saved errors or stderr. |
+| Russell with help from the Colab agent (powered by Gemini), original export | Colab CPU, Python 3.13.18, PyTorch 2.14.1+cpu | Five sequential code cells and five figures. No saved errors or stderr. |
 | Codex, revised edition | Linux CPU, Python 3.12.14, PyTorch 2.16.0+cpu | All five code cells executed again. The notebook contains the new outputs. Routing decisions and worksheet values reproduced. |
 
 **Review.** Codex checked the [configuration and source links](ARCHITECTURE_STUDY.md), corrected the PLE marker to the second decoder layer and added checks for the expert totals, cache slope and stream updates. The worksheet estimates 60 MiB of recurrent state plus 20 KiB per token for retained keys and values under its stated assumptions.
@@ -42,7 +42,7 @@
 
 **Prediction.** With enough disk space and a compatible build, the [planned configuration](https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100/pull/7) should return a meaningful final answer.
 
-**Observed.** Russell operated the Colab A100-SXM4-40GB with help from the Colab agent. The first port failed to bind. On 8081 the server became healthy in 9.01 s, returned 81 completion tokens in a 1.32 s request and exited with code 0. Russell confirmed 9.59 CU/hour and manual runtime shutdown after Drive unmounted.
+**Observed.** Russell operated the Colab A100-SXM4-40GB with help from the Colab agent (powered by Gemini). The first port failed to bind. On 8081 the server became healthy in 9.01 s, returned 81 completion tokens in a 1.32 s request and exited with code 0. Russell confirmed 9.59 CU/hour and manual runtime shutdown after Drive unmounted.
 
 **Review.** Codex checked the [six original artifacts](../results/m1_20261222T062337Z/README.md), matched the upstream pins and resolved stale port metadata against the launch output and server log. Russell accepted this combined evidence for M1. The revised [notebook 03 (CPU)](../notebooks/03_Qwen4_Inference_CPU.ipynb) passed CPU checks. Its live path still needs an independent A100 repeat.
 
@@ -58,7 +58,7 @@ ChatGPT published [PR #13](https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100/
 
 ## December 22, 2026 (UTC) — M2 measurements and review
 
-Russell and the Colab agent prepared the [CPU notebook](../notebooks/04_Qwen4_M2_Expert_Placement_CPU.ipynb) and ran [both profiles](../notebooks/04_Qwen4_M2_Expert_Placement_A100.ipynb) on one A100-SXM4-40GB. Codex checked the [13 original files and results](../results/m2_20261222T194723Z_731d00/README.md) offline. Russell confirmed that he ended the runtime after the export.
+Russell and the Colab agent (powered by Gemini) prepared the [CPU notebook](../notebooks/04_Qwen4_M2_Expert_Placement_CPU.ipynb) and ran [both profiles](../notebooks/04_Qwen4_M2_Expert_Placement_A100.ipynb) on one A100-SXM4-40GB. Codex checked the [13 original files and results](../results/m2_20261222T194723Z_731d00/README.md) offline. Russell confirmed that he ended the runtime after the export.
 
 The predicted trade-off appeared. B’s highest sampled device memory fell by 3,354 MiB and notebook median decode fell from 106.74 to 72.27 tok/s. A hit the output cap at 256 tokens. B stopped at 223. B still took longer.
 
@@ -66,7 +66,7 @@ The predicted trade-off appeared. B’s highest sampled device memory fell by 3,
 
 ## December 22, 2026 (UTC) — What we will carry into M3
 
-Russell merged [PR #14](https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100/pull/14) and accepted the configuration comparison under the [M2 outcome criteria](M2_EXPERIMENT_PLAN.md#4--success-and-failure-criteria). The Colab agent found no additional captures in the prior chat or shutdown inventory. Codex checked the notebook, logs and transcripts directly. Neither review accessed the ended VM or live Drive. We closed the search with exact placement unverified.
+Russell merged [PR #14](https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100/pull/14) and accepted the configuration comparison under the [M2 outcome criteria](M2_EXPERIMENT_PLAN.md#4--success-and-failure-criteria). The Colab agent (powered by Gemini) found no additional captures in the prior chat or shutdown inventory. Codex checked the notebook, logs and transcripts directly. Neither review accessed the ended VM or live Drive. We closed the search with exact placement unverified.
 
 We learned to check whether the saved logs can answer the question before committing to a full run. For M3, that means looking for cache allocations at readiness, recording actual prompt and output lengths, and separating memory samples by phase. A larger window may reserve memory before a longer prompt arrives. The [handoff](https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100/blob/f46f74e4eb8422147b5d6c68df6483bc226ec8d3/agent-handoff/HANDOFF.md) offers two ways to test that distinction.
 
@@ -78,7 +78,7 @@ We learned to check whether the saved logs can answer the question before commit
 
 **Method change after M2.** Save readiness-phase allocation evidence **before warmup**; mark memory samples by loading/ready/warmup/measured/shutdown; count real input/output tokens; verify evidence export before releasing the runtime. We explicitly exclude 16K and new expert-placement settings until another plan is approved.
 
-**Status/roles.** [M3 protocol](M3_EXPERIMENT_PLAN.md) and [handoff](https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100/blob/f46f74e4eb8422147b5d6c68df6483bc226ec8d3/agent-handoff/HANDOFF.md) are proposed documentation, not proof of a run or permission to spend. Russell reviews and merges the plan PR, and separately approves any GPU allocation. The Colab agent prepares and runs after authorization; Codex reviews saved evidence in a later results PR. **No M3 notebook outputs, hardware metrics or benchmark results exist at this stage.**
+**Status/roles.** [M3 protocol](M3_EXPERIMENT_PLAN.md) and [handoff](https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100/blob/f46f74e4eb8422147b5d6c68df6483bc226ec8d3/agent-handoff/HANDOFF.md) are proposed documentation, not proof of a run or permission to spend. Russell reviews and merges the plan PR, and separately approves any GPU allocation. The Colab agent (powered by Gemini) prepares and runs after authorization; Codex reviews saved evidence in a later results PR. **No M3 notebook outputs, hardware metrics or benchmark results exist at this stage.**
 
 ## December 23, 2026 UTC — M3 on the 80 GB A100
 
@@ -104,15 +104,25 @@ On the same 8K process, 299 and 4,739 tokens took 219 and 1,437 ms to prefill. R
 
 ## December 23, 2026 UTC — Separate exploration on the high-RAM A100
 
-Russell rarely receives this allocation and requested additional testing while it was available. He approved a 60-minute budget for the bonus experiment. The Colab agent designed and ran [three exploratory comparisons](../results/bonus_a100_80gb_20261223T031653Z/README.md) in 9.76 minutes by the explorer timer. Codex reviewed the archived data offline.
+Russell rarely receives this allocation and requested additional testing while it was available. He approved a 60-minute budget for the bonus experiment. The Colab agent (powered by Gemini) designed and ran [three exploratory comparisons](../results/bonus_a100_80gb_20261223T031653Z/README.md) in 9.76 minutes by the explorer timer. Codex reviewed the archived data offline.
 
 The server configured 128K, though our largest input was 1,841 tokens. Lazy reads were visible in the logs and the repeated requests reused 68 of 72 tokens. Q8_0 served both questions and reached 36,264 MiB sampled. We keep these observations separate from M3 because the server selected four slots and we had one trial per setting.
 
 ## December 23, 2026 UTC — M4 synthesis decision and handoff (plan only)
 
-Russell agreed with ChatGPT to end this phase of the Qwen4 study by synthesizing the **existing** architecture and experimental evidence, rather than scheduling another paid GPU test. The [M4 synthesis plan](M4_SYNTHESIS_PLAN.md) specifies a new **CPU-only** notebook, offline verification of the original M1–M3 and bonus archives, cross-study learning lessons, clear caveats and a separate Codex review. [The handoff](../agent-handoff/HANDOFF.md) is written for Russell to bring to the Colab agent **after the plan PR merges**.
+Russell agreed with ChatGPT to end this phase of the Qwen4 study by synthesizing the **existing** architecture and experimental evidence, rather than scheduling another paid GPU test. The [M4 synthesis plan](M4_SYNTHESIS_PLAN.md) specifies a new **CPU-only** notebook, offline verification of the original M1–M3 and bonus archives, cross-study learning lessons, clear caveats and a separate Codex review. The [then-current handoff](https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100/blob/e354c90b7e1ed7d945c55d13435e0577193540fb/agent-handoff/HANDOFF.md) documented the planned Colab step.
 
-**Status:** not executed, not an M4 result, no GPU use approved. Historical files are frozen. Final conclusions and a release decision must wait for the executed CPU notebook, independent evidence review and Russell's acceptance.
+**At planning time** the synthesis had yet to run. No GPU use was approved. Historical files are frozen. Final conclusions and a release decision must wait for the executed CPU notebook, independent evidence review and Russell's acceptance.
+
+## December 23, 2026 UTC — What carried over from CS336
+
+Russell wanted to keep learning after training our 1.38B Track 3 Transformer. He remembered `Dense` from TensorFlow 2 and initially associated it with the phrase *dense model*. Following one token through a block clarified the distinction. A layer connects features. A router chooses which expert networks to evaluate. Both Track 3 and a sparse MoE can use dense projections. Hybrid attention concerns a separate choice about history.
+
+Another prediction was testable from the archived files. If Q8 simply doubled every Q4 weight, would both disk and GPU readings double? The [two loader logs](M4_SYNTHESIS.md#4--why-didnt-q8-double-the-footprint) showed mixed formats. Q8_0 used **1.49×** the disk space and reached **1.73×** the highest sampled GPU memory. The file formats cannot tell us the full training precision recipe.
+
+Russell also described a change in how we teach the work. Readers could run the Track 3 chat on a T4. Here the download and uncertain A100 access made a single run-along notebook impractical. The [illustrated README](../notebooks/README.md) became a lesson readers can follow from a diagram to a raw measurement, alongside the project story.
+
+After [PR #22](https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100/pull/22), the Colab agent, powered by Gemini, ran the original CPU synthesis. Codex checked all 119 digests and reran a corrected version on CPU. The [review record](../results/m4_review/README.md) explains why subtracting the cached count twice gave −64 and how a four-slot unified cache was overcounted in the original conclusion.
 
 ## Open questions
 
@@ -121,7 +131,7 @@ Russell agreed with ChatGPT to end this phase of the Qwen4 study by synthesizing
 
 ## Results and evidence status
 
-**M4 status:** Plan drafted and handoff prepared. The proposed `06_Qwen4_M4_Synthesis_CPU.ipynb` has **not** run or been published. No final M4 report or release is claimed.
+**M4 status** · [Executed analysis](../notebooks/06_Qwen4_M4_Synthesis_CPU.ipynb) and [synthesis](M4_SYNTHESIS.md) awaiting Russell’s acceptance. No release tag.
 
 **First hosting demonstration:** Russell confirms interactive inference succeeded using Ollama + Gradio on A100 and provided two transcripts; the original notebook records setup and interface launch/closure. This is **not** a quantitative verification of speed or memory behavior.
 

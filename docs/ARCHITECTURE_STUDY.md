@@ -54,7 +54,7 @@ M0 is an architectural *prediction aid*, not a direct trace of loaded Qwen4 tens
 | Main KV state scales with configured retained positions | [M3](../results/m3_20261223T024704Z_cf433b/README.md) found +80 MiB main KV and +20 MiB additional key-only memory from 4K to 8K, plus fixed recurrent state. | M0's 20 KiB/token estimate covers the main KV component, not all server buffers. |
 | Lazy PLE weight accesses can interact with host page caching | [Bonus exploration](../results/bonus_a100_80gb_20261223T031653Z/README.md) logged lazy PLE reads for auto/on. | OS page residency and a clean lazy-mode speed effect were not isolated; repeated requests also reused prompt tokens. |
 
-The [planned M4 synthesis](M4_SYNTHESIS_PLAN.md) will revisit these distinctions with a CPU-only evidence audit and explicit caveats. M4 is **not** a new hardware experiment.
+The [M4 synthesis](M4_SYNTHESIS.md) connects these predictions to the archived logs and explains the different meanings of *dense* in Keras and Transformer architectures.
 
 ## Sources checked for M0
 

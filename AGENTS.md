@@ -10,9 +10,9 @@ Keep standing guidance here and experiment-specific details in `agent-handoff/HA
 2. **Run.** Read both files at the same merged commit. Russell and the Colab agent return one executed notebook. Include the plan commit, operator, date, runtime, versions, settings, commands, outputs, units, deviations and failures inside it.
 3. **Review.** Codex compares the notebook with the recorded plan and checks for changes since that commit. If evidence is missing, state what remains unverified. Preserve original outputs separately from any rerun and open a results PR for Russell to review and merge.
 
-## Current stage: M4 synthesis on CPU only
+## Current stage · M4 results review
 
-The active [M4 plan](docs/M4_SYNTHESIS_PLAN.md) calls for one **new CPU-only executed synthesis notebook** from saved archives. It does **not** require an A100, a GGUF download, a fresh model inference run, or a new research budget. The Colab agent must first confirm that the M4 plan PR is merged into `main`, record its SHA, and follow the [M4 handoff](agent-handoff/HANDOFF.md). Do not execute historical GPU-enabled A100 exports. Run offline verifiers, preserve stdout/stderr and limitations, and leave all original run folders unchanged. M4 is **not complete** until the later independent Codex results PR is reviewed and accepted by Russell.
+The [M4 plan](docs/M4_SYNTHESIS_PLAN.md) merged in PR #22. The Colab agent, powered by Gemini, produced the original CPU export. Codex separately ran the [reviewed version](notebooks/06_Qwen4_M4_Synthesis_CPU.ipynb). See the [review record](results/m4_review/README.md) and [current decision](agent-handoff/HANDOFF.md). Keep the original export, historical notebooks and run archives intact. M4 requires no GPU or model downloads. Completion awaits Russell’s acceptance.
 
 ## Before handing work to the Colab agent
 

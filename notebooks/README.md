@@ -1,16 +1,12 @@
 # Qwen4 on Colab — A Learning and Engineering Walkthrough
 
-**From a working chat to a controlled memory–speed experiment: architecture fundamentals, engineering decisions, preserved evidence, and limitations.**
+**Why does a model that uses only a few experts at a time still need a 33 GB download?** Our starting point was a model we trained ourselves in [CS336 Track 3](https://github.com/xqzr2000/Stanford-CS336-Llama-Adaptation). This time we wanted to understand sparse expert routing and hybrid attention in a much larger model.
 
-**Next, M4 (planned):** We will turn those records into one **CPU-only synthesis notebook**, rechecking the saved evidence without running Qwen4 again. Read the [M4 plan](../docs/M4_SYNTHESIS_PLAN.md) and [Colab handoff](../agent-handoff/HANDOFF.md). No new GPU run is scheduled.
+Russell initially wanted a Colab notebook readers could run alongside us. The Qwen4 weights are large, and even a paid session may not offer the A100 we used. We made this page the walkthrough. Read the diagrams, predict what should change, then compare your answer with an actual log. You can follow the whole story here without renting a GPU.
 
-**December 23, 2026.** [M3](#m3--capacity-and-prompt-work) connects the M0 cache estimate to actual allocations on an A100-80GB. Our [separate bonus exploration](#separate-exploration-on-the-80-gb-a100) teaches why a configured 128K window, lazy weight reads and Q8_0 are distinct experimental questions.
+**Two places to try the ideas on CPU** · [Route a toy token in notebook 02](02_Qwen4_Architecture_Walkthrough_CPU.ipynb) · [Rebuild the measurements in notebook 06](06_Qwen4_M4_Synthesis_CPU.ipynb)
 
-**December 22, 2026.** M0 introduced sparse MoE computation on CPU, M1 verified A100 inference, and M2 measured the effect of two requested expert placements: **3,354 MiB less sampled VRAM** and **32.3% lower median decoding throughput** in the CPU-requested profile. Final tensor placement remains unverified. [Inspect the original M2 results](../results/m2_20261222T194723Z_731d00/README.md).
-
-[Who We Are](../agent-handoff/README.md#who-we-are) · [Project motivation](../why-and-what.md) · [Architecture study](../docs/ARCHITECTURE_STUDY.md) · [Results index](../results/README.md)
-
-> **A walkthrough you can read without renting a GPU.** We initially envisioned a reproducible, run-along Colab tutorial. But this model needs a large download, significant host storage, and an unusually capable GPU for our tested setup. This README instead walks through the **actual learning and engineering journey**. The preserved notebooks and raw artifacts remain available to inspect. The CPU-only architecture exercise is practical to run; the full A100 inference experiment is an optional, paid reproduction with explicit checks—not a casual "Run all" tutorial.
+[Short synthesis](../docs/M4_SYNTHESIS.md) · [Who We Are](../agent-handoff/README.md#who-we-are) · [Project motivation](../why-and-what.md) · [Architecture study](../docs/ARCHITECTURE_STUDY.md) · [Results index](../results/README.md)
 
 ## Choose your reading path
 
@@ -27,7 +23,7 @@ This guide can be read **without a GPU**. Concepts and architectural sketches ar
 | Review how we work and what we could not verify | [Research lessons](#the-research-lesson--the-limits-are-part-of-the-result), [collaboration and evidence](#how-we-collaborate-and-preserve-evidence) |
 | Compare a larger window with a longer prompt | [M3 worked examples](#m3--capacity-and-prompt-work) · [M3 protocol](../docs/M3_EXPERIMENT_PLAN.md) |
 | Understand 128K settings, lazy reads and quantization | [Bonus A100-80GB mini-lessons](#separate-exploration-on-the-80-gb-a100) · [Evidence](../results/bonus_a100_80gb_20261223T031653Z/README.md) |
-| Learn to audit the evidence without a GPU | [Planned M4 CPU-only synthesis](#m4--audit-and-synthesize-without-an-a100) · [Offline-verifier instructions](../docs/M4_SYNTHESIS_PLAN.md#3--colab-agent-deliverable) |
+| Learn to audit the evidence without a GPU | [M4 CPU-only synthesis](#m4--audit-and-synthesize-without-an-a100) · [Reproduction instructions](../results/m4_review/README.md#repeat-the-review) |
 
 **About animated SVGs:** They explain concepts, not recorded model execution or telemetry. Some GitHub display paths show a static frame. Every diagram has a readable static layout, text description and adjacent prose. The M2 memory chart and M3 measured-allocation figure are separately labeled as **measured data**.
 
@@ -40,11 +36,12 @@ The original problem was **fitting a large model on an L4 with 24 GB of VRAM**. 
 | **December 6 — proposal** | Planned a constrained L4 hosting exercise involving quantization, offloading and model serving. | An interesting memory-fit challenge, but **not an executed L4 result**. [Old proposals are archived](../docs/archive/). |
 | **December 20 — revised goal** | Chose an A100 architecture-focused study, grounded in the completed [CS336 Track 3](https://github.com/xqzr2000/Stanford-CS336-Llama-Adaptation) work. | Hosting should serve questions about **MoE routing, hybrid attention, PLE, caches and expert placement**. |
 | **December 20 — first chat** | Russell ran **Ollama + Gradio** on A100-40GB and supplied two successful conversation transcripts. | The end-to-end interface worked and felt responsive; this was **qualitative**, not a speed benchmark. [Evidence](../docs/FIRST_HOSTING_MILESTONE.md). |
-| **December 22 — M0** | Russell and the Colab agent ran a CPU toy router; Codex checked and reran a corrected version. | Top-k routing changes work *per token*, but the entire expert set must remain accessible. [Notebook 02](02_Qwen4_Architecture_Walkthrough_CPU.ipynb). |
+| **December 22 — M0** | Russell and the Colab agent, powered by Gemini, ran a CPU toy router; Codex checked and reran a corrected version. | Top-k routing changes work *per token*, but the entire expert set must remain accessible. [Notebook 02](02_Qwen4_Architecture_Walkthrough_CPU.ipynb). |
 | **December 22 — M1** | Ran pinned CUDA `llama.cpp`, a Q4_K_M GGUF and a single successful local API completion on A100-40GB. | We now have a **working, instrumented starting configuration**, not yet a repeated placement/speed comparison. [Run report](../results/m1_20261222T062337Z/README.md). |
 | **December 22 — M2** | Compared two settings on one A100. | [Lower sampled VRAM and slower decode](../results/m2_20261222T194723Z_731d00/README.md) with eight layers requested on CPU. Exact placement remains unverified. |
 | **December 23 — M3** | Measured 4K and 8K with the same 299 tokens, then 4,739 tokens at 8K. | [Results](../results/m3_20261223T024704Z_cf433b/README.md) with the missed prompt target disclosed. |
 | **December 23 — separate bonus exploration** | Used an A100-80GB to try 16K–128K configurations, lazy modes and Q8_0. | [New questions, not a controlled M3 extension](../results/bonus_a100_80gb_20261223T031653Z/README.md): only 1,841 actual input tokens at most; two model-quality prompts. |
+| **December 23 — M4** | Rebuilt the comparisons on CPU and checked 119 digests. | [Review](../results/m4_review/README.md) caught a token-count error and a cache interpretation error. Russell’s acceptance is pending. |
 
 ### What a reader needs (and what they do not)
 
@@ -53,6 +50,7 @@ The original problem was **fitting a large model on an L4 with 24 GB of VRAM**. 
 | **Read only** | A browser; the saved notebooks, reports and raw logs | Understand and audit *our* results without recreating them |
 | **M0 CPU walkthrough** | Colab CPU or local Python with PyTorch, NumPy, pandas and Matplotlib | Toy routing, tensor-shape checks and model-size/cache worksheets |
 | **Notebook 03 CPU checks** | CPU runtime, no GGUF or A100 needed for the default test path | Validate configuration and simulated response handling; **not real Qwen4 inference** |
+| **[M4 CPU review](06_Qwen4_M4_Synthesis_CPU.ipynb)** | Full Git checkout and [local Python environment](../results/m4_review/README.md#repeat-the-review) | Check the evidence and reproduce the tables and charts |
 | **Repeat M1 on GPU** | Available A100-class runtime like our recorded A100-SXM4-40GB; ample CPU RAM, roughly 33 GB for model shards **plus working room**, compatible CUDA build, GPU quota and paid compute | Recreate the live server and one completion **only if hardware, build, model revisions and conditions match** |
 
 Our M1 preflight reported **40,960 MiB GPU capacity, 83.47 GiB host RAM, 252.94 GB free VM disk** and a **9.59 CU/hour** Colab rate (as confirmed by Russell). These are *one allocation's observations*, not prerequisites promised by Colab or a record of total spend. Always inspect your own allocation and free space before downloading or allocating a paid GPU.
@@ -86,7 +84,14 @@ We began with a CPU-only model of how routing and stored weights differ. It is e
 
 ## Mental model 1: sparse compute does not mean sparse storage
 
-A **dense feed-forward network**, like the one in our CS336 model, applies its feed-forward weights to every token. In a **mixture of experts (MoE)**, a router chooses which expert networks to evaluate for a given token. Different tokens can choose different experts; not selecting an expert *now* does not make its parameters permanently unnecessary.
+### Does “dense” mean the same thing as TensorFlow Dense?
+
+Russell first learned the term through TensorFlow 2. There are two questions hiding in that one word.
+
+1. **How are features connected?** A [Keras Dense layer](https://www.tensorflow.org/api_docs/python/tf/keras/layers/Dense) maps a vector through a matrix, with optional bias and activation. With three inputs and two outputs there are six matrix weights. An MoE expert can contain several such projections.
+2. **Who gets the same computation?** Within each [Track 3 block](https://github.com/xqzr2000/Stanford-CS336-Llama-Adaptation/blob/69186a4f95a440869909fa10032595bb7fcada05/track3/model.py), every token uses the same feed-forward network. That is why we call our 1.38B model dense. In sparse MoE, a router chooses a subset of expert networks for each token.
+
+**Try a prediction.** Suppose we kept only the two experts used by “The”. Would the next token, “cat”, have everything it needed?
 
 ![Animated toy MoE routing. The input switches from The to cat and the selected pair of experts changes.](assets/moe-routing.svg)
 
@@ -94,13 +99,17 @@ A **dense feed-forward network**, like the one in our CS336 model, applies its f
 
 **Read the diagram carefully:** It depicts our **M0 toy example, top-2 of 8**, with one input activating E1/E6 and another E5/E7. **Qwen4 itself has 256 routed candidates, selects eight per token, and also has a shared expert**; the graphic is not a traced Qwen4 execution. Our exercise used random vectors, not the real pretrained weights. The [architecture study](../docs/ARCHITECTURE_STUDY.md) explains the larger model's expert count and matrix dimensions.
 
-The distinction we carry into M2:
+Three separate questions carry into M2.
 
 - **Stored weights:** all experts that future inputs might request must be *accessible* somewhere (GPU, host memory or lazily from mapped storage).
 - **Active computation:** only the routed subset runs for a given token, alongside shared and non-expert computations.
 - **Placement:** where the runtime keeps or reads those weights is a separate engineering choice from *which experts are selected*.
 
-Qwen4 also has **Gated DeltaNet and sparse-attention blocks**, a large **PLE n-gram embedding table**, and **four gated residual streams**. M0 introduced them with source-backed diagrams, shape checks and simple memory estimates—not by pretending we reverse-engineered the loaded model from one inference response.
+### What about hybrid attention?
+
+The router picks a feed-forward path. A different mechanism carries information between positions. Track 3 repeats three 512-token sliding windows and a full causal attention layer. Qwen4 repeats three Gated DeltaNet layers that update recurrent state and a Qwen Sparse Attention layer that selects groups of past positions. A model can combine dense feed-forward blocks with windowed attention, as Track 3 did. Look for the difference between state that stays fixed and history that grows in [M3](#m3--capacity-and-prompt-work).
+
+Qwen4 also has a large **PLE n-gram embedding table** and **four gated residual streams**. M0 introduced them with source-backed diagrams, shape checks and simple memory estimates—not by pretending we reverse-engineered the loaded model from one inference response.
 
 ## Mental model 2: model size is not GPU memory
 
@@ -335,7 +344,7 @@ We also distinguish an **original executed A100 notebook** from a **CPU-default 
 
 ## Separate exploration on the 80 GB A100
 
-After M3, Russell received an uncommon A100-80GB allocation and approved a separate exploratory session. The Colab agent designed and ran three additional investigations: configured windows through 128K, PLE lazy reads, and Q4_K_M versus Q8_0. Codex checked their archived evidence offline. **These observations are not additional controlled M3 conditions.**
+After M3, Russell received an uncommon A100-80GB allocation and approved a separate exploratory session. The Colab agent, powered by Gemini, designed and ran three additional investigations: configured windows through 128K, PLE lazy reads, and Q4_K_M versus Q8_0. Codex checked their archived evidence offline. **These observations are not additional controlled M3 conditions.**
 
 ### Lesson 3 · A 128K setting is not a 128K prompt
 
@@ -369,7 +378,9 @@ This distinction matters when reading the [lazy-mode experiment](../results/bonu
 
 ### Lesson 5 · Quantization is a storage choice, not a quality verdict
 
-We also tried **Q8_0** as a separate exploratory question. Q4_K_M and Q8_0 are GGUF quantization schemes with different weight representations; the names suggest different quantization precision, but **neither name by itself specifies total runtime memory**. The whole engine still needs caches, buffers and possibly mapped host storage.
+A 16-bit BF16 value takes two bytes. For an idealized million weights, 16, 8 and 4 bits each would take 2, 1 and 0.5 decimal MB respectively. That arithmetic assumes every weight uses the same encoding and there is no overhead. BF16 is common in mixed-precision training. The GGUF labels describe inference weights and tell us little about the original training process.
+
+Quantization approximates weights at lower precision, with scales and other data stored alongside groups of values. The formats can also differ **within one file**. Search the [Q4 log](../results/bonus_a100_80gb_20261223T031653Z/logs/b3_q4_k_m_ctx4096.server.log) for `type q8_0`. Even this Q4_K_M file has 304 Q8_0 tensors. Both models retain BF16 and FP32 tensors. The loader reports averages of **4.74 and 7.06 bits per weight** across the two models.
 
 | Recorded checkpoint / inference property | Q4_K_M | Q8_0 |
 | --- | ---: | ---: |
@@ -377,32 +388,41 @@ We also tried **Q8_0** as a separate exploratory question. Q4_K_M and Q8_0 are G
 | Highest sampled GPU use in the bonus 4K comparison | **20,920 MiB** | **36,264 MiB** |
 | Two short test questions | Both answered | Both answered |
 
+![The Q8 file set is 1.49 times the size of Q4. Highest sampled GPU memory is 1.73 times as large.](assets/m4-quantization.png)
+
+**Check the ratios.** Divide 49.00 by 32.90, then 36,264 by 20,920. The file ratio is **1.49×**. The GPU ratio is **1.73×**. Weight placement, caches and runtime buffers affect the GPU reading. See [the two loader logs compared](../docs/M4_SYNTHESIS.md#4--why-didnt-q8-double-the-footprint).
+
 Within this bonus configuration, Q8_0 used **15,344 MiB more sampled GPU memory**. The difference cannot be attributed byte-for-byte to quantized weights alone. Both variants correctly answered the composite-number and bat-and-ball questions, but **two answers with differing output lengths do not establish equivalent accuracy or a throughput advantage**. A proper quality comparison would need a representative dataset, fixed scoring and more matched trials.
 
 [Bonus report and limitations](../results/bonus_a100_80gb_20261223T031653Z/README.md#3--could-q8_0-serve-the-same-questions) · [Full response comparison](../results/bonus_a100_80gb_20261223T031653Z/transcripts/b3_q8_vs_q4_comparison.md)
 
 ### What we would require before claiming more
 
-An educational study should end with better questions, not an invented victory. To verify **exact expert placement**, we would need per-tensor buffer/device evidence. To test **real long context**, we would need long actual inputs and correctness checks. To compare **quantization quality**, we would need repeated, scored tasks. None of these follow-ups is authorized automatically, and M4 synthesis can begin using the existing evidence without more paid compute.
+An educational study should end with better questions, not an invented victory. To verify **exact expert placement**, we would need per-tensor buffer/device evidence. To test **real long context**, we would need long actual inputs and correctness checks. To compare **quantization quality**, we would need repeated, scored tasks. Each would require a new plan.
 
 **View only.** The [explorer source](bonus_a100_80gb_explorer.ipynb) enables paid tests. The [combined export](05_Qwen4_M3_Context_A100_bonus.ipynb) records their output in the final cell, which calls the external explorer. Its preceding cells repeat the M3 record.
 
 ## M4 · Audit and synthesize without an A100
 
-The next deliverable is **planned**, not an experiment we have already run: `notebooks/06_Qwen4_M4_Synthesis_CPU.ipynb`. Its goal is to teach readers how we move from evidence to engineering conclusions. Russell and the Colab agent will execute it **on CPU only after the M4 plan PR merges**; Codex will independently review the saved notebook in a separate results PR.
+[Notebook 06](06_Qwen4_M4_Synthesis_CPU.ipynb) lets you inspect or repeat the analysis. It contains the verification output, tables and three charts. The [review record](../results/m4_review/README.md) explains the corrections and how to run the notebook in a full checkout.
 
-The proposed walkthrough will have four stages:
+**Catch the bug yourself.** Open the [saved repeat response](../results/bonus_a100_80gb_20261223T031653Z/raw_responses/b2_q4km_lazy_auto_warm.json). How many input tokens did the server evaluate on this call?
 
-1. **Check provenance:** identify the merged plan commit, source run IDs, hardware, actual output paths and original versus review-authored files.
-2. **Verify original archives:** check M1's original six checksums, then run the M2/M3/bonus standard-library `verify.py` scripts in a full checkout. Keep the actual exit codes and failures rather than rewriting results.
-3. **Reconstruct selected calculations:** explain M2's 3,354 MiB difference and separate token-rate denominators; M3's 80+20 MiB allocation change and 4,739-token deviation; and why 128K configured is not 128K tested input.
-4. **Draw bounded conclusions:** show which hypotheses were supported, where controls differ, what engineering practices transfer, and what would require a separately approved study.
+| Field | Value | Meaning for this response |
+| --- | ---: | --- |
+| `usage.prompt_tokens` | 72 | Entire formatted input |
+| `timings.cache_n` | 68 | Positions reused |
+| `timings.prompt_n` | 4 | Positions evaluated this time |
 
-This is an **offline research-method lesson**: no GGUF download, A100 allocation, live inference, or execution of the saved GPU-enabled notebooks. We will add a link to the executed notebook only after its outputs and independent review exist. [Full M4 plan and acceptance criteria](../docs/M4_SYNTHESIS_PLAN.md) · [Copyable Colab agent prompt](../agent-handoff/HANDOFF.md#copy-to-the-colab-agent-after-the-plan-pr-merges)
+The original table calculated `4 − 68` and printed −64. The correct check is **72 = 68 + 4**. The corrected edition checks this identity on all 18 bonus replies. This is why a successful checksum alone cannot validate a conclusion.
+
+For a second check, open the [four-slot 4K log](../results/bonus_a100_80gb_20261223T031653Z/logs/b3_q4_k_m_ctx4096.server.log). Search for `KV buffer size`. The unified cache reserves **80 + 20 MiB total**. The 252.38 MiB recurrent state appears on a separate line. What would go wrong if we multiplied both cache numbers by four?
+
+[Read the synthesis](../docs/M4_SYNTHESIS.md) · [Review the evidence](../results/README.md) · [See what remains open](../agent-handoff/HANDOFF.md)
 
 ## How we collaborate and preserve evidence
 
-Russell directs the learning questions and approves each experiment; ChatGPT helps discuss and draft a plan; Codex checks it and opens a **plan PR**; Russell and the Colab agent execute the *merged* plan with paid-GPU approval; Codex checks the **saved outputs against that plan** and opens a separate **results PR** for Russell to review. This is our current process, not a claim that every past action followed it retroactively.
+Russell directs the learning questions and approves each experiment; ChatGPT helps discuss and draft a plan; Codex checks it and opens a **plan PR**; Russell and the Colab agent, powered by Gemini, execute the *merged* plan with paid-GPU approval; Codex checks the **saved outputs against that plan** and opens a separate **results PR** for Russell to review. This is our current process, not a claim that every past action followed it retroactively.
 
 M0 taught us why review matters: the first notebook's assertions passed, but its diagram placed the PLE table in the wrong decoder layer. Source-code review corrected it, and Codex reran the revised CPU notebook. In M1, the port mismatch and missing external files were also kept visible rather than erased.
 
@@ -430,14 +450,15 @@ Read [Who We Are](../agent-handoff/README.md#who-we-are) for contribution credit
 | [01 · Cleaned reproducible edition](01_Qwen4_Ollama_Gradio_Reproducible.ipynb) | Better documentation, hardware/disk diagnostics, version checks, local inference smoke test, and public-link sharing **off by default**. | **Not yet rerun on A100**. Treat as an improved implementation to verify, not additional experimental evidence. |
 | [02 · Architecture walkthrough](02_Qwen4_Architecture_Walkthrough_CPU.ipynb) | CPU-only top-2 router, expert and cache worksheets, hybrid attention and four residual streams. | Russell ran the original with the Colab agent. Codex reran the corrected edition on CPU. All five code cells passed. |
 | [03 · Qwen4 inference (CPU)](03_Qwen4_Inference_CPU.ipynb) | Run CPU checks by default or prepare an A100 repeat. | Codex ran the CPU checks and tested simulated server responses. The revised GPU path is untested on hardware. |
-| [03 · Qwen4 inference (A100)](03_Qwen4_Inference_A100.ipynb) | **View saved outputs only.** | Russell ran M1 with the Colab agent on an A100-40GB. See the [run report](../results/m1_20261222T062337Z/README.md) for the full evidence. |
+| [03 · Qwen4 inference (A100)](03_Qwen4_Inference_A100.ipynb) | **View saved outputs only.** | Russell ran M1 with the Colab agent (powered by Gemini) on an A100-40GB. See the [run report](../results/m1_20261222T062337Z/README.md) for the full evidence. |
 | [04 · M2 preparation (CPU)](04_Qwen4_M2_Expert_Placement_CPU.ipynb) | Offline command, serialization and summary checks. | Nine executed code cells. Paid work disabled. |
 | [04 · M2 comparison (A100)](04_Qwen4_M2_Expert_Placement_A100.ipynb) | **View saved outputs only.** | Both profiles generated. See the [report](../results/m2_20261222T194723Z_731d00/README.md) and companion files. |
 | [05 · M3 CPU](05_Qwen4_M3_Context_CPU.ipynb) | Offline checks and prompt generation. | Paid stages skipped. |
 | [05 · M3 A100](05_Qwen4_M3_Context_A100.ipynb) | **View saved outputs only.** GPU and download flags are enabled. | Three conditions. Automatic release is off. |
 | [Bonus · A100-80GB explorer source](bonus_a100_80gb_explorer.ipynb) | **View only.** Contains three bonus experiments and can download additional weights. | Source notebook; no independent saved execution outputs. |
 | [05 · M3 A100 + bonus export](05_Qwen4_M3_Context_A100_bonus.ipynb) | **View saved outputs only.** The final cell invokes the bonus explorer. | Earlier cells repeat M3, and the final cell records the separate bonus execution. |
-| 06 · M4 synthesis (CPU, **planned**, not yet in repo) | Future offline evidence audit and learning synthesis; no model downloads. | Colab agent will create and execute after merged plan; Codex reviews in a later PR. |
+| [06 · M4 synthesis (CPU)](06_Qwen4_M4_Synthesis_CPU.ipynb) | Recompute from a full checkout without a model or GPU. | Executed and reviewed by Codex. Acceptance pending. |
+| [06 · Original Colab synthesis](06_Qwen4_M4_Colab_Original.ipynb) | **View only.** Bootstrap can change the checkout. | Colab agent, powered by Gemini. Preserved with [known issues](../results/m4_review/README.md). |
 
 ## Inspect M1 or prepare a repeat
 
