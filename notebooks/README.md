@@ -2,7 +2,7 @@
 
 **From a working chat to a controlled memory–speed experiment: architecture fundamentals, engineering decisions, preserved evidence, and limitations.**
 
-**December 23, 2026.** [M3](#m3--capacity-and-prompt-work) connects the M0 cache estimate to actual allocations on an A100-80GB.
+**December 23, 2026.** [M3](#m3--capacity-and-prompt-work) connects the M0 cache estimate to actual allocations on an A100-80GB. Our [separate bonus exploration](#separate-exploration-on-the-80-gb-a100) teaches why a configured 128K window, lazy weight reads and Q8_0 are distinct experimental questions.
 
 **December 22, 2026.** M0 introduced sparse MoE computation on CPU, M1 verified A100 inference, and M2 measured the effect of two requested expert placements: **3,354 MiB less sampled VRAM** and **32.3% lower median decoding throughput** in the CPU-requested profile. Final tensor placement remains unverified. [Inspect the original M2 results](../results/m2_20261222T194723Z_731d00/README.md).
 
@@ -23,9 +23,10 @@ This guide can be read **without a GPU**. Concepts and architectural sketches ar
 | Understand performance measurements | [Prefill versus decode](#prompt-processing-is-not-token-decoding), [measured M2 comparison](#m2--the-memory-and-speed-trade-off) |
 | Reproduce a lesson without paid compute | [CPU architecture exercise](#run-the-architecture-walkthrough), [notebook guide](#notebook-guide) |
 | Review how we work and what we could not verify | [Research lessons](#the-research-lesson--the-limits-are-part-of-the-result), [collaboration and evidence](#how-we-collaborate-and-preserve-evidence) |
-| Compare a larger window with a longer prompt | [M3 measurements](#m3--capacity-and-prompt-work) · [M3 protocol](../docs/M3_EXPERIMENT_PLAN.md) |
+| Compare a larger window with a longer prompt | [M3 worked examples](#m3--capacity-and-prompt-work) · [M3 protocol](../docs/M3_EXPERIMENT_PLAN.md) |
+| Understand 128K settings, lazy reads and quantization | [Bonus A100-80GB mini-lessons](#separate-exploration-on-the-80-gb-a100) · [Evidence](../results/bonus_a100_80gb_20261223T031653Z/README.md) |
 
-**About animated SVGs:** They explain concepts, not recorded model execution or telemetry. Some GitHub display paths show a static frame. Every diagram has a readable static layout, text description and adjacent prose. The actual M2 memory chart is separately labeled as **measured data**.
+**About animated SVGs:** They explain concepts, not recorded model execution or telemetry. Some GitHub display paths show a static frame. Every diagram has a readable static layout, text description and adjacent prose. The M2 memory chart and M3 measured-allocation figure are separately labeled as **measured data**.
 
 ## Our journey so far
 
@@ -40,6 +41,7 @@ The original problem was **fitting a large model on an L4 with 24 GB of VRAM**. 
 | **December 22 — M1** | Ran pinned CUDA `llama.cpp`, a Q4_K_M GGUF and a single successful local API completion on A100-40GB. | We now have a **working, instrumented starting configuration**, not yet a repeated placement/speed comparison. [Run report](../results/m1_20261222T062337Z/README.md). |
 | **December 22 — M2** | Compared two settings on one A100. | [Lower sampled VRAM and slower decode](../results/m2_20261222T194723Z_731d00/README.md) with eight layers requested on CPU. Exact placement remains unverified. |
 | **December 23 — M3** | Measured 4K and 8K with the same 299 tokens, then 4,739 tokens at 8K. | [Results](../results/m3_20261223T024704Z_cf433b/README.md) with the missed prompt target disclosed. |
+| **December 23 — separate bonus exploration** | Used an A100-80GB to try 16K–128K configurations, lazy modes and Q8_0. | [New questions, not a controlled M3 extension](../results/bonus_a100_80gb_20261223T031653Z/README.md): only 1,841 actual input tokens at most; two model-quality prompts. |
 
 ### What a reader needs (and what they do not)
 
@@ -232,17 +234,46 @@ For an engineering portfolio, the transferable practice is as important as the n
 
 ## M3 · Capacity and prompt work
 
-Suppose you want room for a longer conversation. Will a short message become slower as soon as you enlarge the window? We tested the two changes separately on one A100-80GB.
+Suppose you want room for a longer conversation. Will a short message become slower as soon as you enlarge the window? M3 lets us separate **capacity we reserve** from **tokens we actually process**. These are different engineering decisions.
 
 ![Logged 4K and 8K allocations and measured prefill time for short and long prompts.](assets/m3-measured.svg)
 
-**Read the top bars first.** M0 predicted 20 KiB per retained position. Multiplying by 4,096 extra positions gives 80 MiB. That matches the teal increase. The gold segment adds another 20 MiB of key-only storage. The recurrent state stays fixed. Device-wide memory rose 100 MiB before we sent the same 299 tokens to each server. Prefill took 218.5 and 219.4 ms.
+### Lesson 1 · A larger configured context can reserve memory before you use it
 
-**Now read the lower bars.** We left the 8K process running and sent 4,739 tokens. The server processed more tokens per second, yet the input grew enough that prefill took 6.55 times as long. The long prompt fell 61 tokens below the target. We report what the server actually processed.
+The frozen plan created three conditions on the **same A100-SXM4-80GB**. Two fresh servers handled A (4K) and B (8K), both receiving exactly **299 prompt tokens**. C reused B's 8K server but sent **4,739 prompt tokens**.
 
-[Original design animation](assets/context-capacity.svg) · [Measured SVG](assets/m3-measured.svg) · [Full report and limitations](../results/m3_20261223T024704Z_cf433b/README.md) · [Recalculate offline](../results/m3_20261223T024704Z_cf433b/verify.py)
+| Comparison | What stays the same | What changes | Question answered |
+| --- | --- | --- | --- |
+| **A → B** | Short 299-token input, model, inference settings, one slot | `--ctx-size 4096` → `8192` | Cost of reserving more capacity |
+| **B → C** | Same live 8K server and model settings | Input 299 → 4,739 tokens | Cost of processing more input |
 
-**Try reading the evidence.** Find both `CUDA0 KV buffer size` lines in the [4K log](../results/m3_20261223T024704Z_cf433b/logs/server_A.log) and [8K log](../results/m3_20261223T024704Z_cf433b/logs/server_B.log). Next compare `predicted_per_second` with 128 divided by decode seconds in [C3](../results/m3_20261223T024704Z_cf433b/raw_responses/C_3.json). The server times 127 steps because the first token comes from prefill.
+In the [M0 cache worksheet](../docs/ARCHITECTURE_STUDY.md#how-does-the-cache-grow), we predicted **20 KiB of main KV state per retained position** under the worksheet's assumptions. Moving from 4,096 to 8,192 adds **4,096 positions**:
+
+```text
+Extra main KV            = 4,096 × 20 KiB = 80 MiB
+Extra key-only allocation = 4,096 ×  5 KiB = 20 MiB (from the logs)
+--------------------------------------------------------------
+Combined logged increase                      = 100 MiB
+```
+
+The logs show **80 → 160 MiB** main KV, **20 → 40 MiB** additional key-only storage, and unchanged **63.09 MiB** recurrent state. Ready GPU use rose from **20,696 to 20,796 MiB**. The 5 KiB/position key-only rate is *derived from this configuration's logged difference*, not a universal architectural constant. Other compute buffers also moved, so don't attribute every measured device byte solely to KV.
+
+[Original conceptual M3 animation](assets/context-capacity.svg) · [Measured memory and timing illustration](assets/m3-measured.svg) · [Readiness-phase logs](../results/m3_20261223T024704Z_cf433b/README.md#a-and-b--what-changed-before-the-first-application-request)
+
+### Lesson 2 · Faster tokens/s can coexist with a longer wait
+
+An example is more helpful than the words “prompt throughput.” Here are our *measured medians* after excluding warmups:
+
+| 8K condition | Actual input tokens | Median prefill | Prompt processing rate |
+| --- | ---: | ---: | ---: |
+| B · short | 299 | 219.445 ms | 1,362.53 tokens/s |
+| C · long | 4,739 | 1,436.805 ms | 3,298.29 tokens/s |
+
+The long input had **15.8×** as many tokens and required **6.55×** as much total prefill time, although its measured rate in *tokens per second* was higher. Divide input tokens by elapsed prefill seconds to reproduce either rate. Faster processing *per token* does not imply a shorter absolute wait when there is much more input.
+
+This does not prove a generally faster long-context attention mechanism: **prompt content differed**, B and C ran sequentially on one warmed process, and both responses hit the **128-output-token limit**. We did not measure streaming time to first token. C was also **61 tokens below** the planned 4,800–5,500 range; the notebook warned but continued. We preserve that protocol deviation rather than revising the target after the fact.
+
+**Try this without an A100:** Find both `CUDA0 KV buffer size` lines in the [4K log](../results/m3_20261223T024704Z_cf433b/logs/server_A.log) and [8K log](../results/m3_20261223T024704Z_cf433b/logs/server_B.log). Compare `predicted_per_second` with **127 divided by decode seconds**, not 128, in [C's third response](../results/m3_20261223T024704Z_cf433b/raw_responses/C_3.json). The server times 127 decode steps because the first generated token comes from prefill. The notebook's 128-output formula describes a different denominator. [Full M3 report](../results/m3_20261223T024704Z_cf433b/README.md) · [Offline verifier](../results/m3_20261223T024704Z_cf433b/verify.py)
 
 ## Notebook 04 · Reading the M2 comparison
 
@@ -301,7 +332,55 @@ We also distinguish an **original executed A100 notebook** from a **CPU-default 
 
 ## Separate exploration on the 80 GB A100
 
-Russell asked the Colab agent to make use of a rare allocation. The [exploratory report](../results/bonus_a100_80gb_20261223T031653Z/README.md) compares configured windows up to 128K, lazy reads and two quantizations. The server selected four slots and reused some prompt tokens. Keep these results separate from M3.
+After M3, Russell received an uncommon A100-80GB allocation and approved a separate exploratory session. The Colab agent designed and ran three additional investigations: configured windows through 128K, PLE lazy reads, and Q4_K_M versus Q8_0. Codex checked their archived evidence offline. **These observations are not additional controlled M3 conditions.**
+
+### Lesson 3 · A 128K setting is not a 128K prompt
+
+![Two capacity bars, separately normalized. M3's 4,739-token prompt filled about 57.8 percent of an 8K context; the bonus explorer's longest 1,841-token input filled just 1.4 percent of a 128K context. The experiments used different slot policies.](assets/context-configured-vs-used.svg)
+
+In the bonus experiment, all four configured contexts—**16K, 32K, 64K and 128K**—could start and answer the tested requests. But the largest *actual* input was **1,841 tokens**. For 128K:
+
+```text
+Actual prompt / configured capacity
+= 1,841 / 131,072 ≈ 1.4%
+```
+
+This is evidence that the engine **accepted the configuration and served small requests**, not that it reliably processes, retrieves information from, or maintains quality across a full 128K-token input. An experiment about genuine long-context behavior needs prompts near the limit, appropriate output headroom, task-specific checks and separately approved compute.
+
+The bonus server also **automatically used four slots**, unlike M3's **one slot**. Four-slot cache allocations and the larger tested context settings cannot simply be appended to M3 as if they formed one controlled scaling curve. Within the bonus run, ready device memory rose from **21,202 MiB at 16K** to **24,336 MiB at 128K**. The reported highest sampled usage at 128K was **24,384 MiB**, not a guaranteed instantaneous peak.
+
+[Read the per-window allocations and log links](../results/bonus_a100_80gb_20261223T031653Z/README.md#1--how-much-did-the-configured-window-reserve) · [View the illustration](assets/context-configured-vs-used.svg)
+
+### Lesson 4 · Lazy weight reads and cached prompt tokens are different things
+
+![Conceptual flow of lazy model-file pages and a separate example of prompt-token reuse. The bonus request reused 68 of 72 tokens and evaluated four new tokens. Neither illustration is a measured page-level access trace.](assets/lazy-vs-prompt-cache.svg)
+
+Two very different kinds of reuse can make a test appear faster:
+
+- **Lazy model reads / OS page caching:** with `--lazy-mode auto` and `on`, the server logged lazy reading of the **10,986 MiB PLE table** (`per_layer_token_embd.weight`). That describes how model data can be accessed and reused as pages; it does **not** prove how many PLE pages resided in RAM or VRAM at each moment.
+- **Prompt caching:** the bonus repeated a **72-token** input and reused **68 tokens**, evaluating only **four new prompt tokens**. That is reuse of earlier *request processing*, not evidence that more model weights were loaded from disk or placed on a particular device.
+
+This distinction matters when reading the [lazy-mode experiment](../results/bonus_a100_80gb_20261223T031653Z/README.md#2--what-changed-with-lazy-reads). One start per mode, fixed run order, unknown OS cache warmth, and substantial prompt reuse mean the observed first-versus-repeat timings do **not** isolate a lazy-loading speed benefit. The `off` log lacks the lazy-read enable message; we did not instrument physical page access well enough for a universal conclusion.
+
+**Reader exercise:** In the [archived repeated request](../results/bonus_a100_80gb_20261223T031653Z/raw_responses/b2_q4km_lazy_auto_warm.json), find the reported prompt reuse. Which experiment would you design to separate prompt caching from warm OS pages? Think about fresh processes, counterbalanced order, disk/page observations and disabling prompt reuse where supported.
+
+### Lesson 5 · Quantization is a storage choice, not a quality verdict
+
+We also tried **Q8_0** as a separate exploratory question. Q4_K_M and Q8_0 are GGUF quantization schemes with different weight representations; the names suggest different quantization precision, but **neither name by itself specifies total runtime memory**. The whole engine still needs caches, buffers and possibly mapped host storage.
+
+| Recorded checkpoint / inference property | Q4_K_M | Q8_0 |
+| --- | ---: | ---: |
+| Three GGUF shard bytes | **32.90 GB** (M1/M2 pinned Q4_K_M snapshot) | **49.00 GB** (bonus checked Q8_0 shards) |
+| Highest sampled GPU use in the bonus 4K comparison | **20,920 MiB** | **36,264 MiB** |
+| Two short test questions | Both answered | Both answered |
+
+Within this bonus configuration, Q8_0 used **15,344 MiB more sampled GPU memory**. The difference cannot be attributed byte-for-byte to quantized weights alone. Both variants correctly answered the composite-number and bat-and-ball questions, but **two answers with differing output lengths do not establish equivalent accuracy or a throughput advantage**. A proper quality comparison would need a representative dataset, fixed scoring and more matched trials.
+
+[Bonus report and limitations](../results/bonus_a100_80gb_20261223T031653Z/README.md#3--could-q8_0-serve-the-same-questions) · [Full response comparison](../results/bonus_a100_80gb_20261223T031653Z/transcripts/b3_q8_vs_q4_comparison.md)
+
+### What we would require before claiming more
+
+An educational study should end with better questions, not an invented victory. To verify **exact expert placement**, we would need per-tensor buffer/device evidence. To test **real long context**, we would need long actual inputs and correctness checks. To compare **quantization quality**, we would need repeated, scored tasks. None of these follow-ups is authorized automatically, and M4 synthesis can begin using the existing evidence without more paid compute.
 
 **View only.** The [explorer source](bonus_a100_80gb_explorer.ipynb) enables paid tests. The [combined export](05_Qwen4_M3_Context_A100_bonus.ipynb) records their output in the final cell, which calls the external explorer. Its preceding cells repeat the M3 record.
 
@@ -340,6 +419,8 @@ Read [Who We Are](../agent-handoff/README.md#who-we-are) for contribution credit
 | [04 · M2 comparison (A100)](04_Qwen4_M2_Expert_Placement_A100.ipynb) | **View saved outputs only.** | Both profiles generated. See the [report](../results/m2_20261222T194723Z_731d00/README.md) and companion files. |
 | [05 · M3 CPU](05_Qwen4_M3_Context_CPU.ipynb) | Offline checks and prompt generation. | Paid stages skipped. |
 | [05 · M3 A100](05_Qwen4_M3_Context_A100.ipynb) | **View saved outputs only.** GPU and download flags are enabled. | Three conditions. Automatic release is off. |
+| [Bonus · A100-80GB explorer source](bonus_a100_80gb_explorer.ipynb) | **View only.** Contains three bonus experiments and can download additional weights. | Source notebook; no independent saved execution outputs. |
+| [05 · M3 A100 + bonus export](05_Qwen4_M3_Context_A100_bonus.ipynb) | **View saved outputs only.** The final cell invokes the bonus explorer. | Earlier cells repeat M3, and the final cell records the separate bonus execution. |
 
 ## Inspect M1 or prepare a repeat
 

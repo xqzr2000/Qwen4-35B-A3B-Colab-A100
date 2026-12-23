@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="385" viewBox="0 0 960 385" role="img" aria-labelledby="ctx-title ctx-desc">
+<title id="ctx-title">Configured context compared with actual input length</title>
+<desc id="ctx-desc">Two independent normalized bars. In M3, an 8,192-token server handled a 4,739-token prompt, or 57.8% of its window. In the A100-80GB bonus exploration, the largest input was 1,841 tokens with a configured 131,072-token window, or 1.4%. The runs had different slot policies and must not be compared as controlled performance tests.</desc>
+<rect width="960" height="385" rx="18" fill="#0f172a"/>
+<g font-family="Arial,sans-serif">
+<text x="33" y="41" fill="#f8fafc" font-size="23" font-weight="700">Configured ≠ processed</text>
+<text x="33" y="65" fill="#cbd5e1" font-size="14">Each bar is normalized to its own window size. This illustrates capacity usage, not GPU memory.</text>
+<rect x="32" y="89" width="896" height="116" rx="12" fill="#1c2e48" stroke="#6b809b" stroke-width="2">
+<animate attributeName="stroke" values="#2dd4bf;#2dd4bf;#6b809b;#6b809b;#2dd4bf" keyTimes="0;0.42;0.5;0.92;1" dur="9s" repeatCount="indefinite"/>
+</rect>
+<text x="53" y="120" fill="#f8fafc" font-size="17" font-weight="700">M3 · 8K window, long prompt</text>
+<text x="904" y="120" fill="#d6e9f8" font-size="16" text-anchor="end">4,739 / 8,192 = 57.8%</text>
+<rect x="54" y="139" width="850" height="30" rx="6" fill="#334155"/>
+<rect x="54" y="139" width="491" height="30" rx="6" fill="#14b8a6"/>
+<text x="54" y="191" fill="#cbd5e1" font-size="13">Single slot · Input was much shorter than the configured window, but used a substantial fraction.</text>
+<rect x="32" y="215" width="896" height="116" rx="12" fill="#1c2e48" stroke="#6b809b" stroke-width="2">
+<animate attributeName="stroke" values="#6b809b;#6b809b;#60a5fa;#60a5fa;#6b809b" keyTimes="0;0.42;0.5;0.92;1" dur="9s" repeatCount="indefinite"/>
+</rect>
+<text x="53" y="246" fill="#f8fafc" font-size="17" font-weight="700">Bonus · 128K window, longest prompt</text>
+<text x="904" y="246" fill="#d6e9f8" font-size="16" text-anchor="end">1,841 / 131,072 = 1.4%</text>
+<rect x="54" y="265" width="850" height="30" rx="6" fill="#334155"/>
+<rect x="54" y="265" width="12" height="30" rx="2" fill="#60a5fa"/>
+<path d="M62 297 L79 305" stroke="#93c5fd" stroke-width="2"/>
+<text x="84" y="315" fill="#bfdbfe" font-size="12">1.4% occupied</text>
+<text x="280" y="317" fill="#cbd5e1" font-size="13">Four automatically chosen slots · Not a 128K-long prompt test.</text>
+<text x="33" y="357" fill="#cbd5e1" font-size="13">The two studies used different server policies. No full-window quality or accuracy was measured.</text>
+<text x="33" y="374" fill="#9badc6" font-size="12">Conceptual proportion diagram using recorded token counts; not a performance or memory trace.</text>
+</g></svg>

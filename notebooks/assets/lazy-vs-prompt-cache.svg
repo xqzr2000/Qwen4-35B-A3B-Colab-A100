@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="420" viewBox="0 0 960 420" role="img" aria-labelledby="lazy-title lazy-desc">
+<title id="lazy-title">Lazy model-file access versus prompt-token reuse</title>
+<desc id="lazy-desc">Top diagram conceptually traces weight pages from a local GGUF file via mapping or lazy access through OS-resident pages to inference. The logs enabled lazy reads for the Qwen4 PLE table under auto and on modes, but page residency was not measured. Bottom diagram shows a separate 72-token request reusing 68 tokens and processing four new tokens. These are distinct mechanisms.</desc>
+<rect width="960" height="420" rx="18" fill="#0f172a"/>
+<g font-family="Arial,sans-serif">
+<text x="31" y="41" fill="#f8fafc" font-size="23" font-weight="700">Two caches, two different questions</text>
+<text x="31" y="65" fill="#b9c9dd" font-size="14">Weight-page reuse and prompt-token reuse do not measure the same thing.</text>
+<text x="32" y="99" fill="#5eead4" font-size="16" font-weight="700">A · Model data: where can a weight page come from?</text>
+<rect x="34" y="120" width="235" height="98" rx="11" fill="#24334b" stroke="#6484a7"/>
+<text x="52" y="150" fill="#f8fafc" font-size="18" font-weight="700">GGUF on local disk</text>
+<text x="52" y="175" fill="#cbd5e1" font-size="14">Mapped model weights</text>
+<text x="52" y="197" fill="#a9bad1" font-size="12">PLE table: 10,986 MiB in log</text>
+<path d="M272 169 H357" fill="none" stroke="#55c4b9" stroke-width="4"/>
+<path d="M347 161 L360 169 L347 177" fill="none" stroke="#55c4b9" stroke-width="3"/>
+<circle cx="286" cy="169" r="6" fill="#b8fff0"><animate attributeName="cx" values="286;350;350" keyTimes="0;0.8;1" dur="4s" repeatCount="indefinite"/></circle>
+<rect x="362" y="120" width="237" height="98" rx="11" fill="#164e56" stroke="#55c4b9"/>
+<text x="380" y="150" fill="#f8fafc" font-size="18" font-weight="700">OS / mapped pages</text>
+<text x="380" y="175" fill="#d4f2ed" font-size="14">May reuse resident pages</text>
+<text x="380" y="197" fill="#b9dcd6" font-size="12">Exact residency was not traced</text>
+<path d="M603 169 H686" fill="none" stroke="#55c4b9" stroke-width="4"/>
+<path d="M676 161 L689 169 L676 177" fill="none" stroke="#55c4b9" stroke-width="3"/>
+<rect x="692" y="120" width="234" height="98" rx="11" fill="#24334b" stroke="#6484a7"/>
+<text x="711" y="150" fill="#f8fafc" font-size="18" font-weight="700">Inference process</text>
+<text x="711" y="175" fill="#cbd5e1" font-size="14">Accesses the required data</text>
+<text x="711" y="197" fill="#a9bad1" font-size="12">Not a per-tensor GPU map</text>
+<text x="32" y="256" fill="#93c5fd" font-size="16" font-weight="700">B · Prompt processing: how many input tokens were reused?</text>
+<text x="33" y="281" fill="#cbd5e1" font-size="13">Bonus repeat: 72-token prompt. Of those, 68 were cached; four were newly evaluated.</text>
+<rect x="34" y="299" width="892" height="43" rx="8" fill="#334155"/>
+<rect x="34" y="299" width="842.44" height="43" rx="8" fill="#3b82f6"/>
+<rect x="876.44" y="299" width="49.56" height="43" rx="4" fill="#f59e0b"/>
+<text x="54" y="326" fill="#fff" font-size="15" font-weight="700">68 reused prompt tokens</text>
+<text x="899" y="325" fill="#101827" font-size="12" font-weight="700" text-anchor="middle">4</text>
+<text x="34" y="371" fill="#cbd5e1" font-size="13">A loaded weight page is not a processed input token. The experiments did not isolate either cache's speed effect.</text>
+<text x="34" y="392" fill="#93a4bc" font-size="12">Conceptual illustration with reported counts; no disk-read, page-residency or execution trace is depicted.</text>
+</g></svg>
