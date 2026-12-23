@@ -1,6 +1,6 @@
 # A100 Architecture-Focused Project Plan (v4 · M4 results review)
 
-**Updated December 23, 2026** · M0 complete on CPU; [M1 passed on A100](../results/m1_20261222T062337Z/README.md); [M2 completed its configuration comparison](../results/m2_20261222T194723Z_731d00/README.md) with exact placement unverified. [M3 completed with a prompt-length deviation](../results/m3_20261223T024704Z_cf433b/README.md). [M4 CPU synthesis](M4_SYNTHESIS.md) has been executed and independently reviewed. Russell’s acceptance is pending.
+**Updated December 23, 2026** · M0 complete on CPU; [M1 passed on A100](../results/m1_20261222T062337Z/README.md); [M2 completed its configuration comparison](../results/m2_20261222T194723Z_731d00/README.md) with exact placement unverified. [M3 completed with a prompt-length deviation](../results/m3_20261223T024704Z_cf433b/README.md). [M4 CPU synthesis](M4_SYNTHESIS.md) has been executed, independently reviewed and accepted. The architecture-focused study is complete.
 
 [Who We Are](../agent-handoff/README.md#who-we-are)
 
@@ -46,7 +46,7 @@ On December 20 Russell tested Qwen4 through **Ollama + Gradio** on Colab A100-40
 | **M1 · A100 setup (passed)** | Pinned `llama.cpp` and Q4_K_M, one slot, 4,096 context | [Successful health check, generation, resource snapshots and clean exit](../results/m1_20261222T062337Z/README.md) |
 | **M2 · Placement** | [First eight layers requested on CPU](M2_EXPERIMENT_PLAN.md) versus a fresh GPU-first baseline at 4K | [One warmup and three measured calls per profile](../results/m2_20261222T194723Z_731d00/README.md). Comparison complete. Exact placement unverified. |
 | **M3 · Context** | [Three-condition design](M3_EXPERIMENT_PLAN.md) with two context sizes | [Completed](../results/m3_20261223T024704Z_cf433b/README.md). C reached 4,739 tokens, 61 below target. Request sampling covered boundaries. |
-| **M4 · CPU synthesis** | [Frozen plan](M4_SYNTHESIS_PLAN.md) · [Synthesis](M4_SYNTHESIS.md) | [Executed notebook](../notebooks/06_Qwen4_M4_Synthesis_CPU.ipynb) and [review](../results/m4_review/README.md) ready for Russell. |
+| **M4 · CPU synthesis** | [Frozen plan](M4_SYNTHESIS_PLAN.md) · [Synthesis](M4_SYNTHESIS.md) | [Executed notebook](../notebooks/06_Qwen4_M4_Synthesis_CPU.ipynb) and [review](../results/m4_review/README.md) accepted after PR #23. |
 
 ## Historical A100 runtime policy (for future approved studies, not M4)
 
@@ -58,7 +58,7 @@ The [M1 report](../results/m1_20261222T062337Z/README.md) records the tested mod
 
 ## Decision criteria and spending stop rules
 
-**Current M4 rule:** do not allocate A100, enable a paid stage, download GGUF or rerun model inference. Work from existing repository-local artifacts on CPU. Verify archived files in a clean checkout; a fresh CPU verification is not a fresh GPU replication. The [M4 plan](M4_SYNTHESIS_PLAN.md) controls the next handoff and publication gates.
+**Completed M4 rule:** do not allocate A100, enable a paid stage, download GGUF or rerun model inference. Work from existing repository-local artifacts on CPU. Verify archived files in a clean checkout; a fresh CPU verification is not a fresh GPU replication. The [M4 plan](M4_SYNTHESIS_PLAN.md) controls the next handoff and publication gates.
 
 
 - Prepare and test each new notebook on CPU before reserving an A100. The historical [M2 plan](M2_EXPERIMENT_PLAN.md) records the controls for that run; the [M3 plan](M3_EXPERIMENT_PLAN.md) freezes two fresh context configurations and three request conditions.

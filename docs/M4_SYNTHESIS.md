@@ -1,6 +1,6 @@
 # What does one token cost?
 
-**From our CS336 Transformer to Qwen4 on a Colab A100** · December 23, 2026 · M4 results under review
+**From our CS336 Transformer to Qwen4 on a Colab A100** · December 23, 2026 · M4 accepted; architecture-focused study complete
 
 [Illustrated walkthrough](../notebooks/README.md) · [Executed CPU analysis](../notebooks/06_Qwen4_M4_Synthesis_CPU.ipynb) · [Evidence and corrections](../results/m4_review/README.md) · [Contributors](../agent-handoff/README.md#who-we-are)
 

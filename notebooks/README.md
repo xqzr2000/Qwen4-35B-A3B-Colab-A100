@@ -41,7 +41,7 @@ The original problem was **fitting a large model on an L4 with 24 GB of VRAM**. 
 | **December 22 — M2** | Compared two settings on one A100. | [Lower sampled VRAM and slower decode](../results/m2_20261222T194723Z_731d00/README.md) with eight layers requested on CPU. Exact placement remains unverified. |
 | **December 23 — M3** | Measured 4K and 8K with the same 299 tokens, then 4,739 tokens at 8K. | [Results](../results/m3_20261223T024704Z_cf433b/README.md) with the missed prompt target disclosed. |
 | **December 23 — separate bonus exploration** | Used an A100-80GB to try 16K–128K configurations, lazy modes and Q8_0. | [New questions, not a controlled M3 extension](../results/bonus_a100_80gb_20261223T031653Z/README.md): only 1,841 actual input tokens at most; two model-quality prompts. |
-| **December 23 — M4** | Rebuilt the comparisons on CPU and checked 119 digests. | [Review](../results/m4_review/README.md) caught a token-count error and a cache interpretation error. Russell’s acceptance is pending. |
+| **December 23 — M4** | Rebuilt the comparisons on CPU and checked 119 digests. | [Review](../results/m4_review/README.md) caught a token-count error and a cache interpretation error. Russell accepted the completed M4 study after PR #23 merged. |
 
 ### What a reader needs (and what they do not)
 
@@ -457,7 +457,7 @@ Read [Who We Are](../agent-handoff/README.md#who-we-are) for contribution credit
 | [05 · M3 A100](05_Qwen4_M3_Context_A100.ipynb) | **View saved outputs only.** GPU and download flags are enabled. | Three conditions. Automatic release is off. |
 | [Bonus · A100-80GB explorer source](bonus_a100_80gb_explorer.ipynb) | **View only.** Contains three bonus experiments and can download additional weights. | Source notebook; no independent saved execution outputs. |
 | [05 · M3 A100 + bonus export](05_Qwen4_M3_Context_A100_bonus.ipynb) | **View saved outputs only.** The final cell invokes the bonus explorer. | Earlier cells repeat M3, and the final cell records the separate bonus execution. |
-| [06 · M4 synthesis (CPU)](06_Qwen4_M4_Synthesis_CPU.ipynb) | Recompute from a full checkout without a model or GPU. | Executed and reviewed by Codex. Acceptance pending. |
+| [06 · M4 synthesis (CPU)](06_Qwen4_M4_Synthesis_CPU.ipynb) | Recompute from a full checkout without a model or GPU. | Executed and independently reviewed by Codex; accepted after PR #23. |
 | [06 · Original Colab synthesis](06_Qwen4_M4_Colab_Original.ipynb) | **View only.** Bootstrap can change the checkout. | Colab agent, powered by Gemini. Preserved with [known issues](../results/m4_review/README.md). |
 
 ## Inspect M1 or prepare a repeat

@@ -12,7 +12,7 @@ Keep standing guidance here and experiment-specific details in `agent-handoff/HA
 
 ## Current stage · M4 results review
 
-The [M4 plan](docs/M4_SYNTHESIS_PLAN.md) merged in PR #22. The Colab agent, powered by Gemini, produced the original CPU export. Codex separately ran the [reviewed version](notebooks/06_Qwen4_M4_Synthesis_CPU.ipynb). See the [review record](results/m4_review/README.md) and [current decision](agent-handoff/HANDOFF.md). Keep the original export, historical notebooks and run archives intact. M4 requires no GPU or model downloads. Completion awaits Russell’s acceptance.
+The [M4 plan](docs/M4_SYNTHESIS_PLAN.md) merged in PR #22. The Colab agent, powered by Gemini, produced the original CPU export. Codex separately ran the [reviewed version](notebooks/06_Qwen4_M4_Synthesis_CPU.ipynb). See the [review record](results/m4_review/README.md) and [current decision](agent-handoff/HANDOFF.md). Keep the original export, historical notebooks and run archives intact. M4 requires no GPU or model downloads. Russell accepted M4 following merged PR #23. The architecture study is closed; new GPU studies require separate plans.
 
 ## Before handing work to the Colab agent
 

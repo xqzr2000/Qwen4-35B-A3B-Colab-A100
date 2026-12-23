@@ -10,7 +10,7 @@ After training a 1.38B-parameter Transformer in [CS336 Track 3](https://github.c
 | [Does doubling capacity slow a short prompt?](results/m3_20261223T024704Z_cf433b/README.md) | At 299 tokens, 4K → 8K added 100 MiB at readiness. Median prefill changed by 0.947 ms. |
 | [Does Q8 take twice the memory of Q4?](docs/M4_SYNTHESIS.md#4--why-didnt-q8-double-the-footprint) | In the separate 4K bonus comparison, Q8_0 used 1.49× the disk space and 1.73× the highest sampled GPU memory of Q4_K_M. |
 
-**M4 · December 23, 2026** · The CPU synthesis and [independent review](results/m4_review/README.md) are ready for Russell’s acceptance. No A100 or model download is needed to follow the evidence.
+**M4 accepted · December 23, 2026 UTC.** The CPU synthesis and [independent review](results/m4_review/README.md) passed offline checks; Russell accepted the completed architecture-focused study following merged [PR #23](https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100/pull/23). [v1.0.0 release notes](docs/releases/v1.0.0.md) document the scope and limitations. No A100 or model download is needed to follow the evidence.
 
 [Who We Are](agent-handoff/README.md#who-we-are) · [Prompts for each agent](#prompts-for-each-agent) · [Current handoff](agent-handoff/HANDOFF.md)
 
@@ -86,7 +86,7 @@ We sent the same 299-token input at 4K and 8K. The larger window reserved anothe
 | M1 · A100 setup | Passed | [Pinned build, Q4_K_M shards, health check and completion](results/m1_20261222T062337Z/README.md) |
 | M2 · Placement (Study 1) | Complete for the requested settings. Exact placement unverified. | [A100 results and limitations](results/m2_20261222T194723Z_731d00/README.md) · [Plan](docs/M2_EXPERIMENT_PLAN.md) |
 | M3 · Context (Study 2) | Complete with a prompt-length deviation | [4K/8K capacity and prompt work](results/m3_20261223T024704Z_cf433b/README.md) · [Plan](docs/M3_EXPERIMENT_PLAN.md) |
-| M4 · Synthesis | CPU review finished, acceptance pending | [Synthesis](docs/M4_SYNTHESIS.md) · [Review and corrections](results/m4_review/README.md) · [Frozen plan](docs/M4_SYNTHESIS_PLAN.md) |
+| M4 · Synthesis | Complete and accepted; offline CPU review verified | [Synthesis](docs/M4_SYNTHESIS.md) · [Review and corrections](results/m4_review/README.md) · [Frozen plan](docs/M4_SYNTHESIS_PLAN.md) |
 
 [Study 3](docs/EXPERIMENTS.md) on MTP speculative decoding remains optional and outside M4.
 

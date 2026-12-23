@@ -1,6 +1,6 @@
 # M4 · Independent CPU review
 
-**December 23, 2026 UTC** · Reviewed by Codex · Russell’s acceptance pending
+**December 23, 2026 UTC** · Reviewed by Codex · Accepted for completed M4 study
 
 [Study synthesis](../../docs/M4_SYNTHESIS.md) · [Plan at merge](https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100/blob/e354c90b7e1ed7d945c55d13435e0577193540fb/docs/M4_SYNTHESIS_PLAN.md) · [Who we are](../../agent-handoff/README.md#who-we-are)
 

@@ -1,6 +1,6 @@
 # Learning Progress — Qwen4 A100 Inference Lab
 
-**M4 CPU analysis and review are ready for Russell’s acceptance.** Exact M2 placement remains unverified. [M3 completed with a prompt-length deviation](../results/m3_20261223T024704Z_cf433b/README.md). [Current handoff](../agent-handoff/HANDOFF.md).
+**M4 CPU analysis and independent review are complete and accepted; the architecture-focused study is closed.** Exact M2 placement remains unverified. [M3 completed with a prompt-length deviation](../results/m3_20261223T024704Z_cf433b/README.md). [Current handoff](../agent-handoff/HANDOFF.md).
 
 [Who We Are](../agent-handoff/README.md#who-we-are)
 
@@ -131,9 +131,13 @@ After [PR #22](https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100/pull/22), th
 
 ## Results and evidence status
 
-**M4 status** · [Executed analysis](../notebooks/06_Qwen4_M4_Synthesis_CPU.ipynb) and [synthesis](M4_SYNTHESIS.md) awaiting Russell’s acceptance. No release tag.
+**M4 status** · [Executed analysis](../notebooks/06_Qwen4_M4_Synthesis_CPU.ipynb) and [synthesis](M4_SYNTHESIS.md) accepted after [PR #23](https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100/pull/23) merged. [v1.0.0 release notes](releases/v1.0.0.md) document the completed study; the GitHub release is published separately.
 
 **First hosting demonstration:** Russell confirms interactive inference succeeded using Ollama + Gradio on A100 and provided two transcripts; the original notebook records setup and interface launch/closure. This is **not** a quantitative verification of speed or memory behavior.
 
 **M0** covers a CPU teaching example and analytical estimates. **M1** verifies one A100 generation. **M2** compares requested placement settings; exact placement remains unresolved. **M3** distinguishes capacity from actual prompt work on one A100-80GB.
 
+
+## December 23, 2026 UTC — M4 acceptance and study closure
+
+After PR #23 merged, Russell accepted the reviewed M4 synthesis. The project's completed scope is M0–M4 plus the separately labeled A100-80GB exploration. We will publish the first versioned release from the reviewed evidence and leave tensor-tracing, near-limit context tests, Q4/Q8 evaluation and MTP for separately planned work. No GPU rerun was needed for acceptance.
