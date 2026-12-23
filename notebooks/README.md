@@ -2,6 +2,8 @@
 
 **From a working chat to a controlled memory–speed experiment: architecture fundamentals, engineering decisions, preserved evidence, and limitations.**
 
+**Next, M4 (planned):** We will turn those records into one **CPU-only synthesis notebook**, rechecking the saved evidence without running Qwen4 again. Read the [M4 plan](../docs/M4_SYNTHESIS_PLAN.md) and [Colab handoff](../agent-handoff/HANDOFF.md). No new GPU run is scheduled.
+
 **December 23, 2026.** [M3](#m3--capacity-and-prompt-work) connects the M0 cache estimate to actual allocations on an A100-80GB. Our [separate bonus exploration](#separate-exploration-on-the-80-gb-a100) teaches why a configured 128K window, lazy weight reads and Q8_0 are distinct experimental questions.
 
 **December 22, 2026.** M0 introduced sparse MoE computation on CPU, M1 verified A100 inference, and M2 measured the effect of two requested expert placements: **3,354 MiB less sampled VRAM** and **32.3% lower median decoding throughput** in the CPU-requested profile. Final tensor placement remains unverified. [Inspect the original M2 results](../results/m2_20261222T194723Z_731d00/README.md).
@@ -25,6 +27,7 @@ This guide can be read **without a GPU**. Concepts and architectural sketches ar
 | Review how we work and what we could not verify | [Research lessons](#the-research-lesson--the-limits-are-part-of-the-result), [collaboration and evidence](#how-we-collaborate-and-preserve-evidence) |
 | Compare a larger window with a longer prompt | [M3 worked examples](#m3--capacity-and-prompt-work) · [M3 protocol](../docs/M3_EXPERIMENT_PLAN.md) |
 | Understand 128K settings, lazy reads and quantization | [Bonus A100-80GB mini-lessons](#separate-exploration-on-the-80-gb-a100) · [Evidence](../results/bonus_a100_80gb_20261223T031653Z/README.md) |
+| Learn to audit the evidence without a GPU | [Planned M4 CPU-only synthesis](#m4--audit-and-synthesize-without-an-a100) · [Offline-verifier instructions](../docs/M4_SYNTHESIS_PLAN.md#3--colab-agent-deliverable) |
 
 **About animated SVGs:** They explain concepts, not recorded model execution or telemetry. Some GitHub display paths show a static frame. Every diagram has a readable static layout, text description and adjacent prose. The M2 memory chart and M3 measured-allocation figure are separately labeled as **measured data**.
 
@@ -384,6 +387,19 @@ An educational study should end with better questions, not an invented victory. 
 
 **View only.** The [explorer source](bonus_a100_80gb_explorer.ipynb) enables paid tests. The [combined export](05_Qwen4_M3_Context_A100_bonus.ipynb) records their output in the final cell, which calls the external explorer. Its preceding cells repeat the M3 record.
 
+## M4 · Audit and synthesize without an A100
+
+The next deliverable is **planned**, not an experiment we have already run: `notebooks/06_Qwen4_M4_Synthesis_CPU.ipynb`. Its goal is to teach readers how we move from evidence to engineering conclusions. Russell and the Colab agent will execute it **on CPU only after the M4 plan PR merges**; Codex will independently review the saved notebook in a separate results PR.
+
+The proposed walkthrough will have four stages:
+
+1. **Check provenance:** identify the merged plan commit, source run IDs, hardware, actual output paths and original versus review-authored files.
+2. **Verify original archives:** check M1's original six checksums, then run the M2/M3/bonus standard-library `verify.py` scripts in a full checkout. Keep the actual exit codes and failures rather than rewriting results.
+3. **Reconstruct selected calculations:** explain M2's 3,354 MiB difference and separate token-rate denominators; M3's 80+20 MiB allocation change and 4,739-token deviation; and why 128K configured is not 128K tested input.
+4. **Draw bounded conclusions:** show which hypotheses were supported, where controls differ, what engineering practices transfer, and what would require a separately approved study.
+
+This is an **offline research-method lesson**: no GGUF download, A100 allocation, live inference, or execution of the saved GPU-enabled notebooks. We will add a link to the executed notebook only after its outputs and independent review exist. [Full M4 plan and acceptance criteria](../docs/M4_SYNTHESIS_PLAN.md) · [Copyable Colab agent prompt](../agent-handoff/HANDOFF.md#copy-to-the-colab-agent-after-the-plan-pr-merges)
+
 ## How we collaborate and preserve evidence
 
 Russell directs the learning questions and approves each experiment; ChatGPT helps discuss and draft a plan; Codex checks it and opens a **plan PR**; Russell and the Colab agent execute the *merged* plan with paid-GPU approval; Codex checks the **saved outputs against that plan** and opens a separate **results PR** for Russell to review. This is our current process, not a claim that every past action followed it retroactively.
@@ -421,6 +437,7 @@ Read [Who We Are](../agent-handoff/README.md#who-we-are) for contribution credit
 | [05 · M3 A100](05_Qwen4_M3_Context_A100.ipynb) | **View saved outputs only.** GPU and download flags are enabled. | Three conditions. Automatic release is off. |
 | [Bonus · A100-80GB explorer source](bonus_a100_80gb_explorer.ipynb) | **View only.** Contains three bonus experiments and can download additional weights. | Source notebook; no independent saved execution outputs. |
 | [05 · M3 A100 + bonus export](05_Qwen4_M3_Context_A100_bonus.ipynb) | **View saved outputs only.** The final cell invokes the bonus explorer. | Earlier cells repeat M3, and the final cell records the separate bonus execution. |
+| 06 · M4 synthesis (CPU, **planned**, not yet in repo) | Future offline evidence audit and learning synthesis; no model downloads. | Colab agent will create and execute after merged plan; Codex reviews in a later PR. |
 
 ## Inspect M1 or prepare a repeat
 
