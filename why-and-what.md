@@ -1,6 +1,6 @@
 # Why this project changed: from fitting a model to understanding it
 
-> Current rationale, December 20, 2026. Supersedes the original L4-oriented version of this document. The two earlier L4 planning documents remain in this repository as historical context.
+> Rationale updated after M4 acceptance, December 23, 2026. Supersedes the original L4-oriented version of this document. The two earlier L4 planning documents remain in this repository as historical context.
 
 [Who We Are](agent-handoff/README.md#who-we-are)
 
@@ -18,7 +18,7 @@ That experience covered much of what I originally wanted from the L4 project: do
 
 After discussing the tradeoffs with ChatGPT, I chose to target whichever A100 Colab allocates instead of the 24 GB L4. With more VRAM, simply making Q4_K_M fit was a less distinctive challenge. I wanted to understand the model architecture; together, we changed the experiments to serve that learning goal.
 
-## Current research question
+## Research question
 
 **How does a modern hybrid-attention sparse MoE language model work, and how do its memory and inference behaviors differ from the dense Llama model we built in CS336?**
 
@@ -49,4 +49,4 @@ This is my learning journey and our collaborative engineering record. I set the 
 
 **Status.** M0–M4 are complete and accepted as an architecture-focused study, with the recorded limitations intact. We did not verify exact M2 tensor placement, stress-test context retrieval near the advertised limit, or establish quantization quality. Those would require separate future studies rather than retroactive claims about the completed work.
 
-Further reading: [README]Next: [README](README.md) | [Detailed plan](docs/PROJECT_PLAN.md) | [Experiments](docs/EXPERIMENTS.md)
+Further reading: [README](README.md) | [Detailed plan](docs/PROJECT_PLAN.md) | [Experiments](docs/EXPERIMENTS.md)
