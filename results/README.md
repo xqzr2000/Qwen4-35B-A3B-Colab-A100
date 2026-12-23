@@ -14,7 +14,7 @@ This directory is the evidence index for our Qwen4-35B-A3B architecture and infe
 | [M1 · A100 inference](m1_20261222T062337Z/README.md) | Can pinned CUDA `llama.cpp` serve Q4_K_M on an A100-40GB? | Health check, one chat completion and clean shutdown passed; highest sampled device memory was **20,726 MiB**. | One request is a smoke test, not a throughput benchmark or a tensor-residency map. |
 | [M2 · CPU expert request](m2_20261222T194723Z_731d00/README.md) | What changes between `--n-cpu-moe 0` and `8`? | The eight-layer request used **3,354 MiB less highest sampled VRAM**, while median notebook decode fell from **106.74 to 72.27 tokens/s**. | Final tensor placement and the cause of every timing difference remain unverified. |
 | [M3 · Context and input length](m3_20261223T024704Z_cf433b/README.md) | Is reserving more context the same as processing more prompt tokens? | With the **same 299-token input**, 4K to 8K increased ready VRAM **100 MiB**, with median prefill **218.5 vs 219.4 ms**. On 8K, **4,739 input tokens** took **1,436.8 ms** median prefill. | The long input was **61 tokens short** of the frozen protocol's 4,800-token minimum. These are not full-window tests. |
-| **[M4 · CPU synthesis](../docs/M4_SYNTHESIS.md)** | Can we reconstruct the findings offline? | [119 digests verified and corrected notebook executed](m4_review/README.md). Awaiting acceptance. | No new inference or weight verification. |
+| **[M4 · CPU synthesis](../docs/M4_SYNTHESIS.md)** | Can we reconstruct the findings offline? | [119 digests verified and corrected notebook executed](m4_review/README.md); accepted. | No new inference or weight verification. |
 
 M1 and M2 ran on an **A100-SXM4-40GB**; M3 used an **A100-SXM4-80GB**. Compare conditions **within** their documented runs, not as if all three shared identical hardware or experimental controls.
 
@@ -72,8 +72,8 @@ The M1, M2, M3 and bonus checks cover **6**, **12**, **37** and **64** original 
 
 For example, `m1_20261222T062337Z` means **Milestone 1, December 22, 2026 at 06:23:37 UTC**. `T` separates the date from time; `Z` means UTC. M2 and M3 append short random suffixes to avoid collisions. Folder timestamps mark the run start; individual events have their own timestamps. The [M1 telemetry](m1_20261222T062337Z/telemetry.csv), for example, records the completed request at 06:54:10 UTC.
 
-## M4 — CPU synthesis under review
+## M4 — Completed CPU synthesis
 
-Read [the findings](../docs/M4_SYNTHESIS.md), inspect the [corrected CPU notebook](../notebooks/06_Qwen4_M4_Synthesis_CPU.ipynb) or follow the [reproduction instructions](m4_review/README.md#repeat-the-review). The [review record](m4_review/README.md) distinguishes the original Colab output from the independent rerun. Russell’s acceptance remains pending. No additional inference was performed.
+Read [the findings](../docs/M4_SYNTHESIS.md), inspect the [corrected CPU notebook](../notebooks/06_Qwen4_M4_Synthesis_CPU.ipynb) or follow the [reproduction instructions](m4_review/README.md#repeat-the-review). The [review record](m4_review/README.md) distinguishes the original Colab output from the independent rerun. Russell accepted the study after the independent review and merged PR #23. No additional inference was performed.
 
 The [original M1 A100 notebook](../notebooks/03_Qwen4_Inference_A100.ipynb) is preserved for its saved outputs, and the [notebook guide](../notebooks/README.md) explains the learning journey and engineering choices. This results directory is the evidence trail, not a substitute for either.
