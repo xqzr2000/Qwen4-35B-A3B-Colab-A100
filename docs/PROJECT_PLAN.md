@@ -1,6 +1,6 @@
-# A100 Architecture-Focused Project Plan (v3)
+# A100 Architecture-Focused Project Plan (v4 · M4 synthesis handoff)
 
-**Updated December 23, 2026** · M0 complete on CPU; [M1 passed on A100](../results/m1_20261222T062337Z/README.md); [M2 completed its configuration comparison](../results/m2_20261222T194723Z_731d00/README.md) with exact placement unverified. [M3 completed with a prompt-length deviation](../results/m3_20261223T024704Z_cf433b/README.md). M4 remains open.
+**Updated December 23, 2026** · M0 complete on CPU; [M1 passed on A100](../results/m1_20261222T062337Z/README.md); [M2 completed its configuration comparison](../results/m2_20261222T194723Z_731d00/README.md) with exact placement unverified. [M3 completed with a prompt-length deviation](../results/m3_20261223T024704Z_cf433b/README.md). [M4 CPU-only synthesis](M4_SYNTHESIS_PLAN.md) is now planned, not executed; no additional paid A100 run is approved.
 
 [Who We Are](../agent-handoff/README.md#who-we-are)
 
@@ -10,7 +10,7 @@
 - **Hardware:** whichever A100 Colab allocates; detect and log actual resources.
 - **Benchmark scope:** focused, using one Q4_K_M quantization and a few controlled serving conditions.
 - **Integration:** do not connect to a Data Science agent or another application.
-- **Spend:** flexible, driven by specific unanswered questions; prepare on CPU before entering paid runtime.
+- **Spend:** M4 is **CPU-only**, using archived evidence and no model downloads. Any new paid experiment requires a separate, explicit decision and plan.
 
 ## Why this is distinct from CS336 Track 3
 
@@ -30,9 +30,9 @@ Track 3 pretrained and post-trained a dense 1.38B model, published SFT and DPO w
 
 ## Scope
 
-**In:** CPU toy router and architecture reading; one Q4_K_M GGUF; localhost llama.cpp serving; completed GPU-first versus CPU-expert-request comparison; completed **4K/8K context-reservation and short/long-prompt comparisons**; short notes and plots. Larger windows fall outside M3. Optional MTP only if the core studies warrant it.
+**In:** completed CPU toy router, one Q4_K_M controlled GGUF study, A100 serving and comparisons; the separate archived A100-80GB exploratory bonus (not merged into M3's controls); and **M4 CPU-only synthesis**, offline verification, reader-facing explanations and a final evidence review.
 
-**Out:** training/fine-tuning, alternate quantization sweeps, broad model-quality benchmarks, production deployment, load-balancing engineering, public tunnels, agent integration and vision evaluation.
+**Out:** new training/fine-tuning, more GPU tests in M4, additional quantization sweeps or model downloads, broad quality benchmarks, production deployment, public tunnels, agent integration and vision evaluation. The historical bonus Q8_0 check does not change that scope.
 
 ## Preliminary completed milestone — first hosted chat
 
@@ -46,9 +46,9 @@ On December 20 Russell tested Qwen4 through **Ollama + Gradio** on Colab A100-40
 | **M1 · A100 setup (passed)** | Pinned `llama.cpp` and Q4_K_M, one slot, 4,096 context | [Successful health check, generation, resource snapshots and clean exit](../results/m1_20261222T062337Z/README.md) |
 | **M2 · Placement** | [First eight layers requested on CPU](M2_EXPERIMENT_PLAN.md) versus a fresh GPU-first baseline at 4K | [One warmup and three measured calls per profile](../results/m2_20261222T194723Z_731d00/README.md). Comparison complete. Exact placement unverified. |
 | **M3 · Context** | [Three-condition design](M3_EXPERIMENT_PLAN.md) with two context sizes | [Completed](../results/m3_20261223T024704Z_cf433b/README.md). C reached 4,739 tokens, 61 below target. Request sampling covered boundaries. |
-| **M4: Synthesis** | Compare predictions and observations; document tradeoffs; verify fresh runtime | Honest README results, learning log and reproducible instructions; tag a release only when verified |
+| **M4 · CPU-only synthesis (planned)** | [Verify archived evidence offline, compare predictions with observations, explain trade-offs and limitations](M4_SYNTHESIS_PLAN.md) | New **executed** `notebooks/06_Qwen4_M4_Synthesis_CPU.ipynb`, independent Codex results PR, final synthesis/status after Russell's review. No GPU or release before verification. |
 
-## A100 runtime policy
+## Historical A100 runtime policy (for future approved studies, not M4)
 
 Print GPU model, VRAM, compute capability, driver/runtime, CPU RAM, available ephemeral storage and versions. Use a pre-download free-space check with an allowance for checkpoint and temporary cache copies. Colab does not guarantee a particular VM or continuous runtime; do not hardcode 40/80 GB, high-memory availability, or CU/hour.
 
@@ -57,6 +57,9 @@ Use 127.0.0.1 only. Start the server as a tracked subprocess. Confirm ready stat
 The [M1 report](../results/m1_20261222T062337Z/README.md) records the tested model and build. Check any additional flags against the pinned binary before proposing another run. The old L4 commands remain historical.
 
 ## Decision criteria and spending stop rules
+
+**Current M4 rule:** do not allocate A100, enable a paid stage, download GGUF or rerun model inference. Work from existing repository-local artifacts on CPU. Verify archived files in a clean checkout; a fresh CPU verification is not a fresh GPU replication. The [M4 plan](M4_SYNTHESIS_PLAN.md) controls the next handoff and publication gates.
+
 
 - Prepare and test each new notebook on CPU before reserving an A100. The historical [M2 plan](M2_EXPERIMENT_PLAN.md) records the controls for that run; the [M3 plan](M3_EXPERIMENT_PLAN.md) freezes two fresh context configurations and three request conditions.
 - For each GPU session, identify the question it will answer and what measurements are sufficient.
@@ -81,6 +84,7 @@ The [M1 report](../results/m1_20261222T062337Z/README.md) records the tested mod
       LEARNING_PROGRESS.md
       M2_EXPERIMENT_PLAN.md               # completed and evidence-linked
       M3_EXPERIMENT_PLAN.md               # M3 protocol and link to review
+      M4_SYNTHESIS_PLAN.md                # active CPU-only plan and acceptance gates
     notebooks/
       00_Qwen4_Ollama_Gradio_Original.ipynb       # first run, archived
       01_Qwen4_Ollama_Gradio_Reproducible.ipynb   # cleaned, not rerun
@@ -91,14 +95,16 @@ The [M1 report](../results/m1_20261222T062337Z/README.md) records the tested mod
       04_Qwen4_M2_Expert_Placement_A100.ipynb  # M2, view saved outputs only
       05_Qwen4_M3_Context_CPU.ipynb       # offline checks executed
       05_Qwen4_M3_Context_A100.ipynb      # view saved outputs only
+      06_Qwen4_M4_Synthesis_CPU.ipynb     # PLANNED; Colab agent delivers executed CPU-only file
     scripts/
       inspect_hardware.py                   # planned
       run_experiments.py                   # planned
     results/m1_20261222T062337Z/          # M1 report and supporting files
     results/m2_20261222T194723Z_731d00/  # M2 comparison and original artifacts
     results/m3_20261223T024704Z_cf433b/  # M3 evidence and offline verification
+    results/bonus_a100_80gb_20261223T031653Z/  # separate exploration and offline verifier
 
-The scripts remain planned. The [illustrated guide](../notebooks/README.md) covers M0–M3.
+The two historical `scripts/` examples remain unimplemented and are **not** M4 dependencies. The [illustrated guide](../notebooks/README.md) covers M0–M3 and the bonus exploration; M4 will add an executed CPU synthesis notebook after review.
 
 ## Five questions that define success
 
