@@ -1,6 +1,8 @@
 # Qwen4-35B-A3B on Colab A100
 
-After training a 1.38B-parameter Transformer in [CS336 Track 3](https://github.com/xqzr2000/Stanford-CS336-Llama-Adaptation), we wanted to understand what changes when each token selects its own experts and different layers remember context in different ways. We studied Qwen4’s architecture, then tested specific predictions on Colab A100s.
+After training a 1.38B-parameter Transformer in [CS336 Track 3](https://github.com/xqzr2000/Stanford-CS336-Llama-Adaptation), I wanted to understand what changes when each token selects its own experts and different layers handle context in different ways.
+
+Working with ChatGPT, the Colab agent (powered by Gemini), and Codex, we turned that curiosity into a structured investigation of Qwen4's architecture. We planned experiments, tested predictions on Colab A100s, independently reviewed the results, and preserved both our findings and their limitations. My goal was to learn how this model works; our shared work made that learning process reproducible and useful to others.
 
 **[Read the illustrated walkthrough](notebooks/README.md)** · [What does one token cost?](docs/M4_SYNTHESIS.md) · [Run the CPU analysis](notebooks/06_Qwen4_M4_Synthesis_CPU.ipynb)
 
@@ -10,7 +12,7 @@ After training a 1.38B-parameter Transformer in [CS336 Track 3](https://github.c
 | [Does doubling capacity slow a short prompt?](results/m3_20261223T024704Z_cf433b/README.md) | At 299 tokens, 4K → 8K added 100 MiB at readiness. Median prefill changed by 0.947 ms. |
 | [Does Q8 take twice the memory of Q4?](docs/M4_SYNTHESIS.md#4--why-didnt-q8-double-the-footprint) | In the separate 4K bonus comparison, Q8_0 used 1.49× the disk space and 1.73× the highest sampled GPU memory of Q4_K_M. |
 
-**M4 accepted · December 23, 2026 UTC.** The CPU synthesis and [independent review](results/m4_review/README.md) passed offline checks; Russell accepted the completed architecture-focused study following merged [PR #23](https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100/pull/23). [v1.0.0 release notes](docs/releases/v1.0.0.md) document the scope and limitations. No A100 or model download is needed to follow the evidence.
+**M4 accepted · December 23, 2026.** The CPU synthesis and [independent review](results/m4_review/README.md) passed offline checks; Russell accepted the completed architecture-focused study following merged [PR #23](https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100/pull/23). [v1.0.0 release notes](docs/releases/v1.0.0.md) document the scope and limitations. No A100 or model download is needed to follow the evidence.
 
 [Who We Are](agent-handoff/README.md#who-we-are) · [Prompts for each agent](#prompts-for-each-agent) · [Current handoff](agent-handoff/HANDOFF.md)
 
@@ -24,15 +26,15 @@ We preserved the original notebook and added a [reproducible edition](notebooks/
 
 ## Why this project exists
 
-In [Track 3 of our Stanford CS336 Llama Adaptation project](https://github.com/xqzr2000/Stanford-CS336-Llama-Adaptation), we trained a **1.38B-parameter** model from scratch to a GPT-2 XL-level CORE milestone, then applied **supervised fine-tuning (SFT)** and **direct preference optimization (DPO)**, released both chat-model weights on Hugging Face, and demonstrated them on a Colab T4 in [Track3_Chat.ipynb](https://github.com/xqzr2000/Stanford-CS336-Llama-Adaptation/blob/main/notebooks/Track3_Chat.ipynb).
+In [Track 3 of my Stanford CS336 Llama Adaptation project](https://github.com/xqzr2000/Stanford-CS336-Llama-Adaptation), we trained a **1.38B-parameter** model from scratch to a GPT-2 XL-level CORE milestone, then applied **supervised fine-tuning (SFT)** and **direct preference optimization (DPO)**, released both chat-model weights on Hugging Face, and demonstrated them on a Colab T4 in [Track3_Chat.ipynb](https://github.com/xqzr2000/Stanford-CS336-Llama-Adaptation/blob/main/notebooks/Track3_Chat.ipynb).
 
-Our initial plan for this repository, written December 6, was to fit Qwen4-35B-A3B on a **24 GB L4** by quantizing weights, lazily loading the n-gram table, and offloading MoE experts to CPU. But Track 3 now covers much of the basic download/load/chat workflow that the L4 notebook would have repeated. It did **not** teach MoE execution, hybrid attention, or CPU/GPU memory placement, so there is still something important to learn—but the learning objective needs to change.
+My original learning question, recorded in our December 6 plan, was whether Qwen4-35B-A3B could fit on a **24 GB L4**. We proposed quantizing weights, lazily loading the n-gram table, and offloading MoE experts to CPU. But Track 3 already covered much of the basic download/load/chat workflow that the L4 notebook would have repeated. It did **not** cover MoE execution, hybrid attention, or CPU/GPU memory placement. Those were the subjects I still wanted to understand, so we changed the learning objective.
 
-After our discussion, Russell renamed the repository for **Colab A100**, and we changed the question from **'Can we make a big model fit on a small GPU?'** to:
+After discussing the tradeoffs with ChatGPT, I renamed the repository for **Colab A100**, and we changed the question from **'Can we make a big model fit on a small GPU?'** to:
 
 > **How does Qwen4's sparse MoE and hybrid attention architecture work, and what can we learn by running it on one A100?**
 
-The GPU is the laboratory, not the achievement. We want to understand the architectural decisions well enough to explain them against a dense Llama baseline, make specific predictions, and test those predictions with a handful of measurements. [Full rationale](why-and-what.md).
+The GPU is the laboratory, not the achievement. My goal was to understand the architectural decisions, using the dense Llama model from Track 3 as a starting point. Together, we translated that goal into explanations, specific predictions, and a small set of measurements. [Full rationale](why-and-what.md).
 
 ## What makes Qwen4 worth studying
 
@@ -191,6 +193,10 @@ For an **independently approved future GPU study**, use the [M1 build and model 
 ## M4 · What we can reproduce without an A100
 
 The [reviewed notebook](notebooks/06_Qwen4_M4_Synthesis_CPU.ipynb) reconstructs the reported comparisons from saved inputs and verifies 119 file digests. It keeps the A100-40GB studies, A100-80GB context experiment and [bonus exploration](results/bonus_a100_80gb_20261223T031653Z/README.md) separate. The largest bonus prompt was 1,841 tokens even at 128K capacity. Testing retrieval near the limit, tracing tensor placement and scoring quantization quality would each need a new plan.
+
+## What this learning journey leaves behind
+
+I started this project to understand a model architecture, not merely to demonstrate that a large model could run. Our notebooks, measurements, reviews, and corrections show how we investigated the questions—not just the final answers. The distinction between stored and active expert weights, the observed memory/throughput tradeoff, and the difference between context capacity and actual prompt work are now documented with their limits. Readers can follow the [illustrated walkthrough](notebooks/README.md) and [M4 synthesis](docs/M4_SYNTHESIS.md) without reproducing the paid A100 runs.
 
 ## Sources and credits
 
