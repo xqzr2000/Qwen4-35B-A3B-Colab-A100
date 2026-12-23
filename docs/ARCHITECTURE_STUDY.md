@@ -44,6 +44,18 @@ The second decoder layer uses a roughly 20.5B-parameter n-gram table. Each token
 
 For each attention or MoE block, learned gates mix four streams into one input. Each stream gets its own gated share of the output. The toy exercise checks the shape change `(2, 5, 4, 2048) → (2, 5, 2048) → (2, 5, 4, 2048)` with placeholder gates. It runs the block once.
 
+## Connecting the M0 model to the measured experiments
+
+M0 is an architectural *prediction aid*, not a direct trace of loaded Qwen4 tensors. We used its distinctions to design the later studies:
+
+| M0 idea | Relevant observation | Boundary |
+| --- | --- | --- |
+| Sparse active expert computation does not eliminate stored experts | [M2](../results/m2_20261222T194723Z_731d00/README.md) found a memory–decode trade-off when requesting eight CPU expert layers. | Requested placement is not final per-tensor residency or proof of where expert arithmetic ran. |
+| Main KV state scales with configured retained positions | [M3](../results/m3_20261223T024704Z_cf433b/README.md) found +80 MiB main KV and +20 MiB additional key-only memory from 4K to 8K, plus fixed recurrent state. | M0's 20 KiB/token estimate covers the main KV component, not all server buffers. |
+| Lazy PLE weight accesses can interact with host page caching | [Bonus exploration](../results/bonus_a100_80gb_20261223T031653Z/README.md) logged lazy PLE reads for auto/on. | OS page residency and a clean lazy-mode speed effect were not isolated; repeated requests also reused prompt tokens. |
+
+The [planned M4 synthesis](M4_SYNTHESIS_PLAN.md) will revisit these distinctions with a CPU-only evidence audit and explicit caveats. M4 is **not** a new hardware experiment.
+
 ## Sources checked for M0
 
 - Qwen4 [configuration](https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/c93e56b88723044caa5fb44d752795e41f7a0cc8/config.json) and [model card](https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/c93e56b88723044caa5fb44d752795e41f7a0cc8/README.md), plus the [Hugging Face article](https://huggingface.co/blog/qwen4).
