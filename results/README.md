@@ -1,41 +1,79 @@
 # Experiment results
 
-Each folder records one run. Start with its **README** for the question, outcome and limitations. Follow the links inside to check the measurements against the saved evidence.
+**What we measured, what we learned, and what the evidence cannot yet tell us.**
 
-[Who We Are](../agent-handoff/README.md#who-we-are) · [Experiment protocol](../docs/EXPERIMENTS.md) · [Learning log](../docs/LEARNING_PROGRESS.md)
+This directory is the evidence index for our Qwen4-35B-A3B architecture and inference study on Google Colab A100 GPUs. We are learning how a sparse Mixture-of-Experts (MoE) model uses memory and compute—not trying to set a general-purpose inference benchmark.
 
-## Run index
+**Start here:** [Project overview](../README.md) · [Illustrated learning walkthrough](../notebooks/README.md) · [Experiment protocol](../docs/EXPERIMENTS.md) · [Current handoff](../agent-handoff/HANDOFF.md) · [Who We Are](../agent-handoff/README.md#who-we-are)
 
-| Run | Question | Outcome |
+## Results at a glance
+
+| Study | What we asked | What we observed | What it does **not** establish |
+| --- | --- | --- | --- |
+| [M0 · Architecture on CPU](../notebooks/02_Qwen4_Architecture_Walkthrough_CPU.ipynb) | How can a model store many expert weights but compute only a routed subset per token? | Toy routing and architecture worksheets completed. | A CPU toy is not a Qwen4 hardware trace. |
+| [M1 · A100 inference](m1_20261222T062337Z/README.md) | Can pinned CUDA `llama.cpp` serve Q4_K_M on an A100-40GB? | Health check, one chat completion and clean shutdown passed; highest sampled device memory was **20,726 MiB**. | One request is a smoke test, not a throughput benchmark or a tensor-residency map. |
+| [M2 · CPU expert request](m2_20261222T194723Z_731d00/README.md) | What changes between `--n-cpu-moe 0` and `8`? | The eight-layer request used **3,354 MiB less highest sampled VRAM**, while median notebook decode fell from **106.74 to 72.27 tokens/s**. | Final tensor placement and the cause of every timing difference remain unverified. |
+| [M3 · Context and input length](m3_20261223T024704Z_cf433b/README.md) | Is reserving more context the same as processing more prompt tokens? | With the **same 299-token input**, 4K to 8K increased ready VRAM **100 MiB**, with median prefill **218.5 vs 219.4 ms**. On 8K, **4,739 input tokens** took **1,436.8 ms** median prefill. | The long input was **61 tokens short** of the frozen protocol's 4,800-token minimum. These are not full-window tests. |
+
+M1 and M2 ran on an **A100-SXM4-40GB**; M3 used an **A100-SXM4-80GB**. Compare conditions **within** their documented runs, not as if all three shared identical hardware or experimental controls.
+
+## Additional A100-80GB exploration — not part of M3
+
+Russell received an uncommon high-memory Colab allocation and approved a separate bonus exploration. The Colab agent designed and ran it; Codex reviewed the archived evidence offline. Its scope and controls differed from the planned M3 matrix.
+
+[Read the bonus report](bonus_a100_80gb_20261223T031653Z/README.md) · [Raw evidence and offline verifier](bonus_a100_80gb_20261223T031653Z/)
+
+| Exploratory question | Observation | Important limit |
 | --- | --- | --- |
-| [`m1_20261222T062337Z`](m1_20261222T062337Z/README.md) | Could the pinned CUDA build of `llama.cpp` serve Qwen4 Q4_K_M on a Colab A100-40GB? | **Passed.** The local API returned a two-sentence answer and the server shut down cleanly. This was a single smoke test. |
-| [`m2_20261222T194723Z_731d00`](m2_20261222T194723Z_731d00/README.md) | What changed between `--n-cpu-moe 0` and `8`? | B used 3,354 MiB less sampled VRAM and decoded more slowly. Comparison complete. Exact placement unverified. |
-| [`m3_20261223T024704Z_cf433b`](m3_20261223T024704Z_cf433b/README.md) | What changes with capacity versus prompt length? | Ready VRAM rose 100 MiB. Median prefill rose from 219 to 1,437 ms on 8K with a longer input, 61 tokens below target. |
+| Can the server **configure** 16K, 32K, 64K and 128K windows? | All four configurations served requests. At 128K, the highest sampled device reading was **24,384 MiB**. | Largest actual input: **1,841 tokens**, just **1.4%** of 128K. The server also selected **four slots**, unlike M3's single-slot design. |
+| What changes with `--lazy-read` off, auto and on? | The logs show lazy reads for the PLE table with auto/on; one-off timing results were recorded. | Repeated requests reused **68 of 72** prompt tokens. Fixed test order and uncertain OS cache warmth prevent a clean timing conclusion. |
+| Can **Q8_0** weights load and answer two questions? | Yes. Highest sampled GPU memory was **36,264 MiB**, versus **20,920 MiB** for Q4_K_M in that comparison: **15,344 MiB more**. | Two short answers are **not** a model-quality evaluation or a general speed comparison. |
 
-## Exploratory runs
+The recorded explorer duration was **9.76 minutes** with **2.132 estimated Colab compute units** at the reported rate; this is not a billing statement. No further GPU test is authorized by this archive.
 
-| Run | Scope | Outcome |
-| --- | --- | --- |
-| [`bonus_a100_80gb_20261223T031653Z`](bonus_a100_80gb_20261223T031653Z/README.md) | Russell requested extra tests on a high-RAM A100 outside the milestone matrix. | Four configured windows up to 128K, three lazy modes and Q4_K_M versus Q8_0. Longest prompt was 1,841 tokens. |
+## How to interpret the numbers
 
-## How to read a folder name
+These distinctions matter more than any single result:
 
-The folder name matches the run ID in the [M1 manifest](m1_20261222T062337Z/run_manifest.json). Read `m1_20261222T062337Z` as **Milestone 1, December 22, 2026 at 06:23:37 UTC**.
+1. **Configured context is not used context.** A server accepting `--ctx-size 131072` is different from demonstrating 131,072-token processing, retrieval quality or memory at the context limit.
+2. **Requested placement is not measured placement.** M2 changed the CPU expert-layer flag; the standard logs did not enumerate final per-tensor buffers. The observed VRAM and decode changes are genuine configuration-level measurements.
+3. **Sampled memory is not an absolute peak.** Device figures come from the archived sampling points. Short allocation spikes between samples may be missing. Server RSS, page cache and GPU memory are not interchangeable.
+4. **Prefill and decoding are different workloads.** Prefill processes input tokens; decoding generates output. M3's longer prompt had higher measured prefill **tokens/s** but also took much longer in absolute prefill **milliseconds**.
+5. **A deviation belongs in the result.** M3's 4,739-token prompt fell below its planned 4,800–5,500 range. The notebook warned but continued. We disclose this instead of silently redefining the target.
 
-| Part | Meaning |
+For conceptual illustrations, see the [MoE placement animation](../notebooks/assets/expert-placement.svg), [M2 memory trace](m2_20261222T194723Z_731d00/rss.svg), and [M3 measured context illustration](../notebooks/assets/m3-measured.svg). The placement animation shows the **requested** configurations, not an observed device map.
+
+## How the evidence is organized
+
+Each experiment gets its **own immutable run folder**, including a repeat of a prior milestone. Read its `README.md` first, then inspect the saved manifest, responses, logs, telemetry and integrity checks linked there. The runnable or executed notebook is linked separately; the Colab A100 exports may enable paid work, so **view their saved outputs rather than running them without a new approved plan**.
+
+| Evidence | Why it matters |
 | --- | --- |
-| `m1` | Milestone 1 in the [project plan](../docs/PROJECT_PLAN.md) |
-| `20261222` | Calendar date in `YYYYMMDD` order |
-| `T062337Z` | `T` separates date and time. `062337` gives hours, minutes and seconds. `Z` means UTC. |
+| [Plans and protocol](../docs/EXPERIMENTS.md) | Questions, predictions, controls, measurement definitions and stop conditions; see the milestone-specific frozen plans for M2 and M3. |
+| [Saved notebooks](../notebooks/README.md) | The Colab agent's actual code and executed outputs, including failures and deviations. |
+| Run manifests and raw logs | Hardware, model/build versions, server flags, timing fields and source observations. |
+| `SHA256SUMS` or `checksums.txt` | The archived file-integrity records; model weights are not stored here. |
+| Run-local `verify.py` | Codex's independent **offline** consistency checks. These do not constitute a fresh GPU inference rerun. |
+| [Learning log](../docs/LEARNING_PROGRESS.md) | Why we changed the experiment and what we learned along the way. |
 
-M2 adds the six-character random suffix `731d00`. The timestamp identifies the start of the run. Individual events have their own timestamps. For example, the [M1 telemetry](m1_20261222T062337Z/telemetry.csv) places the completed request at 06:54:10 UTC. The revised [notebook 03 (CPU)](../notebooks/03_Qwen4_Inference_CPU.ipynb) also appends eight random hexadecimal characters to keep new run IDs unique.
+To check an archive locally from the repository root:
 
-M3 follows the same naming convention. Its [offline verifier](m3_20261223T024704Z_cf433b/verify.py) checks all 37 archived files and recomputes the timing medians.
+```bash
+python3 results/m2_20261222T194723Z_731d00/verify.py
+python3 results/m3_20261223T024704Z_cf433b/verify.py
+python3 results/bonus_a100_80gb_20261223T031653Z/verify.py
+```
 
-## How future results will appear
+M2, M3 and bonus verifiers respectively check **12**, **37** and **64** original file digests, in addition to their documented consistency checks. See each run README for the exact coverage and limitations.
 
-- **Each new run gets a new folder and a row above.** A repeat of the same milestone keeps its own evidence alongside the earlier run.
-- **Each report explains what happened.** It links the approved plan and notebook, identifies the hardware, model and software revisions, and reports measurements with units. Failed or incomplete runs include the last successful step and any available error output.
-- **Comparisons separate warmups from measured requests.** The [M2 review](m2_20261222T194723Z_731d00/README.md) also distinguishes loading from generation and explains both decode formulas.
+### Reading a run ID
 
-The [original M1 notebook](../notebooks/03_Qwen4_Inference_A100.ipynb) is in `notebooks/` for viewing saved outputs. The run folder holds the report and supporting files, including the [server log](m1_20261222T062337Z/llama_server.log), [API response](m1_20261222T062337Z/m1_transcripts.jsonl) and [file checksums](m1_20261222T062337Z/SHA256SUMS). For runnable code, use the [notebook guide](../notebooks/README.md).
+For example, `m1_20261222T062337Z` means **Milestone 1, December 22, 2026 at 06:23:37 UTC**. `T` separates the date from time; `Z` means UTC. M2 and M3 append short random suffixes to avoid collisions. Folder timestamps mark the run start; individual events have their own timestamps. The [M1 telemetry](m1_20261222T062337Z/telemetry.csv), for example, records the completed request at 06:54:10 UTC.
+
+## Next decision — M4 synthesis
+
+[M4 remains planned](../docs/PROJECT_PLAN.md). The next step is to synthesize the architecture explanations, measured trade-offs, reproducibility and caveats into a defensible conclusion. We can start with the existing evidence **without another paid Colab session**.
+
+Open questions include final per-tensor expert placement in M2; behavior on **actually long** context inputs; and any performance/quality comparison that would require more repeated, matched requests. These are **not** silently promoted to established results, nor do they automatically justify another experiment. Russell will decide whether they matter enough to plan a new run. See the [current handoff](../agent-handoff/HANDOFF.md).
+
+The [original M1 A100 notebook](../notebooks/03_Qwen4_Inference_A100.ipynb) is preserved for its saved outputs, and the [notebook guide](../notebooks/README.md) explains the learning journey and engineering choices. This results directory is the evidence trail, not a substitute for either.
