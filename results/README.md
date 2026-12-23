@@ -10,6 +10,7 @@ Each folder records one run. Start with its **README** for the question, outcome
 | --- | --- | --- |
 | [`m1_20261222T062337Z`](m1_20261222T062337Z/README.md) | Could the pinned CUDA build of `llama.cpp` serve Qwen4 Q4_K_M on a Colab A100-40GB? | **Passed.** The local API returned a two-sentence answer and the server shut down cleanly. This was a single smoke test. |
 | [`m2_20261222T194723Z_731d00`](m2_20261222T194723Z_731d00/README.md) | What changed between `--n-cpu-moe 0` and `8`? | B used 3,354 MiB less sampled VRAM and decoded more slowly. Comparison complete. Exact placement unverified. |
+| [`m3_20261223T024704Z_cf433b`](m3_20261223T024704Z_cf433b/README.md) | What changes with capacity versus prompt length? | Ready VRAM rose 100 MiB. Median prefill rose from 219 to 1,437 ms on 8K with a longer input, 61 tokens below target. |
 
 ## How to read a folder name
 
@@ -23,9 +24,7 @@ The folder name matches the run ID in the [M1 manifest](m1_20261222T062337Z/run_
 
 M2 adds the six-character random suffix `731d00`. The timestamp identifies the start of the run. Individual events have their own timestamps. For example, the [M1 telemetry](m1_20261222T062337Z/telemetry.csv) places the completed request at 06:54:10 UTC. The revised [notebook 03 (CPU)](../notebooks/03_Qwen4_Inference_CPU.ipynb) also appends eight random hexadecimal characters to keep new run IDs unique.
 
-## Next planned study — not a result
-
-[M3's context study plan](../docs/M3_EXPERIMENT_PLAN.md) defines **A = 4K/short, B = 8K/short, C = 8K/long** to separate requested context capacity from actual token-processing work. **No M3 run folder exists, and no M3 observations have been verified.** After an authorized Colab run, Codex will review the executed notebook and preserve the original artifacts before adding a new result row here.
+M3 follows the same naming convention. Its [offline verifier](m3_20261223T024704Z_cf433b/verify.py) checks all 37 archived files and recomputes the timing medians.
 
 ## How future results will appear
 

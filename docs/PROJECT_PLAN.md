@@ -1,6 +1,6 @@
 # A100 Architecture-Focused Project Plan (v3)
 
-**Updated December 22, 2026** · M0 complete on CPU; [M1 passed on A100](../results/m1_20261222T062337Z/README.md); [M2 completed its configuration comparison](../results/m2_20261222T194723Z_731d00/README.md) with exact placement unverified. [M3 has a proposed three-condition experiment plan](M3_EXPERIMENT_PLAN.md), **not an executed result**. M4 remains open.
+**Updated December 23, 2026** · M0 complete on CPU; [M1 passed on A100](../results/m1_20261222T062337Z/README.md); [M2 completed its configuration comparison](../results/m2_20261222T194723Z_731d00/README.md) with exact placement unverified. [M3 completed with a prompt-length deviation](../results/m3_20261223T024704Z_cf433b/README.md). M4 remains open.
 
 [Who We Are](../agent-handoff/README.md#who-we-are)
 
@@ -30,7 +30,7 @@ Track 3 pretrained and post-trained a dense 1.38B model, published SFT and DPO w
 
 ## Scope
 
-**In:** CPU toy router and architecture reading; one Q4_K_M GGUF; localhost llama.cpp serving; completed GPU-first versus CPU-expert-request comparison; planned **4K/8K context-reservation and short/long-prompt comparisons**; short notes and plots. **16K is a separate optional future approval**, not part of M3's initial test. Optional MTP only if the core studies warrant it.
+**In:** CPU toy router and architecture reading; one Q4_K_M GGUF; localhost llama.cpp serving; completed GPU-first versus CPU-expert-request comparison; completed **4K/8K context-reservation and short/long-prompt comparisons**; short notes and plots. Larger windows fall outside M3. Optional MTP only if the core studies warrant it.
 
 **Out:** training/fine-tuning, alternate quantization sweeps, broad model-quality benchmarks, production deployment, load-balancing engineering, public tunnels, agent integration and vision evaluation.
 
@@ -45,7 +45,7 @@ On December 20 Russell tested Qwen4 through **Ollama + Gradio** on Colab A100-40
 | **M0 · Architecture map (complete)** | Compare Track 3 and Qwen4 using pinned sources and a toy router | [Executed CPU walkthrough](../notebooks/02_Qwen4_Architecture_Walkthrough_CPU.ipynb) with five figures, worksheets and residual checks |
 | **M1 · A100 setup (passed)** | Pinned `llama.cpp` and Q4_K_M, one slot, 4,096 context | [Successful health check, generation, resource snapshots and clean exit](../results/m1_20261222T062337Z/README.md) |
 | **M2 · Placement** | [First eight layers requested on CPU](M2_EXPERIMENT_PLAN.md) versus a fresh GPU-first baseline at 4K | [One warmup and three measured calls per profile](../results/m2_20261222T194723Z_731d00/README.md). Comparison complete. Exact placement unverified. |
-| **M3: Context (planned, not executed)** | [Frozen three-condition design](M3_EXPERIMENT_PLAN.md): 4K/S, 8K/S, 8K/L; same pinned weights and `--n-cpu-moe 0`, real prompt counts | CPU-default notebook first; gated A100 run after Russell's approval; phase-tagged startup/cache/memory and timing evidence; **no 16K in this run** |
+| **M3 · Context** | [Three-condition design](M3_EXPERIMENT_PLAN.md) with two context sizes | [Completed](../results/m3_20261223T024704Z_cf433b/README.md). C reached 4,739 tokens, 61 below target. Request sampling covered boundaries. |
 | **M4: Synthesis** | Compare predictions and observations; document tradeoffs; verify fresh runtime | Honest README results, learning log and reproducible instructions; tag a release only when verified |
 
 ## A100 runtime policy
@@ -80,7 +80,7 @@ The [M1 report](../results/m1_20261222T062337Z/README.md) records the tested mod
       EXPERIMENTS.md
       LEARNING_PROGRESS.md
       M2_EXPERIMENT_PLAN.md               # completed and evidence-linked
-      M3_EXPERIMENT_PLAN.md               # M3 plan; not an executed experiment
+      M3_EXPERIMENT_PLAN.md               # M3 protocol and link to review
     notebooks/
       00_Qwen4_Ollama_Gradio_Original.ipynb       # first run, archived
       01_Qwen4_Ollama_Gradio_Reproducible.ipynb   # cleaned, not rerun
@@ -89,15 +89,16 @@ The [M1 report](../results/m1_20261222T062337Z/README.md) records the tested mod
       03_Qwen4_Inference_A100.ipynb               # M1, original A100 run
       04_Qwen4_M2_Expert_Placement_CPU.ipynb   # M2, executed offline checks
       04_Qwen4_M2_Expert_Placement_A100.ipynb  # M2, view saved outputs only
-      05_Qwen4_M3_Context_CPU.ipynb       # planned; CPU preparation by Colab agent
-      05_Qwen4_M3_Context_A100.ipynb      # planned; executed export only after approval
+      05_Qwen4_M3_Context_CPU.ipynb       # offline checks executed
+      05_Qwen4_M3_Context_A100.ipynb      # view saved outputs only
     scripts/
       inspect_hardware.py                   # planned
       run_experiments.py                   # planned
     results/m1_20261222T062337Z/          # M1 report and supporting files
     results/m2_20261222T194723Z_731d00/  # M2 comparison and original artifacts
+    results/m3_20261223T024704Z_cf433b/  # M3 evidence and offline verification
 
-The scripts and M3 notebooks remain **planned**, not yet created. The M3 protocol and handoff are present. The current M0–M2 SVG learning guide is in `notebooks/README.md`.
+The scripts remain planned. The [illustrated guide](../notebooks/README.md) covers M0–M3.
 
 ## Five questions that define success
 

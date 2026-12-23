@@ -1,6 +1,6 @@
 # Focused A100 Inference Experiments
 
-**Study 0 complete on CPU.** M1 verified one live A100 completion. [M2 compared two requested configurations](../results/m2_20261222T194723Z_731d00/README.md). [M3 now has a proposed detailed plan](M3_EXPERIMENT_PLAN.md), not measured results. The detailed M3 plan governs where this overview differs.
+**Study 0 complete on CPU.** M1 verified one live A100 completion. [M2 compared two requested configurations](../results/m2_20261222T194723Z_731d00/README.md). [M3 compared capacity and prompt work](../results/m3_20261223T024704Z_cf433b/README.md) with a prompt-length deviation. The detailed M3 plan governs where this overview differs.
 
 [Who We Are](../agent-handoff/README.md#who-we-are)
 
@@ -60,17 +60,17 @@ The [merged protocol](M2_EXPERIMENT_PLAN.md) specified zero optional MoE GPU cac
 
 ## Study 2 — Context capacity and actual input length (M3)
 
-**Plan status:** [M3 experiment protocol](M3_EXPERIMENT_PLAN.md) prepared for Russell's review and merge; no Colab run has started. **Do not use the older near-limit 4K/8K/16K outline as an execution procedure.** The detailed plan below is the source of truth for CPU preparation, GPU approval, controls, evidence and interpretation.
+**Completed December 23 UTC.** The [protocol](M3_EXPERIMENT_PLAN.md) targeted 4,800–5,500 tokens for L. The [review](../results/m3_20261223T024704Z_cf433b/README.md) records 4,739 including the template. We retained the measured comparison and disclosed that the notebook continued after a warning.
 
 | Test | Context flag | Actual prompt | Comparison |
 | --- | ---: | --- | --- |
-| A | 4096 | Saved short S | Baseline |
-| B | 8192 | **Exactly the same S** | A vs B: reserved/configured capacity |
-| C | 8192 | Saved longer L | B vs C: actual token processing |
+| A | 4096 | Saved short S (299) | Baseline |
+| B | 8192 | **Exactly the same S** (299) | A vs B: reserved/configured capacity |
+| C | 8192 | Saved longer L (4,739) | B vs C: actual token processing |
 
 **Prediction:** [M0's cache worksheet](ARCHITECTURE_STUDY.md#how-does-the-cache-grow) estimates 20 KiB per retained token and a fixed 60 MiB recurrent component under its assumptions. A 4,096-token capacity difference implies **80 MiB more theoretical KV**, but not necessarily 80 MiB more measured VRAM. A larger prompt should increase prefill work, though the server may reserve memory up front.
 
-**Controls:** the same M2-pinned Q4_K_M weights and CUDA server build; `--n-cpu-moe 0` throughout; only `--ctx-size` changes between **two fresh server starts**. B/C share the 8K server. One application warmup and three measured calls per condition, nonstreaming. Log real prompt lengths/finish reasons and confirm no truncation or unacknowledged prompt reuse. **16K is explicitly excluded** unless Russell later approves a separate design.
+**Controls:** the same M2-pinned Q4_K_M weights and CUDA server build; `--n-cpu-moe 0` throughout; only `--ctx-size` changes between **two fresh server starts**. B/C share the 8K server. One application warmup and three measured calls per condition, nonstreaming. Log real prompt lengths/finish reasons and confirm no truncation or unacknowledged prompt reuse. The M3 design excluded 16K.
 
 **Record:** effective context/cache allocation at readiness before warmup; phase-separated GPU VRAM, process RSS, MemAvailable and Cached; request wall time, prefill/decode time and real token counts; exact prompts and version hashes; metadata gaps and cleanup. Time to first token is **not** measured by these nonstreaming calls. See [M3's gates and result schema](M3_EXPERIMENT_PLAN.md#3-execution-gates-for-russell-and-the-colab-agent).
 

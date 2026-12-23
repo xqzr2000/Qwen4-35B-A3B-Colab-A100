@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 528" width="960" height="528" role="img" aria-labelledby="title desc">
+ <title id="title">M3 · Context capacity and prompt work on one A100</title>
+ <desc id="desc">At 4K and 8K capacity the main cache is 80 and 160 MiB, the key-only cache is 20 and 40 MiB, and recurrent state is 63.09 MiB on both. At 8K, median prefill rises from 219 to 1437 milliseconds as the input grows from 299 to 4739 tokens.</desc>
+ <rect width="960" height="528" rx="20" fill="#101c31"/>
+ <g font-family="DejaVu Sans, sans-serif" fill="#f4f7ff">
+  <text x="36" y="44" font-size="24" font-weight="bold">A → B   Same 299 tokens, twice the capacity</text>
+  <g font-size="16">
+   <rect x="36" y="67" width="15" height="15" rx="3" fill="#5eead4"/><text x="61" y="80">Main KV</text>
+   <rect x="180" y="67" width="15" height="15" rx="3" fill="#ffce78"/><text x="205" y="80">Keys only</text>
+   <rect x="340" y="67" width="15" height="15" rx="3" fill="#a9bbff"/><text x="365" y="80">Recurrent state</text>
+   <text x="922" y="80" text-anchor="end" fill="#bfcee6">Logged CUDA buffers · MiB</text>
+  </g>
+  <g font-weight="bold" font-size="18">
+   <text x="36" y="134">A   4K</text><text x="36" y="195">B   8K</text>
+   <path fill="#5eead4" d="M140 105h224v44H140z M140 166h448v44H140z"/>
+   <path fill="#ffce78" d="M364 105h56v44h-56z M588 166h112v44H588z"/>
+   <path fill="#a9bbff" d="M420 105h176.65v44H420z M700 166h176.65v44H700z"/>
+   <g fill="#101c31" text-anchor="middle">
+    <text x="252" y="134">80</text><text x="392" y="134">20</text><text x="508" y="134">63.09</text>
+    <text x="364" y="195">160</text><text x="644" y="195">40</text><text x="788" y="195">63.09</text>
+   </g>
+  </g>
+  <text x="36" y="248" font-size="17" fill="#cfddf4">Device memory at readiness rose from 20,696 to 20,796 MiB before application warmup.</text>
+  <path d="M36 271H924" stroke="#42516b"/>
+  <text x="36" y="315" font-size="24" font-weight="bold">B → C   Same 8K server, longer prompt</text>
+  <g font-size="17" font-weight="bold">
+   <text x="36" y="371">B   299 tokens</text><text x="36" y="434">C   4,739 tokens</text>
+   <rect x="228" y="345" width="88" height="38" rx="5" fill="#82caff"/>
+   <rect x="228" y="408" width="575" height="38" rx="5" fill="#82caff"/>
+   <text x="330" y="371">219 ms</text><text x="817" y="434">1,437 ms</text>
+  </g>
+  <text x="36" y="489" font-size="17" fill="#cfddf4">Median prefill over three calls each. C fell 61 tokens below the planned minimum.</text>
+ </g>
+</svg>

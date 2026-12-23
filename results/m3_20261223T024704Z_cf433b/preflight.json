@@ -1,0 +1,15 @@
+{
+  "run_id": "m3_20261223T024704Z_cf433b",
+  "timestamp_utc": "2026-12-23T02:47:05.085672+00:00",
+  "gpu_name": "NVIDIA A100-SXM4-80GB",
+  "driver_version": "580.82.07",
+  "gpu_vram_total_mib": 81920.0,
+  "gpu_vram_used_mib": 0.0,
+  "gpu_vram_free_mib": 81153.0,
+  "vm_local_disk_free_gb": 235.58,
+  "cpu_count": 12,
+  "drive_run_dir": "/content/drive/MyDrive/qwen4_runs/m3_20261223T024704Z_cf433b",
+  "cu_per_hour_ref": 13.1,
+  "proposed_max_session_minutes": 45,
+  "log_verbosity": 4
+}
