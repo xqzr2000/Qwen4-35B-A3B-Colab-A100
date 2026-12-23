@@ -124,7 +124,7 @@ memory = memory + strength × error           # correct only that part
 output = read memory with the current query
 ```
 
-The third line gives the method its name: *delta* is the difference between what the table says and what it should say. *Gated* means the model learns how much to forget, how much to correct, and how much of the result to let through.
+The second line gives the method its name: the *delta* is the difference between what the table says and what it should say. *Gated* means the model learns how much to forget, how much to correct, and how much of the result to let through.
 
 The table never grows. Each layer holds 32 tables of 128 × 128 numbers, so all 30 layers together need **60 MiB**, whether you have read ten tokens or a million. The cost is that a summary can lose detail.
 
