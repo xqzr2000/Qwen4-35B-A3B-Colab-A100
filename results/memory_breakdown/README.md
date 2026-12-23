@@ -1,6 +1,6 @@
 # Where do the 33 GB go?
 
-**Post-release analysis · December 23, 2026.** This note was written after [v1.0.0](../../docs/releases/v1.0.0.md) and is not part of the accepted M4 synthesis. It uses only the archived logs. No model was loaded and no archived file was changed. Claude did the analysis, and it is up to Russell to accept it.
+**Post-release analysis · December 23, 2026.** This note was written after [v1.0.0](../../docs/releases/v1.0.0.md) and is not part of the accepted M4 synthesis. It uses only the archived logs. No model was loaded and no archived file was changed. Claude did the analysis and wrote the check script. Russell merged it in [PR #29](https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100/pull/29). It is a knowledge note added after the evidence review, so Codex did not check it.
 
 [Walkthrough](../../notebooks/README.md#6--where-do-the-33-gb-go) · [Results index](../README.md) · [Who We Are](../../agent-handoff/README.md#who-we-are)
 
