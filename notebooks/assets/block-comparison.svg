@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="560" viewBox="0 0 960 560" role="img" aria-labelledby="block-title block-desc">
+  <title id="block-title">One Track 3 block beside one Qwen4 block</title>
+  <desc id="block-desc">Track 3 sends one residual stream through attention and one dense network. Qwen4 mixes four streams into one input, runs one of two history mechanisms, mixes again, then runs eight routed experts plus one shared expert. A large n-gram table feeds only the second layer.</desc>
+  <rect width="960" height="560" rx="18" fill="#0f172a"/>
+  <text x="36" y="46" fill="#f8fafc" font-family="Arial,sans-serif" font-size="23" font-weight="700" text-anchor="start">One block, two designs</text>
+  <text x="36" y="70" fill="#b8c8de" font-family="Arial,sans-serif" font-size="15" font-weight="400" text-anchor="start">Both follow the same rhythm: first look back at earlier tokens, then process the current one.</text>
+  <rect x="36" y="92" width="428" height="438" rx="14" fill="#142038" stroke="#435775" stroke-width="1.5" opacity="1"/>
+  <text x="58" y="124" fill="#f8fafc" font-family="Arial,sans-serif" font-size="19" font-weight="700" text-anchor="start">Track 3 · 1.38B</text>
+  <text x="442" y="124" fill="#b8c8de" font-family="Arial,sans-serif" font-size="14" font-weight="400" text-anchor="end">repeated 24 times</text>
+  <rect x="496" y="92" width="428" height="438" rx="14" fill="#142038" stroke="#435775" stroke-width="1.5" opacity="1"/>
+  <text x="518" y="124" fill="#f8fafc" font-family="Arial,sans-serif" font-size="19" font-weight="700" text-anchor="start">Qwen4-35B-A3B</text>
+  <text x="902" y="124" fill="#b8c8de" font-family="Arial,sans-serif" font-size="14" font-weight="400" text-anchor="end">repeated 40 times</text>
+  <text x="266" y="337" fill="#a9c7ff" font-family="Arial,sans-serif" font-size="14" font-weight="400" text-anchor="start">added back to the stream</text>
+  <text x="250" y="158" fill="#b8c8de" font-family="Arial,sans-serif" font-size="15" font-weight="400" text-anchor="middle">1 stream in</text>
+  <line x1="250" y1="168" x2="250.0" y2="200.0" stroke="#8aa5c6" stroke-width="2.5"/>
+  <path d="M250.0 206.0 L254.8 196.1 L245.2 196.1 Z" fill="#8aa5c6"/>
+  <rect x="86" y="208" width="328" height="92" rx="10" fill="#24406e" stroke="#8db5ff" stroke-width="1.5" opacity="1"/>
+  <text x="250.0" y="242.0" fill="#f8fafc" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle">Look back: attention</text>
+  <text x="250.0" y="263.0" fill="#e2e8f0" font-family="Arial,sans-serif" font-size="14" font-weight="400" text-anchor="middle">3 layers see the last 512 tokens</text>
+  <text x="250.0" y="283.0" fill="#e2e8f0" font-family="Arial,sans-serif" font-size="14" font-weight="400" text-anchor="middle">then 1 layer sees everything</text>
+  <line x1="250" y1="300" x2="250.0" y2="360.0" stroke="#8aa5c6" stroke-width="2.5"/>
+  <path d="M250.0 366.0 L254.8 356.1 L245.2 356.1 Z" fill="#8aa5c6"/>
+  <rect x="86" y="368" width="328" height="84" rx="10" fill="#24406e" stroke="#8db5ff" stroke-width="1.5" opacity="1"/>
+  <text x="250.0" y="406.0" fill="#f8fafc" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle">Process: one dense network</text>
+  <text x="250.0" y="427.0" fill="#e2e8f0" font-family="Arial,sans-serif" font-size="14" font-weight="400" text-anchor="middle">every token uses all 18.9M weights</text>
+  <line x1="250" y1="452" x2="250.0" y2="490.0" stroke="#8aa5c6" stroke-width="2.5"/>
+  <path d="M250.0 496.0 L254.8 486.1 L245.2 486.1 Z" fill="#8aa5c6"/>
+  <text x="250" y="516" fill="#b8c8de" font-family="Arial,sans-serif" font-size="15" font-weight="400" text-anchor="middle">1 stream out</text>
+  <text x="710" y="158" fill="#b8c8de" font-family="Arial,sans-serif" font-size="15" font-weight="400" text-anchor="middle">4 streams in, mixed to 1</text>
+  <line x1="677" y1="168" x2="695.5006019737395" y2="200.77495920755723" stroke="#a78bfa" stroke-width="2"/>
+  <path d="M698.5 206.0 L697.7 195.0 L689.4 199.7 Z" fill="#a78bfa"/>
+  <line x1="699" y1="168" x2="705.040521467053" y2="200.1034707339885" stroke="#a78bfa" stroke-width="2"/>
+  <path d="M706.1 206.0 L709.0 195.4 L699.6 197.2 Z" fill="#a78bfa"/>
+  <line x1="721" y1="168" x2="714.959478532947" y2="200.1034707339885" stroke="#a78bfa" stroke-width="2"/>
+  <path d="M713.9 206.0 L720.4 197.2 L711.0 195.4 Z" fill="#a78bfa"/>
+  <line x1="743" y1="168" x2="724.4993980262605" y2="200.77495920755723" stroke="#a78bfa" stroke-width="2"/>
+  <path d="M721.5 206.0 L730.6 199.7 L722.3 195.0 Z" fill="#a78bfa"/>
+  <rect x="546" y="208" width="328" height="92" rx="10" fill="#0f5752" stroke="#5eead4" stroke-width="1.5" opacity="1"/>
+  <text x="710.0" y="242.0" fill="#f8fafc" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle">Look back: hybrid</text>
+  <text x="710.0" y="263.0" fill="#e2e8f0" font-family="Arial,sans-serif" font-size="14" font-weight="400" text-anchor="middle">3 layers update a fixed-size memory</text>
+  <text x="710.0" y="283.0" fill="#e2e8f0" font-family="Arial,sans-serif" font-size="14" font-weight="400" text-anchor="middle">then 1 layer picks up to 2,048 tokens</text>
+  <text x="726" y="328" fill="#c4b5fd" font-family="Arial,sans-serif" font-size="14" font-weight="400" text-anchor="start">added back to all 4,</text>
+  <text x="726" y="346" fill="#c4b5fd" font-family="Arial,sans-serif" font-size="14" font-weight="400" text-anchor="start">then mixed again</text>
+  <line x1="710" y1="300" x2="710.0" y2="360.0" stroke="#a78bfa" stroke-width="2.5"/>
+  <path d="M710.0 366.0 L714.8 356.1 L705.2 356.1 Z" fill="#a78bfa"/>
+  <rect x="546" y="368" width="328" height="84" rx="10" fill="#0f5752" stroke="#5eead4" stroke-width="1.5" opacity="1"/>
+  <text x="710.0" y="406.0" fill="#f8fafc" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle">Process: mixture of experts</text>
+  <text x="710.0" y="427.0" fill="#e2e8f0" font-family="Arial,sans-serif" font-size="14" font-weight="400" text-anchor="middle">8 of 256 experts + 1 shared: 28.3M weights</text>
+  <line x1="698.45" y1="452" x2="679.728984995063" y2="488.6565328767998" stroke="#a78bfa" stroke-width="2"/>
+  <path d="M677.0 494.0 L685.8 487.4 L677.2 483.0 Z" fill="#a78bfa"/>
+  <line x1="706.15" y1="452" x2="700.0069416897727" y2="488.08509776637027" stroke="#a78bfa" stroke-width="2"/>
+  <path d="M699.0 494.0 L705.4 485.0 L695.9 483.4 Z" fill="#a78bfa"/>
+  <line x1="713.85" y1="452" x2="719.9930583102273" y2="488.08509776637027" stroke="#a78bfa" stroke-width="2"/>
+  <path d="M721.0 494.0 L724.1 483.4 L714.6 485.0 Z" fill="#a78bfa"/>
+  <line x1="721.55" y1="452" x2="740.271015004937" y2="488.6565328767998" stroke="#a78bfa" stroke-width="2"/>
+  <path d="M743.0 494.0 L742.8 483.0 L734.2 487.4 Z" fill="#a78bfa"/>
+  <text x="710" y="516" fill="#b8c8de" font-family="Arial,sans-serif" font-size="15" font-weight="400" text-anchor="middle">4 streams out</text>
+  <rect x="506" y="176" width="104" height="24" rx="7" fill="#5b21b6" stroke="none" stroke-width="1.5" opacity="1"/>
+  <text x="558" y="193" fill="#f8fafc" font-family="Arial,sans-serif" font-size="13" font-weight="700" text-anchor="middle">PLE: layer 2</text>
+</svg>

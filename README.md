@@ -4,10 +4,27 @@ After training a 1.38B-parameter Transformer in [CS336 Track 3](https://github.c
 
 Working with ChatGPT, the Colab agent (powered by Gemini), and Codex, we turned that curiosity into a structured investigation of Qwen4's architecture. We planned experiments, tested predictions on Colab A100s, independently reviewed the results, and preserved both our findings and their limitations. My goal was to learn how this model works; our shared work made that learning process reproducible and useful to others.
 
-**[Read the illustrated walkthrough](notebooks/README.md)** · [What does one token cost?](docs/M4_SYNTHESIS.md) · [Run the CPU analysis](notebooks/06_Qwen4_M4_Synthesis_CPU.ipynb)
+## Want to learn this project in detail? Start here
+
+**[Read the walkthrough: How Qwen4 works, and what we measured](notebooks/README.md)**
+
+It is the one page to read. It explains mixture of experts, hybrid attention, the phrase table and residual streams from the basics, sets each one beside the 1.38B model we trained, and then tests the ideas against real A100 logs. You don't need a GPU or a download.
+
+| If you want | Go to |
+| --- | --- |
+| The findings in five minutes | [The short version](notebooks/README.md#the-short-version) |
+| To understand the architecture | [Parts 1–5: the ideas](notebooks/README.md#the-ideas) |
+| To see how we tested it | [Parts 6–10: the evidence](notebooks/README.md#the-evidence) |
+| To run something yourself, on a CPU | [Notebook 02: routing](notebooks/02_Qwen4_Architecture_Walkthrough_CPU.ipynb) · [Notebook 06: the measurements](notebooks/06_Qwen4_M4_Synthesis_CPU.ipynb) |
+| To audit the raw records | [Results index](results/README.md) · [M4 synthesis](docs/M4_SYNTHESIS.md) |
+
+The rest of this page is the project record: why it exists, what each milestone did, and how we work.
+
+## What we found
 
 | Question | What we observed |
 | --- | --- |
+| [Where do the 33 GB go?](results/memory_breakdown/README.md) | Experts are 55% of the file and all sat on the GPU. The phrase-lookup table (PLE) is 35% and stayed on the CPU side. *Added after v1.0.0.* |
 | [Can CPU experts save GPU memory?](results/m2_20261222T194723Z_731d00/README.md) | Requesting eight layers saved 3,354 MiB of sampled GPU memory. Median decode fell from 106.74 to 72.27 tokens/s. Exact placement remains open. |
 | [Does doubling capacity slow a short prompt?](results/m3_20261223T024704Z_cf433b/README.md) | At 299 tokens, 4K → 8K added 100 MiB at readiness. Median prefill changed by 0.947 ms. |
 | [Does Q8 take twice the memory of Q4?](docs/M4_SYNTHESIS.md#4--why-didnt-q8-double-the-footprint) | In the separate 4K bonus comparison, Q8_0 used 1.49× the disk space and 1.73× the highest sampled GPU memory of Q4_K_M. |
@@ -60,7 +77,7 @@ I ran the original on Colab CPU with help from the Colab agent, powered by Gemin
 
 With help from the Colab agent, powered by Gemini, I loaded the three Q4_K_M shards on local SSD. The server could not bind port 8080, so they used `127.0.0.1:8081`. The health check returned HTTP 200 after 9.01 seconds. A separate chat request returned a two-sentence answer in 1.32 seconds. The server exited cleanly.
 
-The GGUF occupied **30.64 GiB on disk**. Device VRAM use went from 6 MiB before launch to **20,696 MiB after readiness**, then 20,726 MiB after the answer and 6 MiB after shutdown. The samples show why file size alone cannot predict GPU usage. They cannot tell us which experts or pages were resident, or how high memory use rose between samples.
+The GGUF occupied **30.64 GiB on disk**. Device VRAM use went from 6 MiB before launch to **20,696 MiB after readiness**, then 20,726 MiB after the answer and 6 MiB after shutdown. The samples show why file size alone cannot predict GPU usage. They cannot tell us which experts or pages were resident, or how high memory use rose between samples. A [later analysis](results/memory_breakdown/README.md) of the M3 logs explains the gap: the PLE table stayed off the GPU.
 
 [Read the prompt, answer, telemetry and evidence review](results/m1_20261222T062337Z/README.md). The accepted M1 evidence includes both the original notebook and its supporting run files. The response was a smoke test.
 
@@ -176,7 +193,9 @@ For an **independently approved future GPU study**, use the [M1 build and model 
 | [Current handoff](agent-handoff/HANDOFF.md) | Evidence, outstanding questions and acceptance decision |
 | [Learning progress](docs/LEARNING_PROGRESS.md) | Hosting history, M0–M4 evidence and limitations |
 | [First A100 hosting milestone](docs/FIRST_HOSTING_MILESTONE.md) | Actual hardware evidence, user-reported successful chat, two transcripts, limitations and next steps |
-| [Illustrated Colab learning walkthrough](notebooks/README.md) | Chronological M0–M4 journey, illustrated measurements, saved outputs and two original chat examples |
+| [Illustrated walkthrough](notebooks/README.md) | **Start here to learn the project.** The architecture from the basics, compared with Track 3, then the measurements and notebook guide |
+| [Engineering notes](docs/ENGINEERING_NOTES.md) | Storage, serving, shutdown and debugging choices, and what to check before repeating a GPU run |
+| [Memory breakdown](results/memory_breakdown/README.md) | Post-release analysis of where the 33 GB go, with a script that rebuilds it |
 | [Original Ollama + Gradio Colab](notebooks/00_Qwen4_Ollama_Gradio_Original.ipynb) | Unmodified seven-cell first-run record, including observed output and shutdown |
 | [Reproducible Ollama + Gradio Colab](notebooks/01_Qwen4_Ollama_Gradio_Reproducible.ipynb) | Cleaned notebook with safer sharing defaults and a live completion check; **not yet rerun** |
 | [CPU architecture walkthrough](notebooks/02_Qwen4_Architecture_Walkthrough_CPU.ipynb) | Executed M0 notebook with five figures and worked examples |
@@ -200,7 +219,7 @@ I started this project to understand a model architecture, not merely to demonst
 
 ## Sources and credits
 
-I chose what I wanted to learn and made the decisions about experiments, GPU use, and which results to accept. The technical work was collaborative: ChatGPT helped with research, planning, interpretation, and writing; the **Colab agent, powered by Gemini**, worked with me on Colab and produced the original CPU synthesis; and Codex independently checked the evidence, corrected and reran the revised CPU analysis, and prepared results for review. We credit those contributions rather than presenting the work as mine alone.
+I chose what I wanted to learn and made the decisions about experiments, GPU use, and which results to accept. The technical work was collaborative: ChatGPT helped with research, planning, interpretation, and writing; the **Colab agent, powered by Gemini**, worked with me on Colab and produced the original CPU synthesis; and Codex independently checked the evidence, corrected and reran the revised CPU analysis, and prepared results for review. After v1.0.0, Claude did the memory breakdown and drafted the current walkthrough. We credit those contributions rather than presenting the work as mine alone.
 
 - [Qwen4-35B-A3B official model card](https://huggingface.co/Qwen/Qwen4-35B-A3B) and [Hugging Face release / architecture explanation](https://huggingface.co/blog/qwen4).
 - [ggml-org Qwen4 GGUF](https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF) and [llama.cpp](https://github.com/ggml-org/llama.cpp).

@@ -22,15 +22,14 @@
   <rect x="420" y="87" width="337" height="177" rx="12" fill="#162238" stroke="#435775"/>
   <text x="438" y="108" fill="#cbd5e1" font-family="Arial,sans-serif" font-size="13">All 8 expert weights remain available</text>
   <g font-family="Arial,sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#f8fafc">
-    <rect x="437" y="121" width="69" height="53" rx="8" fill="#0d9488"><animate attributeName="fill" values="#0d9488;#0d9488;#33445f;#33445f;#0d9488" keyTimes="0;0.48;0.5;0.98;1" dur="8s" repeatCount="indefinite"/></rect>
-    <text x="471.5" y="153">E1</text>
-    <rect x="515" y="121" width="69" height="53" rx="8" fill="#33445f"/><text x="549.5" y="153">E2</text>
-    <rect x="593" y="121" width="69" height="53" rx="8" fill="#33445f"/><text x="627.5" y="153">E3</text>
-    <rect x="671" y="121" width="69" height="53" rx="8" fill="#33445f"/><text x="705.5" y="153">E4</text>
-    <rect x="437" y="183" width="69" height="53" rx="8" fill="#33445f"><animate attributeName="fill" values="#33445f;#33445f;#0d9488;#0d9488;#33445f" keyTimes="0;0.48;0.5;0.98;1" dur="8s" repeatCount="indefinite"/></rect><text x="471.5" y="215">E5</text>
-    <rect x="515" y="183" width="69" height="53" rx="8" fill="#0d9488"><animate attributeName="fill" values="#0d9488;#0d9488;#33445f;#33445f;#0d9488" keyTimes="0;0.48;0.5;0.98;1" dur="8s" repeatCount="indefinite"/></rect><text x="549.5" y="215">E6</text>
-    <rect x="593" y="183" width="69" height="53" rx="8" fill="#33445f"><animate attributeName="fill" values="#33445f;#33445f;#0d9488;#0d9488;#33445f" keyTimes="0;0.48;0.5;0.98;1" dur="8s" repeatCount="indefinite"/></rect><text x="627.5" y="215">E7</text>
-    <rect x="671" y="183" width="69" height="53" rx="8" fill="#33445f"/><text x="705.5" y="215">E8</text>
+    <rect x="437" y="121" width="69" height="53" rx="8" fill="#33445f"></rect><text x="471.5" y="153">E0</text>
+    <rect x="515" y="121" width="69" height="53" rx="8" fill="#0d9488"><animate attributeName="fill" values="#0d9488;#0d9488;#33445f;#33445f;#0d9488" keyTimes="0;0.48;0.5;0.98;1" dur="8s" repeatCount="indefinite"/></rect><text x="549.5" y="153">E1</text>
+    <rect x="593" y="121" width="69" height="53" rx="8" fill="#33445f"></rect><text x="627.5" y="153">E2</text>
+    <rect x="671" y="121" width="69" height="53" rx="8" fill="#33445f"></rect><text x="705.5" y="153">E3</text>
+    <rect x="437" y="183" width="69" height="53" rx="8" fill="#33445f"></rect><text x="471.5" y="215">E4</text>
+    <rect x="515" y="183" width="69" height="53" rx="8" fill="#33445f"><animate attributeName="fill" values="#33445f;#33445f;#0d9488;#0d9488;#33445f" keyTimes="0;0.48;0.5;0.98;1" dur="8s" repeatCount="indefinite"/></rect><text x="549.5" y="215">E5</text>
+    <rect x="593" y="183" width="69" height="53" rx="8" fill="#0d9488"><animate attributeName="fill" values="#0d9488;#0d9488;#33445f;#33445f;#0d9488" keyTimes="0;0.48;0.5;0.98;1" dur="8s" repeatCount="indefinite"/></rect><text x="627.5" y="215">E6</text>
+    <rect x="671" y="183" width="69" height="53" rx="8" fill="#33445f"><animate attributeName="fill" values="#33445f;#33445f;#0d9488;#0d9488;#33445f" keyTimes="0;0.48;0.5;0.98;1" dur="8s" repeatCount="indefinite"/></rect><text x="705.5" y="215">E7</text>
   </g>
   <line x1="760" y1="172" x2="784" y2="172" stroke="#8aa5c6" stroke-width="3"/>
   <path d="M779 166 L788 172 L779 178" fill="none" stroke="#8aa5c6" stroke-width="3"/>

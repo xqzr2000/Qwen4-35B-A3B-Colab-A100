@@ -32,6 +32,10 @@ Russell received an uncommon high-memory Colab allocation and approved a separat
 
 The recorded explorer duration was **9.76 minutes** with **2.132 estimated Colab compute units** at the reported rate; this is not a billing statement. No further GPU test is authorized by this archive.
 
+## Post-release analysis
+
+[**Where do the 33 GB go?**](memory_breakdown/README.md) uses the archived logs to split the Q4_K_M file into experts (55%), the PLE table (35%) and everything else (10%), and shows which parts were on the GPU. It was added after v1.0.0 and is not part of the accepted M4 synthesis.
+
 ## How to interpret the numbers
 
 These distinctions matter more than any single result:

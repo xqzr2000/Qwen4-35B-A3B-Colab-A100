@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="372" viewBox="0 0 960 372" role="img" aria-labelledby="file-title file-desc">
+  <title id="file-title">Where the 33 GB file goes</title>
+  <desc id="file-desc">Routed experts take 17,280 MiB or 55 percent. The PLE n-gram table takes 10,987 MiB or 35 percent. Everything else takes 3,097 MiB or 10 percent. The experts and most of the rest sat on the GPU. The PLE table and token embeddings were mapped from the file on the CPU side.</desc>
+  <rect width="960" height="372" rx="18" fill="#0f172a"/>
+  <text x="36" y="46" fill="#f8fafc" font-family="Arial,sans-serif" font-size="23" font-weight="700" text-anchor="start">Where do the 33 GB go?</text>
+  <text x="36" y="70" fill="#b8c8de" font-family="Arial,sans-serif" font-size="15" font-weight="400" text-anchor="start">Q4_K_M file, 31,363 MiB of weights. Buffers from the M3 4K log; expert size calculated.</text>
+  <rect x="36" y="98" width="487.3" height="92" rx="4" fill="#0d9488" stroke="none" stroke-width="1.5" opacity="1"/>
+  <text x="280.627007200126" y="140" fill="#f8fafc" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle">All 10,240 routed experts</text>
+  <text x="280.627007200126" y="164" fill="#f8fafc" font-family="Arial,sans-serif" font-size="15" font-weight="400" text-anchor="middle">17,280 MiB · 55%</text>
+  <rect x="525.3" y="98" width="71.1" height="92" rx="4" fill="#3b82f6" stroke="none" stroke-width="1.5" opacity="1"/>
+  <rect x="598.3" y="98" width="12.6" height="92" rx="4" fill="#7c3aed" stroke="none" stroke-width="1.5" opacity="1"/>
+  <rect x="612.9" y="98" width="309.1" height="92" rx="4" fill="#7c3aed" stroke="none" stroke-width="1.5" opacity="1"/>
+  <text x="768.4669132815574" y="140" fill="#f8fafc" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle">PLE n-gram table</text>
+  <text x="768.4669132815574" y="164" fill="#f8fafc" font-family="Arial,sans-serif" font-size="15" font-weight="400" text-anchor="middle">10,987 MiB · 35%</text>
+  <line x1="36" y1="212" x2="595.3436942621545" y2="212" stroke="#5eead4" stroke-width="3"/>
+  <text x="317.17184713107724" y="238" fill="#5eead4" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle">On the GPU · 19,861 MiB</text>
+  <line x1="599.3436942621545" y1="212" x2="922" y2="212" stroke="#c4b5fd" stroke-width="3"/>
+  <text x="760.1718471310772" y="238" fill="#c4b5fd" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle">Mapped from the file · 11,502 MiB</text>
+  <rect x="36" y="268" width="888" height="78" rx="12" fill="#1b2a44" stroke="#435775" stroke-width="1.5" opacity="1"/>
+  <rect x="56" y="286" width="16" height="16" rx="4" fill="#3b82f6" stroke="none" stroke-width="1.5" opacity="1"/>
+  <text x="82" y="300" fill="#dde6f4" font-family="Arial,sans-serif" font-size="15" font-weight="400" text-anchor="start">Attention, DeltaNet, shared experts, routers, output head and the rest · 2,581 MiB</text>
+  <rect x="56" y="316" width="16" height="16" rx="4" fill="#7c3aed" stroke="none" stroke-width="1.5" opacity="1"/>
+  <text x="82" y="330" fill="#dde6f4" font-family="Arial,sans-serif" font-size="15" font-weight="400" text-anchor="start">The thin purple slice is the ordinary token embedding table · 515 MiB</text>
+</svg>

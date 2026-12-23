@@ -141,3 +141,13 @@ After [PR #22](https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100/pull/22), th
 ## December 23, 2026 UTC — M4 acceptance and study closure
 
 After PR #23 merged, Russell accepted the reviewed M4 synthesis. The project's completed scope is M0–M4 plus the separately labeled A100-80GB exploration. We will publish the first versioned release from the reviewed evidence and leave tensor-tracing, near-limit context tests, Q4/Q8 evaluation and MTP for separately planned work. No GPU rerun was needed for acceptance.
+
+## December 23, 2026 — After v1.0.0: memory breakdown and a rewritten walkthrough
+
+Russell asked Claude to review the [walkthrough](../notebooks/README.md) as a page that both a learner and a recruiter could use. The review found that it explained the experiments well but the architecture only briefly. Russell agreed to restructure it around the ideas first and the evidence second. The setup choices moved to the [engineering notes](ENGINEERING_NOTES.md).
+
+**New finding.** The archived logs answer a question M1 left open. Routed experts take 55% of the Q4_K_M file and were all on the GPU. The PLE table takes 35% and was mapped on the CPU side. The [breakdown](../results/memory_breakdown/README.md) also accounts exactly for the difference between the Q4_K_M and Q8_0 GPU weight buffers. This is a separate, post-release analysis. The archives and the v1.0.0 conclusions are unchanged.
+
+**Corrections.** The routing diagram labelled the toy experts E1–E8, while notebook 02 counts from E0 to E7. The walkthrough now says that M3 and the bonus exploration both used an A100-80GB, and names the extra key-only buffer in M3 as the sparse attention indexer's cache.
+
+**Limits.** No GPU run was made. M2 placement is better supported by matching sizes, but no log lists each tensor.
