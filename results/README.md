@@ -70,10 +70,10 @@ M2, M3 and bonus verifiers respectively check **12**, **37** and **64** original
 
 For example, `m1_20261222T062337Z` means **Milestone 1, December 22, 2026 at 06:23:37 UTC**. `T` separates the date from time; `Z` means UTC. M2 and M3 append short random suffixes to avoid collisions. Folder timestamps mark the run start; individual events have their own timestamps. The [M1 telemetry](m1_20261222T062337Z/telemetry.csv), for example, records the completed request at 06:54:10 UTC.
 
-## Next decision — M4 synthesis
+## M4 — CPU-only synthesis planned; not executed
 
-[M4 remains planned](../docs/PROJECT_PLAN.md). The next step is to synthesize the architecture explanations, measured trade-offs, reproducibility and caveats into a defensible conclusion. We can start with the existing evidence **without another paid Colab session**.
+Russell approved the [M4 synthesis plan](../docs/M4_SYNTHESIS_PLAN.md). The next Colab task is to audit and synthesize these archived results in a **new CPU-only notebook**, not to run a new GPU experiment. The [current handoff](../agent-handoff/HANDOFF.md) requires the plan to be merged before the Colab agent starts. A separate Codex review and Russell's acceptance are required before M4 can be marked complete.
 
-Open questions include final per-tensor expert placement in M2; behavior on **actually long** context inputs; and any performance/quality comparison that would require more repeated, matched requests. These are **not** silently promoted to established results, nor do they automatically justify another experiment. Russell will decide whether they matter enough to plan a new run. See the [current handoff](../agent-handoff/HANDOFF.md).
+Open questions include final per-tensor expert placement in M2; behavior on **actually long** context inputs; and any performance/quality comparison that would require more repeated, matched requests. These are **not** silently promoted to established results, nor do they automatically justify another experiment. Russell may decide whether they merit a separate future plan. The M4 notebook is **not yet available** and no final synthesis or release has been claimed. See the [current handoff](../agent-handoff/HANDOFF.md).
 
 The [original M1 A100 notebook](../notebooks/03_Qwen4_Inference_A100.ipynb) is preserved for its saved outputs, and the [notebook guide](../notebooks/README.md) explains the learning journey and engineering choices. This results directory is the evidence trail, not a substitute for either.
