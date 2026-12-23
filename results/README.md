@@ -12,6 +12,12 @@ Each folder records one run. Start with its **README** for the question, outcome
 | [`m2_20261222T194723Z_731d00`](m2_20261222T194723Z_731d00/README.md) | What changed between `--n-cpu-moe 0` and `8`? | B used 3,354 MiB less sampled VRAM and decoded more slowly. Comparison complete. Exact placement unverified. |
 | [`m3_20261223T024704Z_cf433b`](m3_20261223T024704Z_cf433b/README.md) | What changes with capacity versus prompt length? | Ready VRAM rose 100 MiB. Median prefill rose from 219 to 1,437 ms on 8K with a longer input, 61 tokens below target. |
 
+## Exploratory runs
+
+| Run | Scope | Outcome |
+| --- | --- | --- |
+| [`bonus_a100_80gb_20261223T031653Z`](bonus_a100_80gb_20261223T031653Z/README.md) | Russell requested extra tests on a high-RAM A100 outside the milestone matrix. | Four configured windows up to 128K, three lazy modes and Q4_K_M versus Q8_0. Longest prompt was 1,841 tokens. |
+
 ## How to read a folder name
 
 The folder name matches the run ID in the [M1 manifest](m1_20261222T062337Z/run_manifest.json). Read `m1_20261222T062337Z` as **Milestone 1, December 22, 2026 at 06:23:37 UTC**.

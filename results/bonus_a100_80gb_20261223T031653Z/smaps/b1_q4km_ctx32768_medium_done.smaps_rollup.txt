@@ -1,0 +1,23 @@
+200000000-7ffc629c2000 ---p 00000000 00:00 0                             [rollup]
+Rss:             1986044 kB
+Pss:             1981529 kB
+Pss_Dirty:       1104764 kB
+Pss_Anon:        1021316 kB
+Pss_File:         890793 kB
+Pss_Shmem:         69420 kB
+Shared_Clean:       5448 kB
+Shared_Dirty:          0 kB
+Private_Clean:    875832 kB
+Private_Dirty:   1104764 kB
+Referenced:      1986044 kB
+Anonymous:       1021316 kB
+KSM:                   0 kB
+LazyFree:              0 kB
+AnonHugePages:         0 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB

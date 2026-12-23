@@ -102,6 +102,12 @@ On the same 8K process, 299 and 4,739 tokens took 219 and 1,437 ms to prefill. R
 - What we would test next, if anything:
 - Russell's personal reflection (first person only if supplied or approved by Russell):
 
+## December 23, 2026 UTC — Separate exploration on the high-RAM A100
+
+Russell rarely receives this allocation and requested additional testing while it was available. He approved a 60-minute budget for the bonus experiment. The Colab agent designed and ran [three exploratory comparisons](../results/bonus_a100_80gb_20261223T031653Z/README.md) in 9.76 minutes by the explorer timer. Codex reviewed the archived data offline.
+
+The server configured 128K, though our largest input was 1,841 tokens. Lazy reads were visible in the logs and the repeated requests reused 68 of 72 tokens. Q8_0 served both questions and reached 36,264 MiB sampled. We keep these observations separate from M3 because the server selected four slots and we had one trial per setting.
+
 ## Open questions
 
 - Which measurements would survive a change of allocation or a reversal of the request order?
