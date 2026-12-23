@@ -12,14 +12,18 @@ Personal experiences and reflections belong to Russell: we use **“I”** only 
 
 ## How we work together
 
-Russell carries the work between three chats. Each begins with the [standing instructions](../AGENTS.md) and the [current handoff](HANDOFF.md) on GitHub. The [prompts for each agent](../README.md#prompts-for-each-agent) show what Russell asks at each step.
+Russell carries the work between three chats. Each begins with the [standing instructions](../AGENTS.md) and the [current handoff](HANDOFF.md) on GitHub. **The current M4 stage is a CPU-only synthesis, not a new GPU experiment.** Its frozen requirements are in the [M4 plan](../docs/M4_SYNTHESIS_PLAN.md). The [prompts for each agent](../README.md#prompts-for-each-agent) show what Russell asks at each step.
 
 | Stage | Who does what | What moves to the next step |
 | --- | --- | --- |
-| Choose the experiment | Russell discusses progress with ChatGPT in Hosting-Qwen and decides what to test. ChatGPT drafts the plan. | Russell gives Codex the agreed draft. |
+| Choose a study or synthesis | Russell discusses progress with ChatGPT in Hosting-Qwen and decides what to investigate. ChatGPT drafts the plan. | Codex normally checks/publishes the plan; at Russell's request ChatGPT may open it directly (as for M4). |
 | Publish the plan | Codex checks the draft against the protocol and opens a plan PR. Russell reviews and merges it. | The Colab agent reads both files at the merged commit. |
-| Run the experiment | Russell and the Colab agent prepare the notebook, run the agreed test and preserve the outputs, including failures. | Russell gives Codex one executed notebook containing the run details. |
+| Execute the agreed work | Russell and the Colab agent prepare the notebook, perform the **authorized** test or offline synthesis, and preserve outputs and failures. | Russell gives Codex one executed notebook containing provenance and results. |
 | Review the evidence | Codex checks the notebook against the plan and opens a results PR. Russell decides what to merge. | The updated handoff and learning log inform the next Hosting-Qwen discussion. |
+
+## What is different for M4
+
+Russell approved a CPU-only evidence synthesis after the M3 and bonus reviews. This plan PR was prepared by ChatGPT as the planning collaborator. **The M4 notebook does not yet exist**: after Russell merges the plan, the Colab agent will create and execute it on CPU from existing archives, without enabling paid GPU stages. Codex then performs an independent review in a separate results PR. Do not present the proposal or its documentation as an executed result or attribute future CPU checks to an agent before they happen.
 
 ## Who did what in M0
 
