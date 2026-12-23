@@ -1,0 +1,464 @@
+{
+  "meta": {
+    "note": "EXPLORATORY BONUS RUN \u2014 NOT part of M3 (docs/M3_EXPERIMENT_PLAN.md)",
+    "run_utc_stamp": "20261223T031653Z",
+    "llama_cpp_commit": "7b923e60af99239b876f33c192b736623ab573cf",
+    "hf_repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+    "hf_rev": "3491e7cd686ae33d406931faf76db98fc6cb9c06",
+    "run_dir": "/content/drive/MyDrive/qwen4_runs/bonus_a100_80gb_20261223T031653Z",
+    "total_elapsed_min": 9.76,
+    "est_cu_spent": 2.132
+  },
+  "bonus_1_long_context": [
+    {
+      "ctx_size": 16384,
+      "start": {
+        "ok": true,
+        "load_sec": 8.37,
+        "peak_vram_mib": 21202,
+        "peak_rss_kib": 21224280
+      },
+      "alloc_log_lines": [
+        "0.01.166.539 I llama_model_loader: - kv  24:                    qwen4exp.ssm.state_size u32              = 128",
+        "0.01.166.545 I llama_model_loader: - kv  28:        qwen4exp.attention.recurrent_layers arr[bool,40]     = [true, true, true, false, true, true,...",
+        "0.01.477.006 I print_info: n_ctx_train           = 1048576",
+        "0.01.477.080 I print_info: n_ctx_orig_yarn       = 1048576",
+        "0.01.477.101 I load_tensors: loading model tensors, this can take a while... (load_mode = mmap)",
+        "0.01.478.617 I add: tensor per_layer_token_embd.weight (size = 10986 MiB) lazy read enabled",
+        "0.01.489.069 I load_tensors: enabling prefetch for 'per_layer_token_embd.weight'",
+        "0.01.703.587 I load_tensors: offloading output layer to GPU",
+        "0.01.703.596 I load_tensors: offloading 39 repeating layers to GPU",
+        "0.01.703.597 I load_tensors: offloaded 41/41 layers to GPU",
+        "0.01.703.604 I load_tensors:   CPU_Mapped model buffer size =   515.31 MiB",
+        "0.01.703.605 I load_tensors:        CUDA0 model buffer size = 19861.46 MiB",
+        "0.01.703.606 I load_tensors:   CPU_Mapped model buffer size = 10986.57 MiB",
+        "0.07.542.333 I llama_context: n_ctx                 = 16384",
+        "0.07.542.333 I llama_context: n_ctx_seq             = 16384",
+        "0.07.542.342 I llama_context: n_ctx_seq (16384) < n_ctx_train (1048576) -- the full capacity of the model will not be utilized",
+        "0.07.545.400 I llama_kv_cache:      CUDA0 KV buffer size =   320.00 MiB",
+        "0.07.545.411 I llama_kv_cache: size =  320.00 MiB ( 16384 cells,  10 layers,  4/1 seqs), K (f16):  160.00 MiB, V (f16):  160.00 MiB",
+        "0.07.545.414 I llama_kv_cache: n_rot_k = 0, n_embd_head_k_all = 256",
+        "0.07.545.415 I llama_kv_cache: n_rot_v = 0, n_embd_head_k_all = 256",
+        "0.07.545.780 I llama_memory_recurrent:      CUDA0 RS buffer size =   252.38 MiB",
+        "0.07.545.789 I llama_memory_recurrent: size =  252.38 MiB (     4 cells,  40 layers,  4 seqs  0 rs_seq), R (f32):   11.25 MiB, S (f32):  240.00 MiB, P (f32):    1.12 MiB",
+        "0.07.546.249 I llama_kv_cache:      CUDA0 KV buffer size =    80.00 MiB",
+        "0.07.546.252 I llama_kv_cache: size =   80.00 MiB ( 16384 cells,  10 layers,  4/1 seqs), K (f16):   80.00 MiB, V (f16):    0.00 MiB",
+        "0.07.546.254 I llama_kv_cache: n_rot_k = 0, n_embd_head_k_all = 256",
+        "0.07.546.255 I llama_kv_cache: n_rot_v = 0, n_embd_head_k_all = 0",
+        "0.07.617.733 I sched_reserve:      CUDA0 compute buffer size =   184.73 MiB",
+        "0.07.617.743 I sched_reserve:  CUDA_Host compute buffer size =    37.07 MiB",
+        "0.07.794.778 I srv    load_model: initializing, n_slots = 4, n_ctx_slot = 16384, kv_unified = 'true'",
+        "0.07.794.858 I slot   load_model: id  0 | task -1 | new slot, n_ctx = 16384",
+        "0.07.794.870 I slot   load_model: id  1 | task -1 | new slot, n_ctx = 16384",
+        "0.07.794.871 I slot   load_model: id  2 | task -1 | new slot, n_ctx = 16384",
+        "0.07.794.871 I slot   load_model: id  3 | task -1 | new slot, n_ctx = 16384"
+      ],
+      "short_prompt": {
+        "ok": true,
+        "wall_sec": 0.765,
+        "text": "17 \u00d7 23 = 391, and 391 is **not** prime since it is the product of 17 and 23.",
+        "prompt_tokens": 47,
+        "completion_tokens": 37,
+        "prompt_tps": 119.45,
+        "decode_tps": 97.64,
+        "peak_vram_mib": 21202,
+        "peak_rss_kib": 1220164
+      },
+      "medium_prompt": {
+        "ok": true,
+        "wall_sec": 0.961,
+        "text": "Based on the repeated observation, the system's memory bandwidth, swap activity, and recurrent-state footprint remain stable and consistent across all sequential evaluation chunks.",
+        "prompt_tokens": 1841,
+        "completion_tokens": 30,
+        "prompt_tps": 2923.95,
+        "decode_tps": 97.79,
+        "peak_vram_mib": 21232,
+        "peak_rss_kib": 1698184
+      }
+    },
+    {
+      "ctx_size": 32768,
+      "start": {
+        "ok": true,
+        "load_sec": 8.32,
+        "peak_vram_mib": 21618,
+        "peak_rss_kib": 21106008
+      },
+      "alloc_log_lines": [
+        "0.01.141.474 I llama_model_loader: - kv  24:                    qwen4exp.ssm.state_size u32              = 128",
+        "0.01.141.479 I llama_model_loader: - kv  28:        qwen4exp.attention.recurrent_layers arr[bool,40]     = [true, true, true, false, true, true,...",
+        "0.01.439.345 I print_info: n_ctx_train           = 1048576",
+        "0.01.439.385 I print_info: n_ctx_orig_yarn       = 1048576",
+        "0.01.439.404 I load_tensors: loading model tensors, this can take a while... (load_mode = mmap)",
+        "0.01.439.643 I add: tensor per_layer_token_embd.weight (size = 10986 MiB) lazy read enabled",
+        "0.01.450.128 I load_tensors: enabling prefetch for 'per_layer_token_embd.weight'",
+        "0.01.661.473 I load_tensors: offloading output layer to GPU",
+        "0.01.661.483 I load_tensors: offloading 39 repeating layers to GPU",
+        "0.01.661.484 I load_tensors: offloaded 41/41 layers to GPU",
+        "0.01.661.490 I load_tensors:   CPU_Mapped model buffer size =   515.31 MiB",
+        "0.01.661.491 I load_tensors:        CUDA0 model buffer size = 19861.46 MiB",
+        "0.01.661.492 I load_tensors:   CPU_Mapped model buffer size = 10986.57 MiB",
+        "0.07.556.326 I llama_context: n_ctx                 = 32768",
+        "0.07.556.326 I llama_context: n_ctx_seq             = 32768",
+        "0.07.556.335 I llama_context: n_ctx_seq (32768) < n_ctx_train (1048576) -- the full capacity of the model will not be utilized",
+        "0.07.559.838 I llama_kv_cache:      CUDA0 KV buffer size =   640.00 MiB",
+        "0.07.559.858 I llama_kv_cache: size =  640.00 MiB ( 32768 cells,  10 layers,  4/1 seqs), K (f16):  320.00 MiB, V (f16):  320.00 MiB",
+        "0.07.559.861 I llama_kv_cache: n_rot_k = 0, n_embd_head_k_all = 256",
+        "0.07.559.862 I llama_kv_cache: n_rot_v = 0, n_embd_head_k_all = 256",
+        "0.07.560.250 I llama_memory_recurrent:      CUDA0 RS buffer size =   252.38 MiB",
+        "0.07.560.258 I llama_memory_recurrent: size =  252.38 MiB (     4 cells,  40 layers,  4 seqs  0 rs_seq), R (f32):   11.25 MiB, S (f32):  240.00 MiB, P (f32):    1.12 MiB",
+        "0.07.560.927 I llama_kv_cache:      CUDA0 KV buffer size =   160.00 MiB",
+        "0.07.560.937 I llama_kv_cache: size =  160.00 MiB ( 32768 cells,  10 layers,  4/1 seqs), K (f16):  160.00 MiB, V (f16):    0.00 MiB",
+        "0.07.560.940 I llama_kv_cache: n_rot_k = 0, n_embd_head_k_all = 256",
+        "0.07.560.940 I llama_kv_cache: n_rot_v = 0, n_embd_head_k_all = 0",
+        "0.07.641.716 I sched_reserve:      CUDA0 compute buffer size =   201.67 MiB",
+        "0.07.641.731 I sched_reserve:  CUDA_Host compute buffer size =    54.00 MiB",
+        "0.07.818.695 I srv    load_model: initializing, n_slots = 4, n_ctx_slot = 32768, kv_unified = 'true'",
+        "0.07.818.744 I slot   load_model: id  0 | task -1 | new slot, n_ctx = 32768",
+        "0.07.818.758 I slot   load_model: id  1 | task -1 | new slot, n_ctx = 32768",
+        "0.07.818.759 I slot   load_model: id  2 | task -1 | new slot, n_ctx = 32768",
+        "0.07.818.759 I slot   load_model: id  3 | task -1 | new slot, n_ctx = 32768"
+      ],
+      "short_prompt": {
+        "ok": true,
+        "wall_sec": 0.757,
+        "text": "17 \u00d7 23 = 391, and 391 is **not** prime since it is the product of 17 and 23.",
+        "prompt_tokens": 47,
+        "completion_tokens": 37,
+        "prompt_tps": 123.05,
+        "decode_tps": 96.76,
+        "peak_vram_mib": 21618,
+        "peak_rss_kib": 1243728
+      },
+      "medium_prompt": {
+        "ok": true,
+        "wall_sec": 0.964,
+        "text": "Based on the repeated observation, the system's memory bandwidth, swap activity, and recurrent-state footprint remain stable and consistent across all sequential evaluation chunks.",
+        "prompt_tokens": 1841,
+        "completion_tokens": 30,
+        "prompt_tps": 2914.17,
+        "decode_tps": 98.04,
+        "peak_vram_mib": 21648,
+        "peak_rss_kib": 1724240
+      }
+    },
+    {
+      "ctx_size": 65536,
+      "start": {
+        "ok": true,
+        "load_sec": 8.15,
+        "peak_vram_mib": 22508,
+        "peak_rss_kib": 20436504
+      },
+      "alloc_log_lines": [
+        "0.01.169.191 I llama_model_loader: - kv  24:                    qwen4exp.ssm.state_size u32              = 128",
+        "0.01.169.198 I llama_model_loader: - kv  28:        qwen4exp.attention.recurrent_layers arr[bool,40]     = [true, true, true, false, true, true,...",
+        "0.01.479.761 I print_info: n_ctx_train           = 1048576",
+        "0.01.479.854 I print_info: n_ctx_orig_yarn       = 1048576",
+        "0.01.479.919 I load_tensors: loading model tensors, this can take a while... (load_mode = mmap)",
+        "0.01.481.125 I add: tensor per_layer_token_embd.weight (size = 10986 MiB) lazy read enabled",
+        "0.01.498.079 I load_tensors: enabling prefetch for 'per_layer_token_embd.weight'",
+        "0.01.712.923 I load_tensors: offloading output layer to GPU",
+        "0.01.712.933 I load_tensors: offloading 39 repeating layers to GPU",
+        "0.01.712.934 I load_tensors: offloaded 41/41 layers to GPU",
+        "0.01.712.940 I load_tensors:   CPU_Mapped model buffer size =   515.31 MiB",
+        "0.01.712.941 I load_tensors:        CUDA0 model buffer size = 19861.46 MiB",
+        "0.01.712.943 I load_tensors:   CPU_Mapped model buffer size = 10986.57 MiB",
+        "0.07.578.628 I llama_context: n_ctx                 = 65536",
+        "0.07.578.629 I llama_context: n_ctx_seq             = 65536",
+        "0.07.578.645 I llama_context: n_ctx_seq (65536) < n_ctx_train (1048576) -- the full capacity of the model will not be utilized",
+        "0.07.584.286 I llama_kv_cache:      CUDA0 KV buffer size =  1280.00 MiB",
+        "0.07.584.298 I llama_kv_cache: size = 1280.00 MiB ( 65536 cells,  10 layers,  4/1 seqs), K (f16):  640.00 MiB, V (f16):  640.00 MiB",
+        "0.07.584.301 I llama_kv_cache: n_rot_k = 0, n_embd_head_k_all = 256",
+        "0.07.584.302 I llama_kv_cache: n_rot_v = 0, n_embd_head_k_all = 256",
+        "0.07.584.819 I llama_memory_recurrent:      CUDA0 RS buffer size =   252.38 MiB",
+        "0.07.584.831 I llama_memory_recurrent: size =  252.38 MiB (     4 cells,  40 layers,  4 seqs  0 rs_seq), R (f32):   11.25 MiB, S (f32):  240.00 MiB, P (f32):    1.12 MiB",
+        "0.07.586.331 I llama_kv_cache:      CUDA0 KV buffer size =   320.00 MiB",
+        "0.07.586.341 I llama_kv_cache: size =  320.00 MiB ( 65536 cells,  10 layers,  4/1 seqs), K (f16):  320.00 MiB, V (f16):    0.00 MiB",
+        "0.07.586.344 I llama_kv_cache: n_rot_k = 0, n_embd_head_k_all = 256",
+        "0.07.586.344 I llama_kv_cache: n_rot_v = 0, n_embd_head_k_all = 0",
+        "0.07.684.806 I sched_reserve:      CUDA0 compute buffer size =   290.58 MiB",
+        "0.07.684.820 I sched_reserve:  CUDA_Host compute buffer size =    87.88 MiB",
+        "0.07.866.579 I srv    load_model: initializing, n_slots = 4, n_ctx_slot = 65536, kv_unified = 'true'",
+        "0.07.866.698 I slot   load_model: id  0 | task -1 | new slot, n_ctx = 65536",
+        "0.07.866.724 I slot   load_model: id  1 | task -1 | new slot, n_ctx = 65536",
+        "0.07.866.725 I slot   load_model: id  2 | task -1 | new slot, n_ctx = 65536",
+        "0.07.866.726 I slot   load_model: id  3 | task -1 | new slot, n_ctx = 65536"
+      ],
+      "short_prompt": {
+        "ok": true,
+        "wall_sec": 0.755,
+        "text": "17 \u00d7 23 = 391, and 391 is **not** prime since it is the product of 17 and 23.",
+        "prompt_tokens": 47,
+        "completion_tokens": 37,
+        "prompt_tps": 123.11,
+        "decode_tps": 97.43,
+        "peak_vram_mib": 22508,
+        "peak_rss_kib": 1281776
+      },
+      "medium_prompt": {
+        "ok": true,
+        "wall_sec": 0.968,
+        "text": "Based on the repeated observation, the system's memory bandwidth, swap activity, and recurrent-state footprint remain stable and consistent across all sequential evaluation chunks.",
+        "prompt_tokens": 1841,
+        "completion_tokens": 30,
+        "prompt_tps": 2917.81,
+        "decode_tps": 96.3,
+        "peak_vram_mib": 22538,
+        "peak_rss_kib": 1762344
+      }
+    },
+    {
+      "ctx_size": 131072,
+      "start": {
+        "ok": true,
+        "load_sec": 8.35,
+        "peak_vram_mib": 24336,
+        "peak_rss_kib": 21248956
+      },
+      "alloc_log_lines": [
+        "0.01.156.395 I llama_model_loader: - kv  24:                    qwen4exp.ssm.state_size u32              = 128",
+        "0.01.156.400 I llama_model_loader: - kv  28:        qwen4exp.attention.recurrent_layers arr[bool,40]     = [true, true, true, false, true, true,...",
+        "0.01.459.149 I print_info: n_ctx_train           = 1048576",
+        "0.01.459.190 I print_info: n_ctx_orig_yarn       = 1048576",
+        "0.01.459.210 I load_tensors: loading model tensors, this can take a while... (load_mode = mmap)",
+        "0.01.459.516 I add: tensor per_layer_token_embd.weight (size = 10986 MiB) lazy read enabled",
+        "0.01.470.244 I load_tensors: enabling prefetch for 'per_layer_token_embd.weight'",
+        "0.01.683.968 I load_tensors: offloading output layer to GPU",
+        "0.01.683.980 I load_tensors: offloading 39 repeating layers to GPU",
+        "0.01.683.980 I load_tensors: offloaded 41/41 layers to GPU",
+        "0.01.683.986 I load_tensors:   CPU_Mapped model buffer size =   515.31 MiB",
+        "0.01.683.988 I load_tensors:        CUDA0 model buffer size = 19861.46 MiB",
+        "0.01.683.989 I load_tensors:   CPU_Mapped model buffer size = 10986.57 MiB",
+        "0.07.518.405 I llama_context: n_ctx                 = 131072",
+        "0.07.518.405 I llama_context: n_ctx_seq             = 131072",
+        "0.07.518.415 I llama_context: n_ctx_seq (131072) < n_ctx_train (1048576) -- the full capacity of the model will not be utilized",
+        "0.07.524.769 I llama_kv_cache:      CUDA0 KV buffer size =  2560.00 MiB",
+        "0.07.524.782 I llama_kv_cache: size = 2560.00 MiB (131072 cells,  10 layers,  4/1 seqs), K (f16): 1280.00 MiB, V (f16): 1280.00 MiB",
+        "0.07.524.785 I llama_kv_cache: n_rot_k = 0, n_embd_head_k_all = 256",
+        "0.07.524.786 I llama_kv_cache: n_rot_v = 0, n_embd_head_k_all = 256",
+        "0.07.525.240 I llama_memory_recurrent:      CUDA0 RS buffer size =   252.38 MiB",
+        "0.07.525.248 I llama_memory_recurrent: size =  252.38 MiB (     4 cells,  40 layers,  4 seqs  0 rs_seq), R (f32):   11.25 MiB, S (f32):  240.00 MiB, P (f32):    1.12 MiB",
+        "0.07.527.925 I llama_kv_cache:      CUDA0 KV buffer size =   640.00 MiB",
+        "0.07.527.935 I llama_kv_cache: size =  640.00 MiB (131072 cells,  10 layers,  4/1 seqs), K (f16):  640.00 MiB, V (f16):    0.00 MiB",
+        "0.07.527.937 I llama_kv_cache: n_rot_k = 0, n_embd_head_k_all = 256",
+        "0.07.527.938 I llama_kv_cache: n_rot_v = 0, n_embd_head_k_all = 0",
+        "0.07.656.750 I sched_reserve:      CUDA0 compute buffer size =   518.33 MiB",
+        "0.07.656.765 I sched_reserve:  CUDA_Host compute buffer size =   155.63 MiB",
+        "0.07.840.934 I srv    load_model: initializing, n_slots = 4, n_ctx_slot = 131072, kv_unified = 'true'",
+        "0.07.840.983 I slot   load_model: id  0 | task -1 | new slot, n_ctx = 131072",
+        "0.07.840.996 I slot   load_model: id  1 | task -1 | new slot, n_ctx = 131072",
+        "0.07.840.997 I slot   load_model: id  2 | task -1 | new slot, n_ctx = 131072",
+        "0.07.840.997 I slot   load_model: id  3 | task -1 | new slot, n_ctx = 131072"
+      ],
+      "short_prompt": {
+        "ok": true,
+        "wall_sec": 0.754,
+        "text": "17 \u00d7 23 = 391, and 391 is **not** prime since it is the product of 17 and 23.",
+        "prompt_tokens": 47,
+        "completion_tokens": 37,
+        "prompt_tps": 123.29,
+        "decode_tps": 97.33,
+        "peak_vram_mib": 24336,
+        "peak_rss_kib": 1349508
+      },
+      "medium_prompt": {
+        "ok": true,
+        "wall_sec": 0.967,
+        "text": "Based on the repeated observation, the system's memory bandwidth, swap activity, and recurrent-state footprint remain stable and consistent across all sequential evaluation chunks.",
+        "prompt_tokens": 1841,
+        "completion_tokens": 30,
+        "prompt_tps": 2925.09,
+        "decode_tps": 96.3,
+        "peak_vram_mib": 24366,
+        "peak_rss_kib": 1830204
+      }
+    }
+  ],
+  "bonus_2_lazy_mode": [
+    {
+      "lazy_mode": "off",
+      "load_mode": "mmap",
+      "ctx_size": 4096,
+      "meminfo_before_cached_kib": 69459260,
+      "start": {
+        "ok": true,
+        "load_sec": 10.49,
+        "peak_vram_mib": 20890,
+        "peak_rss_kib": 32556936
+      },
+      "lazy_log_lines": [
+        "0.01.509.191 I load_tensors: loading model tensors, this can take a while... (load_mode = mmap)"
+      ],
+      "cold_prompt": {
+        "ok": true,
+        "wall_sec": 1.72,
+        "text": "## The Bat and Ball Problem\n\nLet the ball cost **x**. Then the bat costs **x + $1.00**. Together:\n\nx + (x + 1.00) = 1.10 \u2192 2x = 0.10 \u2192 x = 0.05\n\n**The ball costs $0.05.**\n\n(The intuitive answer of $0.10 is wrong \u2014 if the ball were $0.10, the bat would be $1.10, making the total $1.20, not $1.10.)",
+        "prompt_tokens": 72,
+        "completion_tokens": 126,
+        "prompt_tps": 150.56,
+        "decode_tps": 100.92,
+        "peak_vram_mib": 20920,
+        "peak_rss_kib": 12791740
+      },
+      "warm_prompt": {
+        "ok": true,
+        "wall_sec": 1.375,
+        "text": "## The Bat and Ball Problem\n\nLet the ball cost **x**. Then the bat costs **x + $1.00**. Together:\n\nx + (x + 1.00) = 1.10 \u2192 2x = 0.10 \u2192 x = 0.05\n\n**The ball costs $0.05.**\n\n(The intuitive answer of $0.10 is wrong \u2014 if the ball were $0.10, the bat would be $1.10, making the total $1.20, not $1.10.)",
+        "prompt_tokens": 72,
+        "completion_tokens": 126,
+        "prompt_tps": 26.14,
+        "decode_tps": 105.43,
+        "peak_vram_mib": 20920,
+        "peak_rss_kib": 12926064
+      },
+      "meminfo_after_cached_kib": 69499624
+    },
+    {
+      "lazy_mode": "auto",
+      "load_mode": "mmap",
+      "ctx_size": 4096,
+      "meminfo_before_cached_kib": 69460620,
+      "start": {
+        "ok": true,
+        "load_sec": 8.15,
+        "peak_vram_mib": 20890,
+        "peak_rss_kib": 20146892
+      },
+      "lazy_log_lines": [
+        "0.01.520.592 I load_tensors: loading model tensors, this can take a while... (load_mode = mmap)",
+        "0.01.520.824 I add: tensor per_layer_token_embd.weight (size = 10986 MiB) lazy read enabled"
+      ],
+      "cold_prompt": {
+        "ok": true,
+        "wall_sec": 1.601,
+        "text": "## The Bat and Ball Problem\n\nLet the ball cost **x**. Then the bat costs **x + $1.00**. Together:\n\nx + (x + 1.00) = 1.10 \u2192 2x = 0.10 \u2192 x = 0.05\n\n**The ball costs $0.05.**\n\n(The intuitive answer of $0.10 is wrong \u2014 if the ball were $0.10, the bat would be $1.10, making the total $1.20, not $1.10.)",
+        "prompt_tokens": 72,
+        "completion_tokens": 126,
+        "prompt_tps": 180.96,
+        "decode_tps": 104.2,
+        "peak_vram_mib": 20920,
+        "peak_rss_kib": 1665516
+      },
+      "warm_prompt": {
+        "ok": true,
+        "wall_sec": 1.29,
+        "text": "## The Bat and Ball Problem\n\nLet the ball cost **x**. Then the bat costs **x + $1.00**. Together:\n\nx + (x + 1.00) = 1.10 \u2192 2x = 0.10 \u2192 x = 0.05\n\n**The ball costs $0.05.**\n\n(The intuitive answer of $0.10 is wrong \u2014 if the ball were $0.10, the bat would be $1.10, making the total $1.20, not $1.10.)",
+        "prompt_tokens": 72,
+        "completion_tokens": 126,
+        "prompt_tps": 59.2,
+        "decode_tps": 105.29,
+        "peak_vram_mib": 20920,
+        "peak_rss_kib": 1833760
+      },
+      "meminfo_after_cached_kib": 69500848
+    },
+    {
+      "lazy_mode": "on",
+      "load_mode": "mmap",
+      "ctx_size": 4096,
+      "meminfo_before_cached_kib": 69461828,
+      "start": {
+        "ok": true,
+        "load_sec": 8.15,
+        "peak_vram_mib": 20890,
+        "peak_rss_kib": 20084888
+      },
+      "lazy_log_lines": [
+        "0.01.540.352 I load_tensors: loading model tensors, this can take a while... (load_mode = mmap)",
+        "0.01.540.577 I add: tensor per_layer_token_embd.weight (size = 10986 MiB) lazy read enabled"
+      ],
+      "cold_prompt": {
+        "ok": true,
+        "wall_sec": 1.606,
+        "text": "## The Bat and Ball Problem\n\nLet the ball cost **x**. Then the bat costs **x + $1.00**. Together:\n\nx + (x + 1.00) = 1.10 \u2192 2x = 0.10 \u2192 x = 0.05\n\n**The ball costs $0.05.**\n\n(The intuitive answer of $0.10 is wrong \u2014 if the ball were $0.10, the bat would be $1.10, making the total $1.20, not $1.10.)",
+        "prompt_tokens": 72,
+        "completion_tokens": 126,
+        "prompt_tps": 184.47,
+        "decode_tps": 103.18,
+        "peak_vram_mib": 20920,
+        "peak_rss_kib": 1665008
+      },
+      "warm_prompt": {
+        "ok": true,
+        "wall_sec": 1.274,
+        "text": "## The Bat and Ball Problem\n\nLet the ball cost **x**. Then the bat costs **x + $1.00**. Together:\n\nx + (x + 1.00) = 1.10 \u2192 2x = 0.10 \u2192 x = 0.05\n\n**The ball costs $0.05.**\n\n(The intuitive answer of $0.10 is wrong \u2014 if the ball were $0.10, the bat would be $1.10, making the total $1.20, not $1.10.)",
+        "prompt_tokens": 72,
+        "completion_tokens": 126,
+        "prompt_tps": 57.75,
+        "decode_tps": 106.92,
+        "peak_vram_mib": 20920,
+        "peak_rss_kib": 1833700
+      },
+      "meminfo_after_cached_kib": 69501588
+    }
+  ],
+  "bonus_3_q8_0_vs_q4_k_m": [
+    {
+      "quant": "Q4_K_M",
+      "model_path": "/content/models/qwen4-35b-a3b-q4_k_m/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+      "ctx_size": 4096,
+      "start": {
+        "ok": true,
+        "load_sec": 8.14,
+        "peak_vram_mib": 20890,
+        "peak_rss_kib": 20121312
+      },
+      "smoke": {
+        "ok": true,
+        "wall_sec": 0.777,
+        "text": "17 \u00d7 23 = 391, and 391 is **not** prime since it is the product of 17 and 23.",
+        "prompt_tokens": 47,
+        "completion_tokens": 37,
+        "prompt_tps": 119.52,
+        "decode_tps": 94.66,
+        "peak_vram_mib": 20890,
+        "peak_rss_kib": 1206076
+      },
+      "reasoning": {
+        "ok": true,
+        "wall_sec": 1.377,
+        "text": "## The Bat and Ball Problem\n\nLet the ball cost **x**. Then the bat costs **x + $1.00**. Together:\n\nx + (x + 1.00) = 1.10 \u2192 2x = 0.10 \u2192 x = 0.05\n\n**The ball costs $0.05.**\n\n(The intuitive answer of $0.10 is wrong \u2014 if the ball were $0.10, the bat would be $1.10, making the total $1.20, not $1.10.)",
+        "prompt_tokens": 72,
+        "completion_tokens": 126,
+        "prompt_tps": 412.75,
+        "decode_tps": 104.23,
+        "peak_vram_mib": 20920,
+        "peak_rss_kib": 1928192
+      }
+    },
+    {
+      "quant": "Q8_0",
+      "model_path": "/content/models/qwen4-35b-a3b-q8_0/Qwen4-35B-A3B-Q8_0-00001-of-00003.gguf",
+      "ctx_size": 4096,
+      "start": {
+        "ok": true,
+        "load_sec": 15.31,
+        "peak_vram_mib": 36234,
+        "peak_rss_kib": 37035260
+      },
+      "smoke": {
+        "ok": true,
+        "wall_sec": 0.74,
+        "text": "17 \u00d7 23 = 391, and 391 is not prime since it is the product of 17 and 23.",
+        "prompt_tokens": 47,
+        "completion_tokens": 35,
+        "prompt_tps": 123.61,
+        "decode_tps": 96.1,
+        "peak_vram_mib": 36234,
+        "peak_rss_kib": 1200148
+      },
+      "reasoning": {
+        "ok": true,
+        "wall_sec": 1.589,
+        "text": "## The Bat and Ball Problem\n\nLet the ball cost **x**. Then the bat costs **x + $1.00**. Together they cost $1.10, so:\n\nx + (x + 1.00) = 1.10 \u2192 2x = 0.10 \u2192 **x = $0.05**\n\n**The ball costs $0.05** (and the bat costs $1.05).\n\n> \u26a0\ufe0f Most people intuitively answer $0.10, but that would make the bat $1.10 \u2014 a $1.00 difference would then be wrong (the total would be $1.20).",
+        "prompt_tokens": 72,
+        "completion_tokens": 150,
+        "prompt_tps": 402.26,
+        "decode_tps": 105.85,
+        "peak_vram_mib": 36264,
+        "peak_rss_kib": 1915136
+      }
+    }
+  ]
+}

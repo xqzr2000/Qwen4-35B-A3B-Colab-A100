@@ -1,0 +1,36 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "## The Bat and Ball Problem\n\nLet the ball cost **x**. Then the bat costs **x + $1.00**. Together:\n\nx + (x + 1.00) = 1.10 \u2192 2x = 0.10 \u2192 x = 0.05\n\n**The ball costs $0.05.**\n\n(The intuitive answer of $0.10 is wrong \u2014 if the ball were $0.10, the bat would be $1.10, making the total $1.20, not $1.10.)"
+      }
+    }
+  ],
+  "created": 1797996376,
+  "model": "/content/models/qwen4-35b-a3b-q4_k_m/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+  "system_fingerprint": "b13368-7b923e60a",
+  "object": "chat.completion",
+  "usage": {
+    "completion_tokens": 126,
+    "prompt_tokens": 72,
+    "total_tokens": 198,
+    "prompt_tokens_details": {
+      "cached_tokens": 13
+    }
+  },
+  "id": "chatcmpl-DNbxxwUHlLadF52HBkjYwqAO8fH7zb2y",
+  "timings": {
+    "cache_n": 13,
+    "prompt_n": 59,
+    "prompt_ms": 142.943,
+    "prompt_per_token_ms": 2.422762711864407,
+    "prompt_per_second": 412.751936086412,
+    "predicted_n": 126,
+    "predicted_ms": 1199.216,
+    "predicted_per_token_ms": 9.593727999999999,
+    "predicted_per_second": 104.23476671425331
+  }
+}

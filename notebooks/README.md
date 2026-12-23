@@ -295,6 +295,12 @@ M1's first server attempt failed to bind **port 8080**. We relaunched successful
 
 We also distinguish an **original executed A100 notebook** from a **CPU-default revision** that only passed CPU and simulated-response tests. "Improved code" is not automatically a newly verified A100 result.
 
+## Separate exploration on the 80 GB A100
+
+Russell asked the Colab agent to make use of a rare allocation. The [exploratory report](../results/bonus_a100_80gb_20261223T031653Z/README.md) compares configured windows up to 128K, lazy reads and two quantizations. The server selected four slots and reused some prompt tokens. Keep these results separate from M3.
+
+**View only.** The [explorer source](bonus_a100_80gb_explorer.ipynb) enables paid tests. The [combined export](05_Qwen4_M3_Context_A100_bonus.ipynb) records their output in the final cell, which calls the external explorer. Its preceding cells repeat the M3 record.
+
 ## How we collaborate and preserve evidence
 
 Russell directs the learning questions and approves each experiment; ChatGPT helps discuss and draft a plan; Codex checks it and opens a **plan PR**; Russell and the Colab agent execute the *merged* plan with paid-GPU approval; Codex checks the **saved outputs against that plan** and opens a separate **results PR** for Russell to review. This is our current process, not a claim that every past action followed it retroactively.

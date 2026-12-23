@@ -1,0 +1,36 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "Based on the repeated observation, the system's memory bandwidth, swap activity, and recurrent-state footprint remain stable and consistent across all sequential evaluation chunks."
+      }
+    }
+  ],
+  "created": 1797995836,
+  "model": "/content/models/qwen4-35b-a3b-q4_k_m/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+  "system_fingerprint": "b13368-7b923e60a",
+  "object": "chat.completion",
+  "usage": {
+    "completion_tokens": 30,
+    "prompt_tokens": 1841,
+    "total_tokens": 1871,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    }
+  },
+  "id": "chatcmpl-loCfz3ZZNoHU8csIrYd4YZqlbjx7fHAU",
+  "timings": {
+    "cache_n": 0,
+    "prompt_n": 1841,
+    "prompt_ms": 631.74,
+    "prompt_per_token_ms": 0.34315046170559477,
+    "prompt_per_second": 2914.173552410802,
+    "predicted_n": 30,
+    "predicted_ms": 295.783,
+    "predicted_per_token_ms": 10.19941379310345,
+    "predicted_per_second": 98.0448504477945
+  }
+}

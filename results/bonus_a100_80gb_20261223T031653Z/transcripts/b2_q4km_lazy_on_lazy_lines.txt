@@ -1,0 +1,2 @@
+0.01.540.352 I load_tensors: loading model tensors, this can take a while... (load_mode = mmap)
+0.01.540.577 I add: tensor per_layer_token_embd.weight (size = 10986 MiB) lazy read enabled

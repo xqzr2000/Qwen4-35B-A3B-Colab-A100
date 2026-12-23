@@ -11,6 +11,12 @@ Each folder records one run. Start with its **README** for the question, outcome
 | [`m1_20261222T062337Z`](m1_20261222T062337Z/README.md) | Could the pinned CUDA build of `llama.cpp` serve Qwen4 Q4_K_M on a Colab A100-40GB? | **Passed.** The local API returned a two-sentence answer and the server shut down cleanly. This was a single smoke test. |
 | [`m2_20261222T194723Z_731d00`](m2_20261222T194723Z_731d00/README.md) | What changed between `--n-cpu-moe 0` and `8`? | B used 3,354 MiB less sampled VRAM and decoded more slowly. Comparison complete. Exact placement unverified. |
 
+## Exploratory runs
+
+| Run | Scope | Outcome |
+| --- | --- | --- |
+| [`bonus_a100_80gb_20261223T031653Z`](bonus_a100_80gb_20261223T031653Z/README.md) | Russell requested extra tests on a high-RAM A100 outside the milestone matrix. | Four configured windows up to 128K, three lazy modes and Q4_K_M versus Q8_0. Longest prompt was 1,841 tokens. |
+
 ## How to read a folder name
 
 The folder name matches the run ID in the [M1 manifest](m1_20261222T062337Z/run_manifest.json). Read `m1_20261222T062337Z` as **Milestone 1, December 22, 2026 at 06:23:37 UTC**.

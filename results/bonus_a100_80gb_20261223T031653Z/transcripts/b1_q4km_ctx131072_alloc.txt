@@ -1,0 +1,33 @@
+0.01.156.395 I llama_model_loader: - kv  24:                    qwen4exp.ssm.state_size u32              = 128
+0.01.156.400 I llama_model_loader: - kv  28:        qwen4exp.attention.recurrent_layers arr[bool,40]     = [true, true, true, false, true, true,...
+0.01.459.149 I print_info: n_ctx_train           = 1048576
+0.01.459.190 I print_info: n_ctx_orig_yarn       = 1048576
+0.01.459.210 I load_tensors: loading model tensors, this can take a while... (load_mode = mmap)
+0.01.459.516 I add: tensor per_layer_token_embd.weight (size = 10986 MiB) lazy read enabled
+0.01.470.244 I load_tensors: enabling prefetch for 'per_layer_token_embd.weight'
+0.01.683.968 I load_tensors: offloading output layer to GPU
+0.01.683.980 I load_tensors: offloading 39 repeating layers to GPU
+0.01.683.980 I load_tensors: offloaded 41/41 layers to GPU
+0.01.683.986 I load_tensors:   CPU_Mapped model buffer size =   515.31 MiB
+0.01.683.988 I load_tensors:        CUDA0 model buffer size = 19861.46 MiB
+0.01.683.989 I load_tensors:   CPU_Mapped model buffer size = 10986.57 MiB
+0.07.518.405 I llama_context: n_ctx                 = 131072
+0.07.518.405 I llama_context: n_ctx_seq             = 131072
+0.07.518.415 I llama_context: n_ctx_seq (131072) < n_ctx_train (1048576) -- the full capacity of the model will not be utilized
+0.07.524.769 I llama_kv_cache:      CUDA0 KV buffer size =  2560.00 MiB
+0.07.524.782 I llama_kv_cache: size = 2560.00 MiB (131072 cells,  10 layers,  4/1 seqs), K (f16): 1280.00 MiB, V (f16): 1280.00 MiB
+0.07.524.785 I llama_kv_cache: n_rot_k = 0, n_embd_head_k_all = 256
+0.07.524.786 I llama_kv_cache: n_rot_v = 0, n_embd_head_k_all = 256
+0.07.525.240 I llama_memory_recurrent:      CUDA0 RS buffer size =   252.38 MiB
+0.07.525.248 I llama_memory_recurrent: size =  252.38 MiB (     4 cells,  40 layers,  4 seqs  0 rs_seq), R (f32):   11.25 MiB, S (f32):  240.00 MiB, P (f32):    1.12 MiB
+0.07.527.925 I llama_kv_cache:      CUDA0 KV buffer size =   640.00 MiB
+0.07.527.935 I llama_kv_cache: size =  640.00 MiB (131072 cells,  10 layers,  4/1 seqs), K (f16):  640.00 MiB, V (f16):    0.00 MiB
+0.07.527.937 I llama_kv_cache: n_rot_k = 0, n_embd_head_k_all = 256
+0.07.527.938 I llama_kv_cache: n_rot_v = 0, n_embd_head_k_all = 0
+0.07.656.750 I sched_reserve:      CUDA0 compute buffer size =   518.33 MiB
+0.07.656.765 I sched_reserve:  CUDA_Host compute buffer size =   155.63 MiB
+0.07.840.934 I srv    load_model: initializing, n_slots = 4, n_ctx_slot = 131072, kv_unified = 'true'
+0.07.840.983 I slot   load_model: id  0 | task -1 | new slot, n_ctx = 131072
+0.07.840.996 I slot   load_model: id  1 | task -1 | new slot, n_ctx = 131072
+0.07.840.997 I slot   load_model: id  2 | task -1 | new slot, n_ctx = 131072
+0.07.840.997 I slot   load_model: id  3 | task -1 | new slot, n_ctx = 131072

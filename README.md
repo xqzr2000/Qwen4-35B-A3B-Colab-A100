@@ -6,6 +6,8 @@
 
 [Who We Are](agent-handoff/README.md#who-we-are) · [Prompts for each agent](#prompts-for-each-agent) · [Current handoff](agent-handoff/HANDOFF.md)
 
+**Separate A100-80GB exploration · December 23, 2026.** Russell requested extra tests after receiving a high-RAM allocation. The Colab agent tried 16K–128K windows, lazy reads and Q8_0. The largest actual input was 1,841 tokens. [See the observations and their limits](results/bonus_a100_80gb_20261223T031653Z/README.md).
+
 ## First hands-on milestone — December 20, 2026
 
 Russell ran [our original Colab notebook](notebooks/00_Qwen4_Ollama_Gradio_Original.ipynb) on an **NVIDIA A100-SXM4-40GB** with **Ollama**, the model tag `qwen4:35b-a3b`, a localhost **OpenAI-compatible chat API**, and a **Gradio streaming chat interface**. The notebook preserves the environment check and Gradio launch/closure outputs. Russell subsequently confirmed that the model answered questions successfully and supplied two example conversations: one about London weather and one about Charles Dickens. He described the responses as **fast and smooth**.
