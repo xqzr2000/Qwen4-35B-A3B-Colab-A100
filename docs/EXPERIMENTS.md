@@ -1,6 +1,6 @@
 # Focused A100 Inference Experiments
 
-**Study 0 complete on CPU.** M1 verified one live A100 completion. [M2 compared two requested configurations](../results/m2_20261222T194723Z_731d00/README.md). [M3 compared capacity and prompt work](../results/m3_20261223T024704Z_cf433b/README.md) with a prompt-length deviation. The detailed M3 plan governs where this overview differs.
+**Study 0 complete on CPU.** M1 verified one live A100 completion. [M2 compared two requested configurations](../results/m2_20261222T194723Z_731d00/README.md). [M3 compared capacity and prompt work](../results/m3_20261223T024704Z_cf433b/README.md) with a prompt-length deviation. The detailed M3 plan governs where this overview differs. The separate [bonus A100-80GB run](../results/bonus_a100_80gb_20261223T031653Z/README.md) used different controls. **M4 now plans offline synthesis only**, under its [own frozen plan](M4_SYNTHESIS_PLAN.md).
 
 [Who We Are](../agent-handoff/README.md#who-we-are)
 
@@ -76,9 +76,17 @@ The [merged protocol](M2_EXPERIMENT_PLAN.md) specified zero optional MoE GPU cac
 
 **Interpretation:** A/B isolates the requested context-capacity setting for the short prompt; B/C changes input length but occurs sequentially on the same warmed server. Neither is an isolated attention-architecture ablation or evidence of a statistically general effect.
 
-## Optional Study 3 — MTP speculative decoding
+## M4 — CPU-only synthesis (planned; no new inference)
 
-Only if Studies 0–2 are complete and server support is verified. Hold everything else fixed and compare baseline decoding with one supported MTP setting, measuring net decoded tokens/s and acceptance statistics when available. If extra draft work makes throughput worse, report the negative result. No vision evaluation is planned.
+[Full synthesis protocol](M4_SYNTHESIS_PLAN.md) · [Current handoff](../agent-handoff/HANDOFF.md)
+
+The next task is not another inference experiment: the Colab agent will use a CPU-only notebook to audit archived M1 checksums and run the M2, M3 and bonus offline verifiers, then reconstruct selected figures from source evidence. We will compare M0 predictions against M1–M3 observations, keep the bonus exploration separate, and explain engineering decisions, uncertainties and open questions. **M4 has not been executed or independently reviewed yet.** A new A100 runtime, GGUF download, long-context run or quantization-quality benchmark is **outside this plan**.
+
+M4's proposed new file is `notebooks/06_Qwen4_M4_Synthesis_CPU.ipynb`, to be created and executed by Russell with the Colab agent **after the plan PR merges**. Codex then reviews it separately and opens a results PR. Russell must approve that review before M4 can be marked complete or a release tagged.
+
+## Optional Study 3 — MTP speculative decoding (deferred beyond M4)
+
+Only if a separate post-M4 research proposal is approved and server support is verified. Hold everything else fixed and compare baseline decoding with one supported MTP setting, measuring net decoded tokens/s and acceptance statistics when available. If extra draft work makes throughput worse, report the negative result. No vision evaluation is planned.
 
 ## Preflight and failure workflow
 
@@ -105,4 +113,4 @@ Only if Studies 0–2 are complete and server support is verified. Hold everythi
 - Stop on insufficient resources or repeated compatibility failure; record the issue instead of changing model quantization without review.
 - Deliver a memory table, context comparison, source-backed architecture explanation, complete logs and a learning reflection. No fabricated benchmark values.
 
-See [PROJECT_PLAN.md](PROJECT_PLAN.md) and [LEARNING_PROGRESS.md](LEARNING_PROGRESS.md).
+For current M4 acceptance, use [M4_SYNTHESIS_PLAN.md](M4_SYNTHESIS_PLAN.md). The stop conditions above describe historical and future **GPU** studies, not permission to start a paid run now. See [PROJECT_PLAN.md](PROJECT_PLAN.md) and [LEARNING_PROGRESS.md](LEARNING_PROGRESS.md).
