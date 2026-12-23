@@ -14,9 +14,13 @@ M0 architecture, M1 live inference, M2 placement comparison, M3 context comparis
 
 The [v1.0.0 notes](../docs/releases/v1.0.0.md) define the release's scope and reproducibility instructions. A one-time GitHub Actions publication workflow verifies the four archives and publishes v1.0.0 once the closure PR is merged to main. If the workflow cannot publish due to repository Actions permissions, Russell can create the same GitHub Release using the prepared notes. Verify the published release rather than assuming the workflow succeeded.
 
+## After the release
+
+The [walkthrough](../notebooks/README.md) was rewritten as the main learning page, and the [memory breakdown](../results/memory_breakdown/README.md) was added as a post-release analysis. Both use the existing archives. Neither changes the v1.0.0 conclusions or authorizes a GPU run.
+
 ## Questions we intentionally leave open
 
-- **M2:** exact device assignment of routed expert tensors was not traced.
+- **M2:** exact device assignment of routed expert tensors was not traced. The later memory breakdown supports the requested placement by size.
 - **M3:** the longer prompt missed the planned 4,800-token minimum by 61 tokens.
 - **Bonus:** a configured 128K context was exercised only with short prompts; lazy-read timing was confounded by prompt reuse; two Q4/Q8 answers cannot establish quality parity.
 - **Telemetry:** GPU readings are highest sampled values, not continuously captured true peaks.
