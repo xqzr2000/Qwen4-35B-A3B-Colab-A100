@@ -151,3 +151,16 @@ Russell asked Claude to review the [walkthrough](../notebooks/README.md) as a pa
 **Corrections.** The routing diagram labelled the toy experts E1–E8, while notebook 02 counts from E0 to E7. The walkthrough now says that M3 and the bonus exploration both used an A100-80GB, and names the extra key-only buffer in M3 as the sparse attention indexer's cache.
 
 **Limits.** No GPU run was made. M2 placement is better supported by matching sizes, but no log lists each tensor.
+
+
+## December 29, 2026 — Phase 2 M5–M7 source and placement study
+
+We extended the released M0–M4 architecture work to test exact GGUF expert geometry, phase-separated timing and cross-GPU placement. Gemini's CPU notebook inspected the pinned source and GGUF headers; the A100-40GB and L4 notebooks recorded four clean serving arms. Russell supplied all three executed notebooks and original ZIP evidence archives.
+
+The first lesson is methodological: source-level `--n-cpu-moe 8` selection covers layers 0–7 and exactly **24 routed expert tensors**. M5 calculated **3,456 MiB** from metadata; M7's verbose placement logs and GPU buffer-size difference independently matched it. This strengthens the new M7 result without rewriting M2's historical “requested placement, unverified tensor map” limitation.
+
+The second lesson is architectural and practical: offload hit M7 prefill substantially harder than decode (A100 **3.69×** vs **1.46×**, L4 **2.92×** vs **1.26×**). We can report the effect for the fixed workload but **not** attribute it to a single bus bottleneck or claim that hypothetical traffic-rate calculations are measured bandwidth.
+
+The third lesson was an unexpected feasibility result: the L4 **served the all-GPU arm**. Its ~19.98 GiB sampled usage came in below the original tight-fit >20.5 GiB threshold. We also recorded a warm L4 page cache, a warning about mmap plus CPU overrides, and compute-unit rates that are estimates rather than bills. The preserved P1–P4 scorecard acknowledges this threshold deviation and keeps the later observation of a narrowing A100/L4 gap separate from pre-registration.
+
+For auditability we independently recomputed medians and verified 25 file digests across the three supplied ZIPs. The Phase 2 plan and proposed M5/M6→M7 authorization gate were **not merged to main before the runs**; we document a retrospective evidence review rather than assuming the process took place. No new GPU tests were used in the review, and M7b remains deferred. [Full report](../results/phase2_m5_m7/README.md) · [New notebook walkthrough](../notebooks/README.md#phase-2--what-we-learned-from-cpu-and-gpu-placement).
