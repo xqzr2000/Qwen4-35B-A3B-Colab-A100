@@ -29,6 +29,14 @@ The rest of this page is the project record: why it exists, what each milestone 
 | [Does doubling capacity slow a short prompt?](results/m3_20261223T024704Z_cf433b/README.md) | At 299 tokens, 4K → 8K added 100 MiB at readiness. Median prefill changed by 0.947 ms. |
 | [Does Q8 take twice the memory of Q4?](docs/M4_SYNTHESIS.md#4--why-didnt-q8-double-the-footprint) | In the separate 4K bonus comparison, Q8_0 used 1.49× the disk space and 1.73× the highest sampled GPU memory of Q4_K_M. |
 
+### New after v1.0.0 · Phase 2 on A100 and L4
+
+We extended the architecture study into an inference-systems experiment: [M5–M7 reviewed evidence](results/phase2_m5_m7/README.md) and [educational walkthrough](notebooks/README.md#phase-2--what-we-learned-from-cpu-and-gpu-placement).
+
+With a pinned Q4_K_M model and the same 74-token prompt, we compared all-GPU versus eight CPU expert layers on an **A100-40GB and an L4**. M7's verbose logs now show the 24 selected expert tensors moved to the host path; the `CUDA0` model buffer fell by exactly **3,456 MiB** and sampled device VRAM by **3,354 MiB (A100)** or **3,352 MiB (L4)**. L4 all-GPU serving also succeeded. The costs were measurable: A100 decode changed from **108.84 → 74.46 tok/s**, and L4 from **56.95 → 45.33 tok/s**; prompt prefill suffered proportionally more.
+
+This **post-release work** does not alter the frozen M0–M4 evidence or retroactively verify the historical M2 tensor map. The three new executed notebooks and the integrity-checked evidence review are proposed in a separate PR. Further paid tests, including optional M7b, remain unapproved.
+
 **M4 accepted · December 23, 2026.** After the CPU synthesis and [independent review](results/m4_review/README.md) passed offline checks, we closed the architecture-focused study following merged [PR #23](https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100/pull/23). [v1.0.0 release notes](docs/releases/v1.0.0.md) document the scope and limitations. No A100 or model download is needed to follow the evidence.
 
 [Who We Are](agent-handoff/README.md#who-we-are) · [Prompts for each agent](#prompts-for-each-agent) · [Current handoff](agent-handoff/HANDOFF.md)

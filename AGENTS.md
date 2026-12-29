@@ -10,9 +10,13 @@ Keep standing guidance here and experiment-specific details in `agent-handoff/HA
 2. **Run.** Read both files at the same merged commit. Russell and the Colab agent return one executed notebook. Include the plan commit, operator, date, runtime, versions, settings, commands, outputs, units, deviations and failures inside it.
 3. **Review.** Codex compares the notebook with the recorded plan and checks for changes since that commit. If evidence is missing, state what remains unverified. Preserve original outputs separately from any rerun and open a results PR for Russell to review and merge.
 
-## Current stage · M4 results review
+## Current stage · Phase 2 M5–M7 evidence review
 
-The [M4 plan](docs/M4_SYNTHESIS_PLAN.md) merged in PR #22. The Colab agent, powered by Gemini, produced the original CPU export. Codex separately ran the [reviewed version](notebooks/06_Qwen4_M4_Synthesis_CPU.ipynb). See the [review record](results/m4_review/README.md) and [current decision](agent-handoff/HANDOFF.md). Keep the original export, historical notebooks and run archives intact. M4 requires no GPU or model downloads. Russell accepted M4 following merged PR #23. The architecture study is closed; new GPU studies require separate plans.
+The original M0–M4 architecture study remains closed and released as `v1.0.0`. **New** Phase 2 CPU/GPU work is documented in [M5–M7 evidence](results/phase2_m5_m7/README.md): M5 GGUF geometry, M6 phase-separated timing, M7 four-arm A100/L4 placement. Three executed notebooks have been archived as [07](notebooks/07_Qwen4_M5_M6_CPU_Analysis.ipynb), [08](notebooks/08_Qwen4_M7_A100_Arms1_2.ipynb), and [09](notebooks/09_Qwen4_M7_L4_Arms3_4_v2.ipynb).
+
+This evidence came from already-completed Colab sessions and was supplied **after** execution. The earlier Phase 2 proposal and M5/M6 review gate were **not merged into `main` before M7**. Do not represent that intended approval sequence as completed retroactively; treat the results PR as a retrospective independent file/metric review. The saved A100 and L4 notebooks must not be rerun automatically. M7b Q8_0 on L4, `--load-mode none` tests, and any further GPU/CU use require **fresh explicit approval and a new plan**.
+
+Honor [Who We Are](agent-handoff/README.md#who-we-are), preserve the executed notebooks intact, and keep requested placement distinct from M7's logged unique per-tensor `CUDA_Host` overrides. The [handoff](agent-handoff/HANDOFF.md) names the next reviewer tasks.
 
 ## Before handing work to the Colab agent
 

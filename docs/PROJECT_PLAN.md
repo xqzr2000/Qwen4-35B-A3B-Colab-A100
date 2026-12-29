@@ -1,6 +1,9 @@
-# A100 Architecture-Focused Project Plan (v4 · M4 results review)
+# Architecture-focused project plan (v4 · completed M0–M4 baseline)
 
 **Updated December 23, 2026** · M0 complete on CPU; [M1 passed on A100](../results/m1_20261222T062337Z/README.md); [M2 completed its configuration comparison](../results/m2_20261222T194723Z_731d00/README.md) with exact placement unverified. [M3 completed with a prompt-length deviation](../results/m3_20261223T024704Z_cf433b/README.md). [M4 CPU synthesis](M4_SYNTHESIS.md) has been executed, independently reviewed and accepted. The architecture-focused study is complete.
+
+
+> **Phase 2 addendum (December 29, 2026):** This document preserves the **M0–M4 / v1.0.0** scope and historical CPU-only closure rules. It is not the authorization record for later GPU runs. Three Phase 2 notebooks were subsequently supplied: [M5/M6 CPU](../notebooks/07_Qwen4_M5_M6_CPU_Analysis.ipynb), [M7 A100](../notebooks/08_Qwen4_M7_A100_Arms1_2.ipynb), and [M7 L4](../notebooks/09_Qwen4_M7_L4_Arms3_4_v2.ipynb). Their reviewed measurements, protocol mismatch disclosures and preserved limitations are in [M5–M7 report](../results/phase2_m5_m7/README.md). The draft Phase 2 plan was not merged as a prior gate; no additional M7b or new paid run is authorized.
 
 [Who We Are](../agent-handoff/README.md#who-we-are)
 
