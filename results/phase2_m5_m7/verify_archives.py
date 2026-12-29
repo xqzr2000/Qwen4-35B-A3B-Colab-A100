@@ -71,9 +71,9 @@ def verify_zip(path):
                            for line in buf), (path, arm, "CUDA0")
                 if summary["arms"][arm]["n_cpu_moe"] == 8:
                     log_name = next(n for n in z.namelist() if n.endswith("llama_server_" + arm + ".log"))
-                    lines = z.read(log_name).decode(errors="replace").splitlines()
+                    log_lines = z.read(log_name).decode(errors="replace").splitlines()
                     tensors = set()
-                    for line in lines:
+                    for line in log_lines:
                         if "buffer type overridden to CUDA_Host" not in line:
                             continue
                         match = re.search(r"blk[.](\\d+)[.]ffn_(up|down|gate)_exps[.]weight", line)
