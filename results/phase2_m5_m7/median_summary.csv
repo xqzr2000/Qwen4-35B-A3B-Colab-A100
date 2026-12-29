@@ -1,0 +1,5 @@
+arm,gpu,n_cpu_moe,measured_repeats,prompt_tokens,output_tokens,median_prefill_tps,median_decode_tps,median_decode_ms_per_tok,median_elapsed_s,peak_sampled_vram_mib,cuda0_model_buffer_mib,peak_run_server_rss_mib,load_seconds,estimated_cu_per_hour
+arm1,A100-SXM4-40GB,0,3,74,128,474.974,108.844,9.187,1.338,20726.0,19861.46,20802.41,8.20,9.59
+arm2,A100-SXM4-40GB,8,3,74,128,128.878,74.463,13.429,2.338,17372.0,16405.46,17214.73,6.53,9.59
+arm3,L4,0,3,74,128,349.436,56.950,17.559,2.468,20458.0,19861.46,20751.13,9.18,1.66
+arm4,L4,8,3,74,128,119.522,45.329,22.061,3.463,17106.0,16405.46,17116.28,6.53,1.66
