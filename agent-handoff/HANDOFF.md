@@ -1,6 +1,6 @@
 # Phase 2 M5–M7 · Review handoff
 
-**Updated December 29, 2026.** The M0–M4 architecture study remains complete and preserved in v1.0.0. The subsequent M5–M7 Colab experiment bundles were supplied to ChatGPT and entered in a **results PR** for Russell's review. The new evidence does not rewrite the original release.
+**Updated December 29, 2026.** The M0–M4 architecture study remains complete and preserved in v1.0.0. The subsequent M5–M7 Colab experiment bundles were supplied to ChatGPT and assembled on a **results PR branch** for Russell's review. The new evidence does not rewrite the original release.
 
 [Who We Are](README.md#who-we-are) · [M5–M7 report](../results/phase2_m5_m7/README.md) · [Notebook learning guide](../notebooks/README.md#phase-2--what-we-learned-from-cpu-and-gpu-placement) · [Results index](../results/README.md)
 
