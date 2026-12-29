@@ -400,9 +400,9 @@ We did not need the three-arm fallback. But a prediction scorecard must stay hon
 
 ## 14 · Why GPU VRAM, loader buffers, host RSS and page cache disagree
 
-At `N=0`, the pinned server reported **19,861.46 MiB** `CUDA0` model buffers; at `N=8` it reported **16,405.46 MiB`**. The difference is **exactly 3,456 MiB**, matching the 24 quantified tensors. But the highest sampled **whole-device VRAM** difference was about **3,354 MiB** on A100 and **3,352 MiB** on L4. Runtime state, allocators, caches and sampling times mean a tensor-buffer sum is not the same metric as device utilization.
+At `N=0`, the pinned server reported **19,861.46 MiB** `CUDA0` model buffers; at `N=8` it reported **16,405.46 MiB**. The difference is **exactly 3,456 MiB**, matching the 24 quantified tensors. But the highest sampled **whole-device VRAM** difference was about **3,354 MiB** on A100 and **3,352 MiB** on L4. Runtime state, allocators, caches and sampling times mean a tensor-buffer sum is not the same metric as device utilization.
 
-The L4's OS page cache grew from about **2.559 GiB before shard download to 47.475 GiB after**, with over 52 GiB of available host RAM total. A warm file cache can make mapped weights faster to access and load than on a cold, memory-constrained machine. Loader peak process RSS also differs sharply from request-time RSS. Do not assume every byte called “memory” refers to the same storage pool or sampling window.
+The L4's OS page cache grew from about **2.559 GiB before shard download to 47.475 GiB after**, on a host with ~52.96 GiB total RAM. A warm file cache can make mapped weights faster to access and load than on a cold, memory-constrained machine. Loader peak process RSS also differs sharply from request-time RSS. Do not assume every byte called “memory” refers to the same storage pool or sampling window.
 
 The pinned server warned about `--load-mode mmap` with CPU tensor overrides and suggested trying `--load-mode none`. **We have not tested that alternative.** This is a useful next design question, not an already established optimization.
 
