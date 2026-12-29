@@ -16,6 +16,18 @@ This directory is the evidence index for our Qwen4-35B-A3B architecture and infe
 | [M3 · Context and input length](m3_20261223T024704Z_cf433b/README.md) | Is reserving more context the same as processing more prompt tokens? | With the **same 299-token input**, 4K to 8K increased ready VRAM **100 MiB**, with median prefill **218.5 vs 219.4 ms**. On 8K, **4,739 input tokens** took **1,436.8 ms** median prefill. | The long input was **61 tokens short** of the frozen protocol's 4,800-token minimum. These are not full-window tests. |
 | **[M4 · CPU synthesis](../docs/M4_SYNTHESIS.md)** | Can we reconstruct the findings offline? | [119 digests verified and corrected notebook executed](m4_review/README.md); accepted. | No new inference or weight verification. |
 
+## Phase 2 · New M5–M7 investigation (December 29, 2026)
+
+**[Read the complete evidence review](phase2_m5_m7/README.md)** · [CPU notebook 07](../notebooks/07_Qwen4_M5_M6_CPU_Analysis.ipynb) · [A100 notebook 08](../notebooks/08_Qwen4_M7_A100_Arms1_2.ipynb) · [L4 notebook 09](../notebooks/09_Qwen4_M7_L4_Arms3_4_v2.ipynb)
+
+- **M5:** GGUF header-only geometry and pinned `llama.cpp` source confirmed **432 MiB of routed expert tensors per layer** and **3,456 MiB across eight layers**; this is source-derived rather than a runtime-memory sample.
+- **M6:** Reanalysis separated M2's A100-40GB/74-token tests from M3's A100-80GB/299-token test. M2 offloading hit prefill **3.68×** versus decode **1.48×**.
+- **M7:** All four A100-40GB/L4 configurations served cleanly. Verbose logs verify 24 **unique** host override tensors for each `N=8` arm. Sampled VRAM savings were ~3.35 GiB on both GPUs, with substantial prefill and smaller decode speed penalties. L4 all-GPU serving **worked**. The full table, predictions and warm-cache caveats appear in the evidence review.
+- **Integrity:** all **25 of 25** SHA-256 records in the three user-supplied ZIP archives independently matched. This is an archive review, **not** a fresh GPU inference rerun. The executed run bundles remain in linked Google Drive folders; the three notebooks are preserved here.
+- **Gate disclosure:** the proposal and proposed CPU→GPU review/approval gate were not merged on `main` before the already-completed sessions. We document the historical run without inventing prior authorization.
+
+M7 improves placement evidence, but it does **not** rewrite M2 history: M2's non-verbose logs still lack a direct tensor assignment trace. [Offline archive verifier](phase2_m5_m7/verify_archives.py).
+
 M1 and M2 ran on an **A100-SXM4-40GB**; M3 used an **A100-SXM4-80GB**. Compare conditions **within** their documented runs, not as if all three shared identical hardware or experimental controls.
 
 ## Additional A100-80GB exploration — not part of M3
