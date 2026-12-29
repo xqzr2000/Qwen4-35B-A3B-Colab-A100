@@ -358,3 +358,60 @@ To repeat a GPU run, start with the [engineering notes](../docs/ENGINEERING_NOTE
 - **Code we checked the explanations against:** the [router and experts](https://github.com/huggingface/transformers/blob/0012fdd57534259b2415c32ae0b7430bdf6bc4ea/src/transformers/models/qwen4_moe/modeling_qwen4_moe.py#L660-L741), [DeltaNet update](https://github.com/huggingface/transformers/blob/0012fdd57534259b2415c32ae0b7430bdf6bc4ea/src/transformers/models/qwen4_moe/modeling_qwen4_moe.py#L380-L442), [group selection](https://github.com/huggingface/transformers/blob/0012fdd57534259b2415c32ae0b7430bdf6bc4ea/src/transformers/models/qwen4_moe/modeling_qwen4_moe.py#L1111-L1201) and [residual streams](https://github.com/huggingface/transformers/blob/0012fdd57534259b2415c32ae0b7430bdf6bc4ea/src/transformers/models/qwen4_moe/modeling_qwen4_moe.py#L1511-L1593) in Transformers.
 - **Track 3:** [model code](https://github.com/xqzr2000/Stanford-CS336-Llama-Adaptation/blob/69186a4f95a440869909fa10032595bb7fcada05/track3/model.py) and [its own walkthrough](https://github.com/xqzr2000/Stanford-CS336-Llama-Adaptation/blob/main/notebooks/Track3_Walkthrough.ipynb), which does run in Colab.
 - **The earlier version of this page:** [as released in v1.0.0](https://github.com/xqzr2000/Qwen4-35B-A3B-Colab-A100/blob/v1.0.0/notebooks/README.md).
+
+
+---
+
+# Phase 2 · What we learned from CPU and GPU placement
+
+**New work beyond v1.0.0 (December 29, 2026).** We kept the first architecture study intact and used a second, more controlled investigation to answer a practical question: **if sparse experts are only selected when needed, why does their location still affect both memory and latency?** You can inspect these outputs without a GPU. [See the complete M5–M7 evidence review](../results/phase2_m5_m7/README.md).
+
+| Notebook | What to inspect | Hardware for original execution |
+| --- | --- | --- |
+| [07 · M5/M6 CPU analysis](07_Qwen4_M5_M6_CPU_Analysis.ipynb) | Pinned `llama.cpp` source; GGUF header-only tensor geometry; old M2 vs M3 phase calculations | Free Colab CPU |
+| [08 · M7 A100](08_Qwen4_M7_A100_Arms1_2.ipynb) | Live server and verbose placement logs; all-GPU versus 8 CPU expert layers | A100-SXM4-40GB |
+| [09 · M7 L4](09_Qwen4_M7_L4_Arms3_4_v2.ipynb) | L4 feasibility probe, full four-arm comparison, host RAM and page-cache snapshots | L4 |
+
+These are **original executed notebook archives**, not edited tutorials. The Colab export for 09 refers to an A100 filename with `_v2` in its header; its uploaded A100 sibling is named 08 without that suffix. Do not rerun either GPU notebook without a new spending decision.
+
+## 11 · Count the expert bytes before predicting memory
+
+The first temptation is to multiply the total checkpoint size by the number of active experts. That is wrong: **sparse activation saves computation, not the need to store the other experts somewhere for future tokens**. M5 instead inspected the GGUF tensor headers at a pinned revision, without downloading the ~30.64 GiB weights:
+
+- For each of 40 layers, the GGUF has three routed expert tensors (up, gate, down), **144 MiB each**.
+- **40 × 3 × 144 MiB = 17,280 MiB** of routed expert storage.
+- One layer contributes **432 MiB**; eight layers contribute **3,456 MiB**.
+
+Reading the pinned `llama.cpp` source reveals an equally important detail: `--n-cpu-moe 8` targets **the first eight layers (0 through 7)**, not eight arbitrary experts or eight randomly selected layers. In M2, the requested setting gave a roughly matching VRAM reduction but not a verified tensor map. In M7, verbose logs recorded the **24 distinct tensor overrides**, explicitly naming their host destination. That is how a source-derived prediction became a log-level verification.
+
+## 12 · Prefill and decode are different workloads
+
+**Prefill** processes an input sequence, often using larger batches. **Decode** generates one new token at a time, with repeated access to layers and the stored past. Their speed should be compared **within the same GPU, prompt and run**, not by mixing M2's 74-token A100-40GB case with M3's 299-token A100-80GB case.
+
+For M7 A100, prefill fell **474.974 → 128.878 tok/s**, a **3.69× slowdown**, but decode fell **108.844 → 74.463 tok/s**, only **1.46×**. For L4, the respective slowdowns were **2.92×** and **1.26×**. That answers the direction of the effect on this workload: **offloaded routed experts hurt prefill much more than decode**.
+
+Why? CPU-side matmul throughput, host/GPU coordination and data transfer are plausible contributors, but we **did not collect hardware counters**. Any implied bus-traffic estimate in M6 is a **[HYPOTHESIS]**, not a PCIe bandwidth reading. Observed rate changes do not independently identify the mechanism.
+
+## 13 · A smaller GPU can still serve the all-GPU configuration
+
+L4 has less VRAM than A100-40GB; the Q4_K_M checkpoint looked close to its limit. We planned to try one Arm 3 probe and stop if it OOMed. Instead it completed every request with **20,458 MiB** highest sampled VRAM (~19.98 GiB). With eight expert layers moved to the host, it fell to **17,106 MiB**.
+
+We did not need the three-arm fallback. But a prediction scorecard must stay honest: the pre-registered “tight fit >20.5 GiB” threshold was **not reached**. We learned that this Colab L4 configuration *worked*, not that it generalizes to every 24 GB card, different context lengths or lower host-memory environments.
+
+## 14 · Why GPU VRAM, loader buffers, host RSS and page cache disagree
+
+At `N=0`, the pinned server reported **19,861.46 MiB** `CUDA0` model buffers; at `N=8` it reported **16,405.46 MiB`**. The difference is **exactly 3,456 MiB**, matching the 24 quantified tensors. But the highest sampled **whole-device VRAM** difference was about **3,354 MiB** on A100 and **3,352 MiB** on L4. Runtime state, allocators, caches and sampling times mean a tensor-buffer sum is not the same metric as device utilization.
+
+The L4's OS page cache grew from about **2.559 GiB before shard download to 47.475 GiB after**, with over 52 GiB of available host RAM total. A warm file cache can make mapped weights faster to access and load than on a cold, memory-constrained machine. Loader peak process RSS also differs sharply from request-time RSS. Do not assume every byte called “memory” refers to the same storage pool or sampling window.
+
+The pinned server warned about `--load-mode mmap` with CPU tensor overrides and suggested trying `--load-mode none`. **We have not tested that alternative.** This is a useful next design question, not an already established optimization.
+
+## 15 · A reproducible result is more than a passing notebook
+
+The two GPU notebooks preserved the same protocol hash, model revision, server build, shared request settings, warmup policy, and exact tensor logs. The separate GPU sessions prevented runtime switching and redundant downloads within a session. We also archived shutdown status and estimated Colab compute-unit consumption.
+
+The three uploaded evidence archives passed **25/25 independent SHA-256 member checks**. We recomputed the medians from measured repeats and kept both predictions and their deviations visible. Crucially, the uploaded Phase 2 **draft plan was not merged into main before the runs**; the repository therefore records the steps retrospectively instead of claiming the intended plan→review→GPU approval gate happened as designed.
+
+The original artifacts and executed notebook outputs are preserved. A CPU-only archive checker is in [`results/phase2_m5_m7/verify_archives.py`](../results/phase2_m5_m7/verify_archives.py). M7b Q8_0 on L4 remains deferred. This is an inference-engineering learning exercise, not a general serving benchmark.
+
+[Who We Are](../agent-handoff/README.md#who-we-are): Russell set and operated the research sessions with Gemini as Colab agent; ChatGPT independently reviewed the uploaded archive checksums and numerical claims for this PR. A later Codex review can audit the methodology without spending new CUs.
