@@ -7,6 +7,7 @@ import csv
 import hashlib
 import io
 import json
+import re
 import statistics
 import sys
 import zipfile
@@ -39,6 +40,12 @@ def verify_zip(path):
             assert summary["overall_status"] == "completed" and not summary["errors"]
             assert summary["cpu_only_enforced"] is True
             assert summary["steps"]["m5_gguf_header_geometry"]["eight_layers_mib"] == 3456.0
+            assert summary["steps"]["m5_llama_source_check"]["fetched"] == 4
+            assert summary["steps"]["m5_llama_source_check"]["matches_0_to_n_minus_1_confirmed"]
+            phases = list(csv.DictReader(io.StringIO(z.read(root + "m6_phase_analysis.csv").decode())))
+            assert {r["run"] for r in phases} == {"M2_Arm_A", "M2_Arm_B", "M3_Arm_A"}
+            assert {r["prompt_tokens"] for r in phases if r["run"].startswith("M2")} == {"74"}
+            assert {r["prompt_tokens"] for r in phases if r["run"].startswith("M3")} == {"299"}
         else:
             assert summary["protocol_sha256"] == PROTOCOL
             assert summary["run_error"] is None
@@ -62,6 +69,19 @@ def verify_zip(path):
                 assert any("CUDA0 model buffer size" in line and
                            ("16405.46" if summary["arms"][arm]["n_cpu_moe"] else "19861.46") in line
                            for line in buf), (path, arm, "CUDA0")
+                if summary["arms"][arm]["n_cpu_moe"] == 8:
+                    log_name = next(n for n in z.namelist() if n.endswith("llama_server_" + arm + ".log"))
+                    lines = z.read(log_name).decode(errors="replace").splitlines()
+                    tensors = set()
+                    for line in lines:
+                        if "buffer type overridden to CUDA_Host" not in line:
+                            continue
+                        match = re.search(r"blk[.](\\d+)[.]ffn_(up|down|gate)_exps[.]weight", line)
+                        if match:
+                            tensors.add((int(match.group(1)), match.group(2)))
+                    assert tensors == {(layer, group)
+                                      for layer in range(8)
+                                      for group in ("up", "down", "gate")}, (path, arm, tensors)
         print(f"PASS {kind}: {len(lines)}/{len(lines)} checksums")
         return kind
 
